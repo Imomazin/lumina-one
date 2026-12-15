@@ -6,7 +6,7 @@ import { useStrategyStore, useRiskStore, useFinanceStore } from '../store'
 
 export default function Overview() {
   const modules = getAllModules()
-  const activeCount = modules.length // All modules are now active
+  const activeCount = modules.length // Legacy module registry
   const strategyScenario = useStrategyStore(state => state.scenario)
   const risk = useRiskStore(state => state.profile)
   const finance = useFinanceStore(state => state.model)
@@ -29,7 +29,7 @@ export default function Overview() {
                   System Overview
                 </h1>
                 <p className="text-blue-100 font-medium">
-                  {activeCount} operational modules • Real-time intelligence flow
+                  {activeCount} module areas • Demonstration workspace
                 </p>
               </div>
             </div>
@@ -74,7 +74,7 @@ export default function Overview() {
                   </div>
                   <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 text-white text-xs font-bold shadow-lg">
                     <StatusIcon className="w-4 h-4" />
-                    READY
+                    DEMO
                   </div>
                 </div>
 
@@ -113,7 +113,7 @@ export default function Overview() {
                   Intelligence Flow
                 </h2>
                 <p className="text-blue-200 font-medium">
-                  Real-time cross-module dependencies and data propagation
+                  Legacy demonstration flow — use the Decision Workbench for computed scenarios
                 </p>
               </div>
             </div>
@@ -227,7 +227,7 @@ export default function Overview() {
         {strategyScenario && (
           <div className="mt-8 pt-6 border-t border-white/10">
             <Link
-              to="/control-plane"
+              to="/app/control-plane"
               className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold shadow-lg hover:shadow-xl transition-all transform hover:scale-105"
             >
               View Full Intelligence Flow
