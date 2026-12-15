@@ -1,0 +1,8 @@
+model,version,location,source,tests,status
+Finance (NPV IRR payback Gordon),FIN@1.0.0,packages/engines/src/finance.ts,written for slice,golden values and closed-form IRR,verified
+Risk (expected loss residual simulation),RISK@1.0.0,packages/engines/src/risk.ts,written for slice,golden values and seeded reproducibility,verified; assumes independent risks
+Lumina R constructs (SCI IRS SEFS CSRS SDI PSU),LR-CONSTRUCTS@1.0.0,packages/engines/src/constructs.ts,lumina-R 127ab38,golden values and band boundaries,provisional and uncalibrated; ownership is M0 decision 5
+Decision (weighted scoring portfolio search),DEC@1.0.0,packages/engines/src/decision.ts,written for slice,golden values and dependency rules,verified; exhaustive up to 16 options
+Random numbers,mulberry32@1,packages/engines/src/rng.ts,public algorithm,seed reproducibility,verified
+Orchestrator,ORCH@1.0.0,packages/orchestrator/src/evaluate.ts,written for slice,hand-built reconciliation on both cases,verified
+Assignment,ASSIGN@1.0.0,packages/research/src/assignment.ts,written for slice,balance and counterbalancing,verified

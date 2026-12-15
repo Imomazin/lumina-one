@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Layout } from './core/layout'
 import Overview from './pages/Overview'
@@ -7,8 +7,11 @@ import { moduleRegistry } from './modules'
 import { LuminaProvider } from './context/LuminaContext'
 import { AuthProvider } from './auth/AuthContext'
 import { ProtectedRoute } from './auth/ProtectedRoute'
-import { LandingPage } from './landing/LandingPage'
+import { LandingPageNew } from './landing/LandingPageNew'
 import { LoginPage } from './auth/LoginPage'
+
+// Research edition is code-split so the approved landing bundle is unchanged
+const ResearchRoutes = lazy(() => import('./research/ResearchRoutes'))
 
 export default function App() {
   return (
@@ -17,8 +20,16 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             {/* Public routes */}
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={<LandingPageNew />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/research/*"
+              element={
+                <Suspense fallback={<ModuleLoadingFallback />}>
+                  <ResearchRoutes />
+                </Suspense>
+              }
+            />
 
             {/* Protected app routes */}
             <Route
