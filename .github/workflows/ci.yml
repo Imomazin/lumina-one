@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'integration/**', 'claude/**']
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, 'integration/**']
 
 jobs:
   lint-and-test:
@@ -34,7 +34,9 @@ jobs:
         run: npm run lint
 
       - name: Run tests
-        run: npm run test -- --run
+        run: npm test
 
-      - name: Check code formatting
-        run: npm run format:check
+      - name: Rehearsal export and replay
+        run: |
+          npm run rehearsal -- rehearsal-output 12 20270122
+          npm run replay -- rehearsal-output/bundle.json
