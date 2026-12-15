@@ -23,7 +23,7 @@ npm reported known vulnerabilities at install time on every build (baseline: 1 c
 | Baseline renders | `vite preview` of the production build, Playwright Chromium at 1440x900, 834x1112 and 390x844 | Renders with no page or console errors; no horizontal overflow at any width |
 | Deep links | Direct load of /login and six /app routes on `vite preview` | All render; Vercel rewrite behaviour not verified |
 | Route protection | Direct load of /app routes with no session | All render (A19) |
-| Reduced motion | Playwright `reducedMotion: 'reduce'` | Cubes still animate; no prefers-reduced-motion handling in source (A29) |
+| Reduced motion | Playwright `reducedMotion: 'reduce'` | Capture taken; source has no prefers-reduced-motion handling and no framer-motion MotionConfig, so motion is not reduced (A29) |
 | Stale revision race | `evidence/race-entry.ts` bundled with esbuild against baseline stores | Three snapshots showed strategy B with risk and finance from A (`evidence/race-output.txt`) |
 | Numerical fixtures | `evidence/fixtures.mjs`: independent formulas plus the IRR routine copied verbatim from Lumina F | NPV 4132.23 matches; IRR 13.0662% matches on a well-posed case; IRR returns -Infinity when no IRR exists and silently returns 10% when 10% and 20% are both roots; terminal value is Infinity at WACC = g and negative below it (`evidence/fixtures-output.txt`) |
 
