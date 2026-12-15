@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutGrid, Activity } from 'lucide-react'
+import { LayoutGrid, Activity, FlaskConical } from 'lucide-react'
 import { getAllModules } from '../../modules'
 import { ROUTES } from '../../routes'
 import { BuildStamp } from '../../components/BuildStamp'
@@ -55,6 +55,13 @@ export default function Sidebar() {
               <span>Control Plane</span>
             </NavLink>
           </div>
+
+          <NavLink to="/research/workbench" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800">
+            <Activity className="w-5 h-5" /><span>Decision Workbench</span>
+          </NavLink>
+          <NavLink to="/research" end className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800">
+            <FlaskConical className="w-5 h-5" /><span>Research Workspace</span>
+          </NavLink>
 
           {/* Modules Section */}
           <div className="space-y-1">
