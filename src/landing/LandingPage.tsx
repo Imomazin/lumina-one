@@ -55,12 +55,12 @@ export function LandingPage() {
         <div
           className="absolute inset-0 z-0"
           style={{
-            backgroundImage: 'url(https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1920&q=80)',
+            backgroundImage: 'url(/images/hero-background.jpg)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-900/95 via-blue-900/90 to-indigo-900/95" />
+          <div className="absolute inset-0 bg-gradient-to-br from-slate-900/90 via-blue-900/80 to-indigo-900/90" />
         </div>
 
         {/* Content */}
@@ -197,7 +197,8 @@ export function LandingPage() {
                   subtitle: 'Strategy',
                   description: 'Define strategic objectives, time horizons, and key assumptions. Your strategy becomes the authoritative source of truth.',
                   features: ['Strategic objectives', 'Market assumptions', 'Time horizon planning'],
-                  gradient: 'from-blue-500 to-cyan-600'
+                  gradient: 'from-blue-500 to-cyan-600',
+                  image: '/images/dashboard-strategy-preview.jpg'
                 },
                 {
                   step: '02',
@@ -206,7 +207,8 @@ export function LandingPage() {
                   subtitle: 'Risk',
                   description: 'Risk exposures automatically derive from strategic assumptions. No manual input required.',
                   features: ['Auto-derived exposures', 'Likelihood & impact', 'Mitigation tracking'],
-                  gradient: 'from-purple-500 to-indigo-600'
+                  gradient: 'from-purple-500 to-indigo-600',
+                  image: '/images/dashboard-risk-preview.jpg'
                 },
                 {
                   step: '03',
@@ -215,7 +217,8 @@ export function LandingPage() {
                   subtitle: 'Finance',
                   description: 'Financial projections react to strategy and risk in real-time. No spreadsheet reconciliation.',
                   features: ['Auto-generated projections', 'Capital requirements', 'Sensitivity analysis'],
-                  gradient: 'from-emerald-500 to-green-600'
+                  gradient: 'from-emerald-500 to-green-600',
+                  image: '/images/dashboard-finance-preview.jpg'
                 }
               ].map((module, idx) => {
                 const Icon = module.icon
@@ -237,8 +240,18 @@ export function LandingPage() {
 
                     <div className="relative p-8 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 hover:border-blue-500/50 transition-all group">
                       {/* Step Number */}
-                      <div className="absolute -top-4 -left-4 w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center font-bold text-white shadow-lg">
+                      <div className="absolute -top-4 -left-4 z-20 w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center font-bold text-white shadow-lg">
                         {module.step}
+                      </div>
+
+                      {/* Preview */}
+                      <div className="-mx-8 -mt-8 mb-6 h-44 overflow-hidden rounded-t-2xl">
+                        <img
+                          src={module.image}
+                          alt={`${module.title} ${module.subtitle} preview`}
+                          loading="lazy"
+                          className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+                        />
                       </div>
 
                       {/* Icon */}
@@ -307,10 +320,10 @@ export function LandingPage() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: Target, title: 'Scenario Planning', description: 'Model multiple futures' },
-              { icon: BarChart3, title: 'Live Dashboards', description: 'Real-time insights' },
-              { icon: Lock, title: 'Access Control', description: 'Role-based security' },
-              { icon: FileText, title: 'Audit Trails', description: 'Full traceability' },
+              { icon: Target, title: 'Scenario Planning', description: 'Model multiple futures', image: '/images/data-analysis.jpg' },
+              { icon: BarChart3, title: 'Live Dashboards', description: 'Real-time insights', image: '/images/customer-retailmax-forecast.jpg' },
+              { icon: Lock, title: 'Access Control', description: 'Role-based security', image: '/images/customer-techcorp-dashboard.jpg' },
+              { icon: FileText, title: 'Audit Trails', description: 'Full traceability', image: '/images/customer-financefirst-risk.jpg' },
             ].map((feature, idx) => {
               const Icon = feature.icon
               return (
@@ -320,13 +333,23 @@ export function LandingPage() {
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.05 }}
-                  className="p-6 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500/50 hover:bg-slate-800 transition-all group"
+                  className="overflow-hidden rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500/50 hover:bg-slate-800 transition-all group"
                 >
+                  <div className="h-36 overflow-hidden">
+                    <img
+                      src={feature.image}
+                      alt={feature.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+                    />
+                  </div>
+                  <div className="p-6">
                   <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <Icon className="w-6 h-6 text-white" />
                   </div>
                   <h4 className="text-lg font-bold text-white mb-2">{feature.title}</h4>
                   <p className="text-sm text-slate-400">{feature.description}</p>
+                  </div>
                 </motion.div>
               )
             })}
@@ -339,7 +362,7 @@ export function LandingPage() {
         <div
           className="absolute inset-0 z-0"
           style={{
-            backgroundImage: 'url(https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80)',
+            backgroundImage: 'url(/images/team-collaboration.jpg)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}
