@@ -280,3 +280,19 @@ export function assessSelection(c: DecisionCase, a: Analysis, selectedIds: strin
   if (sim.status === 'ok' && sim.value.p95 > c.parameters.riskAppetiteP95 + 1e-9) reasons.push('risk_appetite_p95')
   return { feasible: reasons.length === 0, reasons }
 }
+
+const memo = new Map<string, Analysis>()
+
+/**
+ * Memoised evaluation keyed by the canonical content hash. Safe because evaluateCase is pure and the
+ * hash covers every input including the seed. Returns a deep copy so callers cannot mutate the cache.
+ */
+export function evaluateCaseCached(c: DecisionCase): Analysis {
+  const key = hashOf(c)
+  let a = memo.get(key)
+  if (!a) {
+    a = evaluateCase(c)
+    memo.set(key, a)
+  }
+  return JSON.parse(JSON.stringify(a)) as Analysis
+}
