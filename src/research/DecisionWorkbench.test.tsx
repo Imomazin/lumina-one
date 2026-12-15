@@ -12,7 +12,7 @@ describe('Decision workbench', () => {
     const budget = screen.getByLabelText(/Capital budget/)
     fireEvent.change(budget, { target: { value: String(startingBudget / 2) } })
     fireEvent.click(screen.getByRole('button', { name: 'Recalculate all three modules' }))
-    const history = screen.getByLabelText('Revision history') as HTMLSelectElement
+    const history = screen.getByLabelText<HTMLSelectElement>('Revision history')
     expect(history.options.length).toBe(2)
     expect(history.value).toBe('1')
     expect(CASE_LIBRARY[0].parameters.capitalBudget).toBe(startingBudget)
@@ -24,6 +24,6 @@ describe('Decision workbench', () => {
     render(<MemoryRouter><DecisionWorkbench /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: 'Recalculate all three modules' }))
     expect(screen.getByRole('alert').textContent).toContain('Change an assumption')
-    expect((screen.getByLabelText('Revision history') as HTMLSelectElement).options.length).toBe(1)
+    expect((screen.getByLabelText<HTMLSelectElement>('Revision history')).options.length).toBe(1)
   })
 })
