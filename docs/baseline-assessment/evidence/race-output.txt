@@ -1,0 +1,10 @@
+t=400ms after create A     strategy A expansion | risk from current | finance from current 
+t~10ms after create B      strategy B efficiency | risk from OTHER | finance from OTHER   <-- MIXED REVISION ON SCREEN
+t~60ms after create B      strategy B efficiency | risk from OTHER | finance from OTHER   <-- MIXED REVISION ON SCREEN
+t~120ms after create B     strategy B efficiency | risk from current | finance from current 
+t~180ms after create B     strategy B efficiency | risk from current | finance from current 
+t~260ms after create B     strategy B efficiency | risk from current | finance from current 
+t~400ms after create B     strategy B efficiency | risk from current | finance from current 
+5ms after delete           strategy A expansion | risk from OTHER | finance from OTHER   <-- MIXED REVISION ON SCREEN
+400ms after delete         strategy A expansion | risk from current | finance from current 
+mixed-revision snapshots observed: 3

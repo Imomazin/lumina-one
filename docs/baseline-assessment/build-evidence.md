@@ -1,6 +1,6 @@
 # Build and test evidence
 
-Environment: Claude Code cloud container, Linux, Node v22.23.5, npm 10.9.9, run on 15 December 2026. Each build used `npm ci` from the committed lockfile in a clean git worktree. Raw logs with ANSI codes stripped are in `evidence/logs/`.
+Environment: Claude Code cloud container, Linux, Node v22.23.5, npm 10.9.9, run on 15 December 2026. Each build used `npm ci` from the committed lockfile in a clean git worktree. Raw logs with ANSI codes stripped are in `evidence/build-logs/`.
 
 | Build | Commit | npm ci | type check | production build | lint | tests |
 |---|---|---|---|---|---|---|
@@ -24,8 +24,8 @@ npm reported known vulnerabilities at install time on every build (baseline: 1 c
 | Deep links | Direct load of /login and six /app routes on `vite preview` | All render; Vercel rewrite behaviour not verified |
 | Route protection | Direct load of /app routes with no session | All render (A19) |
 | Reduced motion | Playwright `reducedMotion: 'reduce'` | Cubes still animate; no prefers-reduced-motion handling in source (A29) |
-| Stale revision race | `evidence/race-entry.ts` bundled with esbuild against baseline stores | Three snapshots showed strategy B with risk and finance from A (`evidence/race.log`) |
-| Numerical fixtures | `evidence/fixtures.mjs`: independent formulas plus the IRR routine copied verbatim from Lumina F | NPV 4132.23 matches; IRR 13.0662% matches on a well-posed case; IRR returns -Infinity when no IRR exists and silently returns 10% when 10% and 20% are both roots; terminal value is Infinity at WACC = g and negative below it (`evidence/fixtures.log`) |
+| Stale revision race | `evidence/race-entry.ts` bundled with esbuild against baseline stores | Three snapshots showed strategy B with risk and finance from A (`evidence/race-output.txt`) |
+| Numerical fixtures | `evidence/fixtures.mjs`: independent formulas plus the IRR routine copied verbatim from Lumina F | NPV 4132.23 matches; IRR 13.0662% matches on a well-posed case; IRR returns -Infinity when no IRR exists and silently returns 10% when 10% and 20% are both roots; terminal value is Infinity at WACC = g and negative below it (`evidence/fixtures-output.txt`) |
 
 ## Not verified from this session
 

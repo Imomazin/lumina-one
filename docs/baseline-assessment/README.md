@@ -10,7 +10,7 @@ Assessment date 15 December 2026. Scope: everything section 5 of the master brie
 | `feature-traceability.csv` | 96 features with source file and line, status, target module, disposition, priority and open issues |
 | `issue-register.csv` | A01 to A18 verified plus A19 to A33 new, each with location and evidence |
 | `model-compendium.csv` | 22 computations with formula as implemented, coefficients, input handling and evidence level |
-| `build-evidence.md` | Commands, exit codes and runtime checks; raw logs in `evidence/logs/` |
+| `build-evidence.md` | Commands, exit codes and runtime checks; raw logs in `evidence/build-logs/` |
 | `architecture-decision.md` | Integration base, target architecture, alternatives, compatibility tests and rollback |
 | `grant-readiness.csv` | Section 20 matrix with owner, deadline and verification |
 | `backlog.csv` | Prioritised items with dependencies, acceptance and provisional estimates |
