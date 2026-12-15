@@ -133,7 +133,7 @@ describe('Lumina R constructs (hand-computed vectors)', () => {
     expect(sefs({ criticalPathDependencies: 5, crossFunctionalIntensity: 3, culturalResistanceIndicator: 2, leadershipTurnoverProbability: 20, changeFatigueIndex: 4 })).toEqual({ score: 51.5, isStructuralRisk: false })
   })
   it('CSRS: front-load 0.5, cover 0.5 => STM 50; headroom 20 => 60; sensitivity 2 x 1.2 x 5 = 12; score 41.6', () => {
-    const r = csrs({ plannedSpendCurve: Array(12).fill(100000), cashFlowAvailability: 200000, debtCovenantHeadroom: 20, ebitdaSensitivity: 2, timeHorizonMonths: 12 })
+    const r = csrs({ plannedSpendCurve: Array<number>(12).fill(100000), cashFlowAvailability: 200000, debtCovenantHeadroom: 20, ebitdaSensitivity: 2, timeHorizonMonths: 12 })
     expect(r.score).toBe(41.6)
     expect(r.capitalBufferRequired).toBe(240000)
   })

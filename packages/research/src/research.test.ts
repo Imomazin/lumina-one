@@ -77,6 +77,6 @@ describe('rehearsal, export and replay', () => {
     expect(manifest.files.map((f) => f.name)).toEqual(['records.csv', 'dictionary.csv', 'bundle.json'])
     expect(manifest.dataClassification).toMatch(/Synthetic/)
     expect(manifest.cases.every((c) => c.reviewStatus === 'not reviewed')).toBe(true)
-    expect(JSON.parse(files['manifest.json']).softwareSha).toBe('test-sha')
+    expect((JSON.parse(files['manifest.json']) as { softwareSha: string }).softwareSha).toBe('test-sha')
   })
 })

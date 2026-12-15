@@ -60,5 +60,7 @@ export default tseslint.config(
       'no-throw-literal': 'error',
     },
   },
+  // Command line scripts report to the terminal by design
+  { files: ['scripts/**/*.{ts,mjs}'], rules: { 'no-console': 'off' } },
   prettierConfig
 );

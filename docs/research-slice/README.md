@@ -48,7 +48,7 @@ All of these were run in this session on the integration branch.
 | Check | Result |
 | --- | --- |
 | `npx tsc -b` (app, packages, tests and scripts) | exit 0 |
-| `npm run lint` | exit 0, errors none, warnings remain from the inherited modules |
+| `npm run lint` | exit 0. No errors. 120 warnings, all in inherited modules. New code has none. |
 | `npm test` | 59 of 59 tests passed in 5 files |
 | `npm run build` | exit 0. Main landing chunk 575.33 kB against 574.94 kB at 531eaf1. Research code is a separate 143 kB chunk. |
 | Rehearsal then replay (24 synthetic records) | all values reproduced, exit 0 |
