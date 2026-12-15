@@ -46,6 +46,8 @@ export function ResearcherConsole() {
         {!storageOk && <p role="alert" className="mt-2 text-red-600">Browser storage is unavailable, so this rehearsal will not survive a reload.</p>}
       </div>
 
+      <Link to="/research/workbench" className="inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Open decision workbench</Link>
+
       <Section title="Case library" description="Version-controlled synthetic fixtures. Each needs independent expert review before use with participants.">
         <div className="grid gap-4 md:grid-cols-2">
           {CASE_LIBRARY.map((c) => (
