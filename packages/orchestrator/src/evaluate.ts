@@ -119,6 +119,8 @@ function evaluateAlternative(c: DecisionCase, o: DecisionOption, mitigated: bool
   if (sim.p95 > p.riskAppetiteP95 + 1e-9) violations.push('risk_appetite_p95')
   if (raNpv < 0) warnings.push('risk-adjusted NPV is negative')
   if (irrR.kind !== 'unique') warnings.push(`IRR ${irrR.kind}`)
+  const signChanges = adj.filter((x) => x !== 0).reduce((n, x, i, xs) => (i > 0 && Math.sign(x) !== Math.sign(xs[i - 1]) ? n + 1 : n), 0)
+  if (signChanges !== 1 || adj[0] > 0) warnings.push('non-conventional cash flows: IRR is not a reliable hurdle comparison; use NPV')
   const s = sci(o.implementation)
   const r = irs(o.implementation)
   const f = sefs(o.implementation)
