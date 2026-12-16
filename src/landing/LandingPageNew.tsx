@@ -158,7 +158,7 @@ export function LandingPageNew() {
                   color="strategy"
                   size={220}
                   className="mx-auto"
-                  href="https://ambi-sight-reloaded-git-claude-fi-184691-imos-projects-98c0794a.vercel.app/"
+                  href="https://ambi-sight-reloaded.vercel.app/"
                 />
 
                 <div>
@@ -187,7 +187,7 @@ export function LandingPageNew() {
                   </div>
 
                   <a
-                    href="https://ambi-sight-reloaded-git-claude-fi-184691-imos-projects-98c0794a.vercel.app/"
+                    href="https://ambi-sight-reloaded.vercel.app/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-purple-400 hover:text-purple-300 transition-colors text-sm font-semibold"
@@ -208,7 +208,7 @@ export function LandingPageNew() {
                   color="risk"
                   size={220}
                   className="mx-auto"
-                  href="https://risk-coach-mvp-git-claude-lumina-62a0d8-imos-projects-98c0794a.vercel.app/"
+                  href="https://lumina-r.vercel.app/"
                 />
 
                 <div>
@@ -237,7 +237,7 @@ export function LandingPageNew() {
                   </div>
 
                   <a
-                    href="https://risk-coach-mvp-git-claude-lumina-62a0d8-imos-projects-98c0794a.vercel.app/"
+                    href="https://lumina-r.vercel.app/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-red-400 hover:text-red-300 transition-colors text-sm font-semibold"
@@ -258,7 +258,7 @@ export function LandingPageNew() {
                   color="finance"
                   size={220}
                   className="mx-auto"
-                  href="https://lumina-f-git-claude-nav-shell-2ep8j-imos-projects-98c0794a.vercel.app/"
+                  href="https://lumina-f-ivory.vercel.app/"
                 />
 
                 <div>
@@ -287,7 +287,7 @@ export function LandingPageNew() {
                   </div>
 
                   <a
-                    href="https://lumina-f-git-claude-nav-shell-2ep8j-imos-projects-98c0794a.vercel.app/"
+                    href="https://lumina-f-ivory.vercel.app/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-yellow-400 hover:text-yellow-300 transition-colors text-sm font-semibold"
