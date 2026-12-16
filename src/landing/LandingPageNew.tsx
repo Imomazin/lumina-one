@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Zap, Shield, TrendingUp, BarChart3, Sparkles, Building2, Rocket, ChevronRight } from 'lucide-react'
+import { ArrowRight, Check, Zap, Shield, TrendingUp, BarChart3, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useStrategyStore } from '../store'
 import { ROUTES } from '../routes'
@@ -39,7 +39,7 @@ export function LandingPageNew() {
               Modules
             </a>
             <a href="#customers" className="text-sm font-medium text-white/70 hover:text-white transition-colors">
-              Customers
+              Use cases
             </a>
             <a href="#features" className="text-sm font-medium text-white/70 hover:text-white transition-colors">
               Features
@@ -60,6 +60,7 @@ export function LandingPageNew() {
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-purple-600/10 to-pink-600/10 animate-pulse" style={{ animationDuration: '8s' }} />
           <div className="absolute inset-0 bg-black/60" />
+          <div className="absolute inset-0 opacity-25 bg-cover bg-center" style={{backgroundImage: 'url(https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=85)'}} />
         </div>
 
         <div className="max-w-7xl mx-auto relative z-10">
@@ -82,8 +83,7 @@ export function LandingPageNew() {
               </h1>
 
               <p className="text-xl font-normal text-white/70 max-w-lg leading-relaxed">
-                Strategy, Risk, and Finance in perfect sync. Auto-derived intelligence that updates in real-time.
-                No spreadsheets. No silos. Just clarity.
+                Explore strategy, risk and finance through three dedicated engines and a shared decision workspace.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
@@ -91,7 +91,7 @@ export function LandingPageNew() {
                   onClick={handleGetStarted}
                   className="group px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 shadow-2xl shadow-purple-500/20"
                 >
-                  Start Free Trial
+                  Explore workspace
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </button>
 
@@ -110,11 +110,11 @@ export function LandingPageNew() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-emerald-400" />
-                  <span className="text-sm font-medium text-white/60">14-day free trial</span>
+                  <span className="text-sm font-medium text-white/60">Demonstration access</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-emerald-400" />
-                  <span className="text-sm font-medium text-white/60">Cancel anytime</span>
+                  <span className="text-sm font-medium text-white/60">Explore independently</span>
                 </div>
               </div>
             </div>
@@ -302,283 +302,26 @@ export function LandingPageNew() {
         </div>
       </section>
 
-      {/* Real Customer Stories */}
-      <section id="customers" className="py-40 px-6 bg-gradient-to-b from-black via-purple-950/5 to-black">
+      <section id="customers" className="py-24 px-6 bg-slate-950">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-24">
-            <div className="inline-block px-4 py-2 bg-purple-500/10 border border-purple-500/20 rounded-full text-sm text-purple-400 font-semibold mb-6 tracking-wide">
-              CUSTOMER STORIES
-            </div>
-            <h2 className="text-5xl md:text-6xl font-bold mb-6 tracking-tight">
-              Real results. Real companies.
-            </h2>
-            <p className="text-xl font-normal text-white/60 max-w-3xl mx-auto leading-relaxed">
-              See how leading enterprises use Lumina ONE to transform complexity into clarity.
-            </p>
-          </div>
-
-          <div className="space-y-32">
-            {/* Story 1: TechCorp Global */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <div className="space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-500/10 border border-blue-500/20 rounded-full text-xs font-semibold text-blue-400 tracking-wide">
-                  <Building2 className="w-3.5 h-3.5" />
-                  ENTERPRISE SOFTWARE
+          <p className="text-xs tracking-[.3em] text-cyan-300 mb-4">INTELLIGENCE IN PRACTICE</p>
+          <h2 className="text-4xl md:text-5xl font-semibold mb-10">Three lenses. One decision.</h2>
+          <div className="grid md:grid-cols-3 gap-5">
+            {[
+              { title: 'Market expansion', image: 'photo-1486406146926-c627a92ad1ab', text: 'Compare market entry options, strategic assumptions and competitive exposure.', route: 'strategy' },
+              { title: 'Enterprise resilience', image: 'photo-1518770660439-4636190af475', text: 'Explore operational vulnerabilities, risk controls and exposure scenarios.', route: 'risk' },
+              { title: 'Capital allocation', image: 'photo-1611974789855-9c2a0a7236a3', text: 'Explore financial projections and the implications of strategic choices.', route: 'finance' },
+            ].map(item => (
+              <article key={item.route} className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                <img src={'https://images.unsplash.com/'+item.image+'?auto=format&fit=crop&w=1000&q=85'} alt={item.title} loading="lazy" className="w-full h-56 object-cover" />
+                <div className="p-6">
+                  <p className="text-xs uppercase tracking-widest text-cyan-300 mb-3">Illustrative use case</p>
+                  <h3 className="text-2xl font-semibold mb-3">{item.title}</h3>
+                  <p className="text-slate-300 mb-5">{item.text}</p>
+                  <button onClick={()=>navigate('/app/'+item.route)} className="inline-flex items-center gap-2 text-cyan-300">Explore workspace <ArrowRight className="w-4 h-4"/></button>
                 </div>
-                <h3 className="text-4xl font-bold tracking-tight leading-tight">
-                  TechCorp slashed planning cycles from 6 weeks to 3 days
-                </h3>
-                <p className="text-lg text-white/60 leading-relaxed font-normal">
-                  Before Lumina ONE, TechCorp's quarterly planning involved dozens of spreadsheets,
-                  endless email chains, and constant version conflicts. Now their executive team sees
-                  real-time intelligence across Strategy, Risk, and Finance in one unified view.
-                </p>
-
-                <div className="grid grid-cols-2 gap-6 pt-4">
-                  <div className="space-y-2">
-                    <div className="text-4xl font-bold text-blue-400">95%</div>
-                    <div className="text-sm font-medium text-white/60">Faster decision making</div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="text-4xl font-bold text-purple-400">$2.4M</div>
-                    <div className="text-sm font-medium text-white/60">Saved annually</div>
-                  </div>
-                </div>
-
-                <blockquote className="border-l-2 border-blue-500/50 pl-6 italic text-white/70 font-normal">
-                  "Lumina ONE eliminated our planning bottleneck. We make better decisions faster,
-                  and everyone works from the same source of truth."
-                  <footer className="mt-2 text-sm not-italic text-white/50 font-medium">
-                    — Sarah Chen, VP Strategy at TechCorp
-                  </footer>
-                </blockquote>
-              </div>
-
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20 blur-3xl rounded-3xl" />
-                <div className="relative bg-gradient-to-br from-blue-950/40 to-purple-950/40 backdrop-blur-xl border border-white/10 rounded-2xl p-8 space-y-6">
-                  <div className="flex items-center gap-3 pb-4 border-b border-white/10">
-                    <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
-                      <TrendingUp className="w-5 h-5 text-blue-400" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold text-white">Asia-Pacific Expansion</div>
-                      <div className="text-xs text-white/50 font-medium">5-year scenario • Active</div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
-                      <div className="text-xs font-semibold text-blue-400 mb-1 tracking-wide">STRATEGY INPUT</div>
-                      <div className="text-sm text-white/80 font-medium">$180M revenue target • 12 new markets</div>
-                    </div>
-                    <div className="flex items-center justify-center">
-                      <ChevronRight className="w-5 h-5 text-white/30" />
-                    </div>
-                    <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4">
-                      <div className="text-xs font-semibold text-red-400 mb-1 tracking-wide">AUTO-DERIVED RISKS</div>
-                      <div className="text-sm text-white/80 font-medium">Currency: High • Regulatory: Medium</div>
-                    </div>
-                    <div className="flex items-center justify-center">
-                      <ChevronRight className="w-5 h-5 text-white/30" />
-                    </div>
-                    <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
-                      <div className="text-xs font-semibold text-yellow-400 mb-1 tracking-wide">FINANCIAL MODEL</div>
-                      <div className="text-sm text-white/80 font-medium">Risk-adjusted NPV: $142M • IRR: 22%</div>
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-white/10">
-                    <div className="flex items-center gap-2 text-xs font-medium text-emerald-400">
-                      <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
-                      Real-time sync across all modules
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Story 2: FinanceFirst Bank */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <div className="order-2 lg:order-1 relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-red-500/20 to-yellow-500/20 blur-3xl rounded-3xl" />
-                <div className="relative bg-gradient-to-br from-red-950/40 to-yellow-950/40 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
-                  <div className="space-y-6">
-                    <div className="text-sm font-semibold text-white tracking-wide">REGULATORY COMPLIANCE SCENARIO</div>
-
-                    <div className="grid grid-cols-3 gap-4">
-                      <div className="bg-white/5 border border-white/10 rounded-lg p-4 text-center">
-                        <div className="text-2xl font-bold text-red-400 mb-1">148</div>
-                        <div className="text-xs text-white/60 font-medium">Risk factors</div>
-                      </div>
-                      <div className="bg-white/5 border border-white/10 rounded-lg p-4 text-center">
-                        <div className="text-2xl font-bold text-yellow-400 mb-1">$45M</div>
-                        <div className="text-xs text-white/60 font-medium">Impact range</div>
-                      </div>
-                      <div className="bg-white/5 border border-white/10 rounded-lg p-4 text-center">
-                        <div className="text-2xl font-bold text-emerald-400 mb-1">98%</div>
-                        <div className="text-xs text-white/60 font-medium">Confidence</div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
-                        <span className="text-sm text-white/80 font-medium">Operational Risk</span>
-                        <span className="text-sm font-semibold text-red-400">High</span>
-                      </div>
-                      <div className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
-                        <span className="text-sm text-white/80 font-medium">Market Risk</span>
-                        <span className="text-sm font-semibold text-yellow-400">Medium</span>
-                      </div>
-                      <div className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
-                        <span className="text-sm text-white/80 font-medium">Compliance Risk</span>
-                        <span className="text-sm font-semibold text-emerald-400">Low</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="order-1 lg:order-2 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-red-500/10 border border-red-500/20 rounded-full text-xs font-semibold text-red-400 tracking-wide">
-                  <Shield className="w-3.5 h-3.5" />
-                  FINANCIAL SERVICES
-                </div>
-                <h3 className="text-4xl font-bold tracking-tight leading-tight">
-                  FinanceFirst automated risk compliance across 47 countries
-                </h3>
-                <p className="text-lg text-white/60 leading-relaxed font-normal">
-                  Managing regulatory risk across multiple jurisdictions was a nightmare of
-                  manual tracking and constant updates. Lumina ONE's auto-derived risk analysis
-                  now flags potential compliance issues before they become problems.
-                </p>
-
-                <div className="grid grid-cols-2 gap-6 pt-4">
-                  <div className="space-y-2">
-                    <div className="text-4xl font-bold text-red-400">87%</div>
-                    <div className="text-sm font-medium text-white/60">Fewer compliance incidents</div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="text-4xl font-bold text-yellow-400">24hr</div>
-                    <div className="text-sm font-medium text-white/60">Risk assessment time</div>
-                  </div>
-                </div>
-
-                <blockquote className="border-l-2 border-red-500/50 pl-6 italic text-white/70 font-normal">
-                  "The auto-derived risk scoring changed everything. We catch issues weeks earlier
-                  and our audit process went from months to days."
-                  <footer className="mt-2 text-sm not-italic text-white/50 font-medium">
-                    — Marcus Reynolds, Chief Risk Officer
-                  </footer>
-                </blockquote>
-              </div>
-            </div>
-
-            {/* Story 3: RetailMax */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <div className="space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-purple-500/10 border border-purple-500/20 rounded-full text-xs font-semibold text-purple-400 tracking-wide">
-                  <Rocket className="w-3.5 h-3.5" />
-                  RETAIL & E-COMMERCE
-                </div>
-                <h3 className="text-4xl font-bold tracking-tight leading-tight">
-                  RetailMax launched 12 new product lines with perfect forecasts
-                </h3>
-                <p className="text-lg text-white/60 leading-relaxed font-normal">
-                  Product launch planning used to involve gut feelings and historical data that
-                  was always outdated. Now RetailMax models every launch with integrated strategy,
-                  risk, and financial projections that update as market conditions change.
-                </p>
-
-                <div className="grid grid-cols-2 gap-6 pt-4">
-                  <div className="space-y-2">
-                    <div className="text-4xl font-bold text-purple-400">92%</div>
-                    <div className="text-sm font-medium text-white/60">Forecast accuracy</div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="text-4xl font-bold text-pink-400">3x</div>
-                    <div className="text-sm font-medium text-white/60">ROI improvement</div>
-                  </div>
-                </div>
-
-                <blockquote className="border-l-2 border-purple-500/50 pl-6 italic text-white/70 font-normal">
-                  "We went from hoping our launches would succeed to knowing they will. The
-                  risk-adjusted financial models are remarkably accurate."
-                  <footer className="mt-2 text-sm not-italic text-white/50 font-medium">
-                    — Jessica Park, Head of Product Strategy
-                  </footer>
-                </blockquote>
-              </div>
-
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-pink-500/20 blur-3xl rounded-3xl" />
-                <div className="relative bg-gradient-to-br from-purple-950/40 to-pink-950/40 backdrop-blur-xl border border-white/10 rounded-2xl p-8 space-y-6">
-                  <div className="text-sm font-semibold text-white tracking-wide mb-4">PRODUCT LAUNCH TIMELINE</div>
-
-                  <div className="space-y-4">
-                    <div className="relative pl-6 pb-6 border-l-2 border-purple-500/30">
-                      <div className="absolute left-0 top-0 w-3 h-3 bg-purple-500 rounded-full -translate-x-[7px]" />
-                      <div className="text-xs font-semibold text-purple-400 mb-1 tracking-wide">Q1 2026</div>
-                      <div className="text-sm text-white/80 font-medium mb-2">Market research & strategy</div>
-                      <div className="text-xs text-white/50 font-normal">Identified 3 target segments • $12M opportunity</div>
-                    </div>
-
-                    <div className="relative pl-6 pb-6 border-l-2 border-red-500/30">
-                      <div className="absolute left-0 top-0 w-3 h-3 bg-red-500 rounded-full -translate-x-[7px]" />
-                      <div className="text-xs font-semibold text-red-400 mb-1 tracking-wide">Q2 2026</div>
-                      <div className="text-sm text-white/80 font-medium mb-2">Risk assessment</div>
-                      <div className="text-xs text-white/50 font-normal">Competitive threats: Medium • Supply chain: Low</div>
-                    </div>
-
-                    <div className="relative pl-6">
-                      <div className="absolute left-0 top-0 w-3 h-3 bg-yellow-500 rounded-full -translate-x-[7px] animate-pulse" />
-                      <div className="text-xs font-semibold text-yellow-400 mb-1 tracking-wide">Q3-Q4 2026</div>
-                      <div className="text-sm text-white/80 font-medium mb-2">Launch & scale</div>
-                      <div className="text-xs text-white/50 font-normal">Projected revenue: $8.2M • Margin: 34%</div>
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                    <span className="text-xs font-medium text-white/60">Overall confidence</span>
-                    <span className="text-sm font-bold text-emerald-400">High (89%)</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-32 px-6 bg-gradient-to-b from-black via-blue-950/5 to-black">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-            <div className="text-center space-y-4">
-              <div className="text-7xl font-bold bg-gradient-to-br from-purple-400 to-purple-600 bg-clip-text text-transparent tracking-tight">
-                85%
-              </div>
-              <div className="text-white/60 text-lg leading-relaxed font-normal">
-                Faster planning cycles with automatic derivation
-              </div>
-            </div>
-
-            <div className="text-center space-y-4">
-              <div className="text-7xl font-bold bg-gradient-to-br from-red-400 to-red-600 bg-clip-text text-transparent tracking-tight">
-                100%
-              </div>
-              <div className="text-white/60 text-lg leading-relaxed font-normal">
-                Consistency across Strategy, Risk, and Finance
-              </div>
-            </div>
-
-            <div className="text-center space-y-4">
-              <div className="text-7xl font-bold bg-gradient-to-br from-yellow-400 to-yellow-600 bg-clip-text text-transparent tracking-tight">
-                24/7
-              </div>
-              <div className="text-white/60 text-lg leading-relaxed font-normal">
-                Real-time updates as your strategy evolves
-              </div>
-            </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -679,7 +422,7 @@ export function LandingPageNew() {
               onClick={handleGetStarted}
               className="group px-10 py-5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-lg font-semibold rounded-xl transition-all inline-flex items-center justify-center gap-3 shadow-2xl shadow-purple-500/20"
             >
-              Start Free Trial
+              Explore workspace
               <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
             </button>
 
@@ -692,7 +435,7 @@ export function LandingPageNew() {
           </div>
 
           <p className="text-sm text-white/50 font-medium">
-            No credit card required • 14-day free trial • Cancel anytime
+            No credit card required • Demonstration access • Explore independently
           </p>
         </div>
       </section>
@@ -705,7 +448,7 @@ export function LandingPageNew() {
               <LuminaOneWordmark />
               <div className="flex items-center gap-6 text-sm text-white/60 font-medium">
                 <a href="#modules" className="hover:text-white transition-colors">Modules</a>
-                <a href="#customers" className="hover:text-white transition-colors">Customers</a>
+                <a href="#customers" className="hover:text-white transition-colors">Use cases</a>
                 <a href="#features" className="hover:text-white transition-colors">Features</a>
                 <button onClick={() => navigate(ROUTES.login)} className="hover:text-white transition-colors">
                   Dashboard
