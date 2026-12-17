@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import { ReactNode, useState } from 'react'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 import Footer from './Footer'
@@ -8,6 +8,7 @@ interface LayoutProps {
 }
 
 export default function Layout({ children }: LayoutProps) {
+  const [strategyOpen,setStrategyOpen]=useState(false)
   return (
     <div className="lumina-shell flex h-dvh bg-[#eeeae2] dark:bg-[#10171b]">
       <Sidebar />
@@ -26,6 +27,7 @@ export default function Layout({ children }: LayoutProps) {
             </a>
           ))}
         </nav>
+        <div className="border-b border-slate-300 bg-[#19272b] text-[#eeeae2] px-4 py-2"><button aria-expanded={strategyOpen} onClick={()=>setStrategyOpen(v=>!v)} className="text-sm">Lumina S · Full strategic toolkit {strategyOpen?'−':'+'}</button>{strategyOpen&&<div className="flex flex-wrap gap-2 mt-3">{[{label:'Strategy workspace',path:'/workspace'},{label:'Tools',path:'/tools'},{label:'Diagnosis',path:'/diagnosis'},{label:'Advisor',path:'/advisor'},{label:'Dashboard',path:'/dashboard'}].map(t=><a key={t.path} href={'https://ambi-sight-reloaded.vercel.app'+t.path} target="_blank" rel="noopener noreferrer" className="border border-[#526363] rounded-full px-4 py-2 text-sm">{t.label} ↗</a>)}</div>}</div>
         <main className="flex-1 min-w-0 overflow-y-auto">
           {children}
         </main>
