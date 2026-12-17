@@ -1,7 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  /* Tailwind v4 theme customizations can go here */
+  --color-lumina-ink: #10171b;
+  --color-lumina-panel: #19272b;
+  --color-lumina-sage: #c9ded7;
+  --color-lumina-paper: #eeeae2;
+  --color-lumina-strategy: #c4b5fd;
+  --color-lumina-risk: #fda4af;
+  --color-lumina-finance: #6ee7b7;
+  --font-sans: Inter, system-ui, sans-serif;
 }
 
 body {
@@ -17,3 +24,10 @@ body {
   width: 100%;
   height: 100vh;
 }
+
+.lumina-shell { --l1-ink:#10171b; --l1-sage:#c9ded7; --l1-line:#344448; }
+.lumina-shell :focus-visible { outline: 2px solid #58a89a; outline-offset: 3px; }
+.lumina-shell button:not(:disabled), .lumina-shell a { cursor:pointer; }
+.lumina-shell ::selection { background:#c9ded7; color:#10171b; }
+.lumina-shell input, .lumina-shell select { accent-color:#58a89a; }
+@media (prefers-reduced-motion: reduce) { .lumina-shell *, .lumina-shell *::before, .lumina-shell *::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; scroll-behavior:auto!important; } }
