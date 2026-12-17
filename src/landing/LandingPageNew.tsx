@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '../routes'
 import { LuminaOneWordmark } from '../components/LuminaOneLogo'
 
+import { editorialPhotos, editorialUrl } from './editorialPhotos'
+
 const engines=[
  {letter:'S',name:'Strategy',line:'Where should we compete?',detail:'Explore strategic alternatives, organisational capabilities and execution priorities.',photo:'photo-1497366754035-f200968a6e72',url:'https://ambi-sight-reloaded.vercel.app/',icon:TrendingUp,color:'#c4b5fd'},
  {letter:'R',name:'Risk',line:'What could change the outcome?',detail:'Investigate exposure, resilience and the consequences of uncertainty.',photo:'photo-1518770660439-4636190af475',url:'https://lumina-r.vercel.app/',icon:Shield,color:'#fda4af'},
@@ -11,6 +13,7 @@ const engines=[
 const photo=(id:string,w=1600)=>'https://images.unsplash.com/'+id+'?auto=format&fit=crop&w='+w+'&q=85'
 export function LandingPageNew(){
  const navigate=useNavigate()
+ const [gallery,setGallery]=useState('Strategy')
  const [active,setActive]=useState(0)
  const [pointer,setPointer]=useState({x:0,y:0})
  const [failed,setFailed]=useState<string[]>([])
@@ -25,5 +28,6 @@ export function LandingPageNew(){
  </section>
  <section id="engines" className="bg-[#eeeae2] text-[#172322] px-7 md:px-16 py-20"><p className="text-xs tracking-[.3em] mb-5">THE INTELLIGENCE ECOSYSTEM</p><h2 className="text-4xl md:text-5xl font-light mb-12">Three disciplines. Distinct perspectives.</h2><div className="grid md:grid-cols-3 gap-5">{engines.map(item=><article key={item.letter} className="bg-white overflow-hidden"><div className="relative h-64"><img src={photo(item.photo,900)} alt={item.name+' intelligence illustration'} loading="lazy" className="w-full h-full object-cover"/><span className="absolute bottom-4 left-4 bg-[#10171b] text-white px-4 py-2 text-sm">LUMINA {item.letter}</span></div><div className="p-7"><item.icon size={28}/><h3 className="text-3xl font-light mt-4">{item.name}</h3><p className="mt-3 text-slate-600 min-h-[80px]">{item.detail}</p><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex justify-between border-t border-slate-300 pt-5 mt-5">Open full engine <ArrowUpRight size={20}/></a></div></article>)}</div></section>
  <section id="workspace" className="grid md:grid-cols-2 gap-10 px-7 md:px-16 py-20 items-center"><div><p className="text-xs tracking-[.3em] text-[#a6c8c2]">DECISION WORKSPACE</p><h2 className="text-4xl md:text-5xl font-light mt-5">Move from evidence to commitment.</h2><p className="text-slate-300 mt-5">Compare scenarios, explore illustrative risk and financial implications, and examine economic evidence in the existing research workbench.</p><div className="flex flex-wrap gap-4 mt-8"><button onClick={()=>navigate(ROUTES.app.overview)} className="bg-[#c9ded7] text-[#10171b] px-5 py-3 rounded-full">Command centre</button><button onClick={()=>navigate('/research/workbench')} className="border border-white/30 px-5 py-3 rounded-full">Decision workbench</button></div></div><img src={photo('photo-1486406146926-c627a92ad1ab',1200)} alt="Modern commercial architecture" loading="lazy" className="w-full h-80 object-cover"/></section>
+ <section className="px-7 md:px-16 py-16 bg-[#eeeae2] text-[#10171b]"><p className="text-xs tracking-[.3em]">EDITORIAL COLLECTION</p><h2 className="text-4xl font-light mt-4">Intelligence in context</h2><div className="flex gap-3 flex-wrap my-6">{['Strategy','Risk','Finance'].map(g=><button key={g} aria-pressed={gallery===g} onClick={()=>setGallery(g)} className={'rounded-full px-5 py-2 border '+(gallery===g?'bg-[#10171b] text-white':'border-slate-400')}>{g}</button>)}</div><div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{editorialPhotos.filter(p=>p.category===gallery).map(p=><figure key={p.id} className="bg-white"><div className="aspect-[4/3] bg-[#344448]"><img loading="lazy" src={editorialUrl(p.origin)} alt={p.alt} onError={e=>{e.currentTarget.style.visibility='hidden'}} className="w-full h-full object-cover"/></div><figcaption className="p-4"><p>{p.title}</p><a href={p.source} target="_blank" rel="noreferrer" className="text-xs text-slate-600">Photo: {p.credit} / Unsplash</a></figcaption></figure>)}</div></section>
  <footer className="border-t border-white/15 px-7 md:px-16 py-8 text-sm text-slate-400">Lumina ONE / An Ambidexters technology</footer></div>
 }
