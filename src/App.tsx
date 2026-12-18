@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Layout } from './core/layout'
 import Overview from './pages/Overview'
+import ExternalIntelligence from './pages/ExternalIntelligence'
 import IntelligenceExchange from './pages/IntelligenceExchange'
 import ControlPlane from './pages/ControlPlane'
 import { moduleRegistry } from './modules'
@@ -44,6 +45,7 @@ export default function App() {
                         <Route path="/overview" element={<Overview />} />
                         <Route path="/control-plane" element={<ControlPlane />} />
                         <Route path="/exchange" element={<IntelligenceExchange />} />
+                        <Route path="/external-intelligence" element={<ExternalIntelligence />} />
 
                         {/* Dynamically generate routes from module registry */}
                         {moduleRegistry.map((module) => {
