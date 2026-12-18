@@ -11,6 +11,7 @@ import FinancialStudio from './pages/FinancialStudio'
 import SimulationLab from './pages/SimulationLab'
 import RecommendationStudio from './pages/RecommendationStudio'
 import ReportingStudio from './pages/ReportingStudio'
+import EnterpriseWorkspace from './pages/EnterpriseWorkspace'
 import IntelligenceExchange from './pages/IntelligenceExchange'
 import ControlPlane from './pages/ControlPlane'
 import { moduleRegistry } from './modules'
@@ -62,6 +63,7 @@ export default function App() {
 <Route path="/simulation-lab" element={<SimulationLab />} />
 <Route path="/recommendations" element={<RecommendationStudio />} />
 <Route path="/reporting-studio" element={<ReportingStudio />} />
+<Route path="/enterprise-workspace" element={<EnterpriseWorkspace />} />
 
                         {/* Dynamically generate routes from module registry */}
                         {moduleRegistry.map((module) => {
