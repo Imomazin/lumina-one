@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Layout } from './core/layout'
 import Overview from './pages/Overview'
 import ExternalIntelligence from './pages/ExternalIntelligence'
+import CorporateIntelligence from './pages/CorporateIntelligence'
 import IntelligenceExchange from './pages/IntelligenceExchange'
 import ControlPlane from './pages/ControlPlane'
 import { moduleRegistry } from './modules'
@@ -46,6 +47,7 @@ export default function App() {
                         <Route path="/control-plane" element={<ControlPlane />} />
                         <Route path="/exchange" element={<IntelligenceExchange />} />
                         <Route path="/external-intelligence" element={<ExternalIntelligence />} />
+                        <Route path="/corporate-intelligence" element={<CorporateIntelligence />} />
 
                         {/* Dynamically generate routes from module registry */}
                         {moduleRegistry.map((module) => {
