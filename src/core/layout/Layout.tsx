@@ -9,6 +9,7 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
   const [strategyOpen,setStrategyOpen]=useState(false)
+  const [riskOpen,setRiskOpen]=useState(false)
   return (
     <div className="lumina-shell flex h-dvh bg-[#eeeae2] dark:bg-[#10171b]">
       <Sidebar />
@@ -28,6 +29,7 @@ export default function Layout({ children }: LayoutProps) {
           ))}
         </nav>
         <div className="border-b border-slate-300 bg-[#19272b] text-[#eeeae2] px-4 py-2"><button aria-expanded={strategyOpen} onClick={()=>setStrategyOpen(v=>!v)} className="text-sm">Lumina S · Full strategic toolkit {strategyOpen?'−':'+'}</button>{strategyOpen&&<div className="flex flex-wrap gap-2 mt-3">{[{label:'Strategy workspace',path:'/workspace'},{label:'Tools',path:'/tools'},{label:'Diagnosis',path:'/diagnosis'},{label:'Advisor',path:'/advisor'},{label:'Dashboard',path:'/dashboard'}].map(t=><a key={t.path} href={'https://ambi-sight-reloaded.vercel.app'+t.path} target="_blank" rel="noopener noreferrer" className="border border-[#526363] rounded-full px-4 py-2 text-sm">{t.label} ↗</a>)}</div>}</div>
+        <div className="border-b border-slate-300 bg-[#19272b] text-[#eeeae2] px-4 py-2"><button aria-expanded={riskOpen} onClick={()=>setRiskOpen(v=>!v)} className="text-sm">Lumina R · Full risk toolkit {riskOpen?'−':'+'}</button>{riskOpen&&<div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3 max-h-48 overflow-auto">{[{label:'Risk dashboard',path:'/'},{label:'Risk register',path:'/risk-register'},{label:'Risk indicators',path:'/risk-indicators'},{label:'Risk tools',path:'/risk-tools'},{label:'Risk appetite',path:'/risk-appetite'},{label:'Risk matrix',path:'/risk-matrix'},{label:'Case studies',path:'/case-studies'},{label:'Analytics',path:'/analytics'},{label:'Alerts',path:'/alerts'},{label:'Reports',path:'/reports'},{label:'AI advisor',path:'/ai-advisor'},{label:'Integrations',path:'/integrations'}].map(t=><a key={t.path} href={'https://lumina-r.vercel.app'+t.path} target="_blank" rel="noopener noreferrer" className="border border-[#526363] rounded-lg px-3 py-2 text-sm hover:bg-[#344448]">{t.label} ↗</a>)}</div>}</div>
         <main className="flex-1 min-w-0 overflow-y-auto">
           {children}
         </main>
