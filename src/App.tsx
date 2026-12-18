@@ -8,6 +8,7 @@ import GlobalRiskIntelligence from './pages/GlobalRiskIntelligence'
 import StrategicIntelligence from './pages/StrategicIntelligence'
 import RiskStudio from './pages/RiskStudio'
 import FinancialStudio from './pages/FinancialStudio'
+import SimulationLab from './pages/SimulationLab'
 import IntelligenceExchange from './pages/IntelligenceExchange'
 import ControlPlane from './pages/ControlPlane'
 import { moduleRegistry } from './modules'
@@ -56,6 +57,7 @@ export default function App() {
                         <Route path="/strategic-studio" element={<StrategicIntelligence />} />
 <Route path="/risk-studio" element={<RiskStudio />} />
 <Route path="/financial-studio" element={<FinancialStudio />} />
+<Route path="/simulation-lab" element={<SimulationLab />} />
 
                         {/* Dynamically generate routes from module registry */}
                         {moduleRegistry.map((module) => {
