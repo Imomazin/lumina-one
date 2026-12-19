@@ -1,11 +1,10 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { createClient, SupabaseClient, User, Session } from '@supabase/supabase-js'
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
+import { createClient, type SupabaseClient, type User, type Session } from '@supabase/supabase-js'
 
-// Supabase client - will be configured with environment variables
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co'
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-key'
-
-const supabase: SupabaseClient = createClient(supabaseUrl, supabaseAnonKey)
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY
+export const cloudConfigured = Boolean(supabaseUrl && publishableKey)
+export const supabase: SupabaseClient = createClient(supabaseUrl || 'https://placeholder.supabase.co', publishableKey || 'placeholder-key')
 
 interface AuthContextType {
   user: User | null
@@ -18,109 +17,44 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  // Check if we're in demo mode (no real Supabase credentials)
-  const isDemoMode = supabaseUrl === 'https://placeholder.supabase.co'
+  const [loading, setLoading] = useState(cloudConfigured)
 
   useEffect(() => {
-    if (isDemoMode) {
-      // Demo mode: Check for demo session in localStorage
-      const demoSession = localStorage.getItem('lumina-demo-session')
-      if (demoSession) {
-        const mockUser = {
-          id: 'demo-user',
-          email: JSON.parse(demoSession).email,
-          app_metadata: {},
-          user_metadata: {},
-          aud: 'authenticated',
-          created_at: new Date().toISOString(),
-        } as User
-        setUser(mockUser)
-        setSession({ user: mockUser, access_token: 'demo-token' } as Session)
-      }
-      setLoading(false)
-      return
-    }
-
-    // Real Supabase mode
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      setUser(session?.user ?? null)
-      setLoading(false)
+    if (!cloudConfigured) return
+    let active = true
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+      if (active) { setSession(next); setLoading(false) }
     })
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session)
-      setUser(session?.user ?? null)
-    })
-
-    return () => subscription.unsubscribe()
-  }, [isDemoMode])
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (active) { if(!error) setSession(data.session); setLoading(false) }
+    }).catch(() => { if(active) setLoading(false) })
+    return () => { active = false; subscription.unsubscribe() }
+  }, [])
 
   const signInWithEmail = async (email: string) => {
-    if (isDemoMode) {
-      // Demo mode: Simulate sign-in
-      localStorage.setItem('lumina-demo-session', JSON.stringify({ email }))
-      const mockUser = {
-        id: 'demo-user',
-        email,
-        app_metadata: {},
-        user_metadata: {},
-        aud: 'authenticated',
-        created_at: new Date().toISOString(),
-      } as User
-      setUser(mockUser)
-      setSession({ user: mockUser, access_token: 'demo-token' } as Session)
-
-      // Redirect to app after a short delay
-      setTimeout(() => {
-        window.location.href = '/app/overview'
-      }, 1500)
-      return
-    }
-
-    // Real Supabase magic link
+    if (!cloudConfigured) throw new Error('Cloud sign-in is unavailable in this deployment. Explore as a guest or use the main Lumina ONE site.')
     const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/app/overview`,
-      },
+      email: email.trim(),
+      options: { emailRedirectTo: window.location.origin + '/app/enterprise-workspace' },
     })
-
     if (error) throw error
   }
 
   const signOut = async () => {
-    if (isDemoMode) {
-      localStorage.removeItem('lumina-demo-session')
-      setUser(null)
-      setSession(null)
-      window.location.href = '/'
-      return
+    if (cloudConfigured) {
+      const { error } = await supabase.auth.signOut({ scope: 'local' })
+      if (error) { await supabase.auth.signOut({ scope: 'local' }); }
     }
-
-    await supabase.auth.signOut()
+    setSession(null)
     window.location.href = '/'
   }
 
-  return (
-    <AuthContext.Provider value={{ user, session, loading, signInWithEmail, signOut }}>
-      {children}
-    </AuthContext.Provider>
-  )
+  return <AuthContext.Provider value={{ user: session?.user ?? null, session, loading, signInWithEmail, signOut }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {
   const context = useContext(AuthContext)
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider')
   return context
 }
-
-export { supabase }
