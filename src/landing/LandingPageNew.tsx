@@ -1,7 +1,7 @@
 import type {CSSProperties} from 'react'
 import {Link} from 'react-router-dom'
 import {ArrowUpRight, ArrowRight, Compass, Shield, ChartNoAxesCombined, Globe, Network, Landmark, Radio} from 'lucide-react'
-const HERO='https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/152000/152693/iss070e075895_lrg.jpg?fit=clip&h=1200&w=2000'
+const HERO='https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/152000/152693/iss070e075895_lrg.jpg'
 const MARBLE='https://assets.science.nasa.gov/content/dam/science/cds/svs/a030000/a030800/a030876/BlackMarble_2016_global_7km_print.jpg'
 const PORT='https://upload.wikimedia.org/wikipedia/commons/4/4a/Vincent_Thomas_Bridge_aerial_view.jpg'
 const engines=[

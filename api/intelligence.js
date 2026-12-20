@@ -1,8 +1,8 @@
 const markets = new Set(['GBR','USA','DEU','FRA','NGA','ZAF','IND','CHN','ARE','JPN','CAN','SGP','BRA','KEN','SAU','AUS','GHA','NLD','KOR','MEX'])
 const indicators = new Set(['NY.GDP.MKTP.KD.ZG','FP.CPI.TOTL.ZG','SL.UEM.TOTL.ZS','NE.TRD.GNFS.ZS','BX.KLT.DINV.WD.GD.ZS','PV.EST','RQ.EST','RL.EST'])
-const bases = new Set(['GBP','EUR','USD','JPY','CHF','CAD','AUD'])
+const bases = new Set(['GBP','EUR','USD','JPY','CHF','CAD','AUD','NGN','AED','GHS','ZAR','INR','SGD','CNY','SAR','KES'])
 const imf = new Set(['NGDP_RPCH','PCPIPCH','LUR'])
-async function get(url) { const r = await fetch(url, { headers: {Accept:'application/json'}, signal:AbortSignal.timeout(9000) }); if(!r.ok) throw Error('Upstream HTTP '+r.status); return r.json() }
+async function get(url) { const r = await fetch(url, { headers: {Accept:'application/json'}, signal:AbortSignal.timeout(12000) }); if(!r.ok) throw Error('Upstream HTTP '+r.status); return r.json() }
 export default async function handler(req,res){
   res.setHeader('Content-Type','application/json; charset=utf-8')
   res.setHeader('X-Content-Type-Options','nosniff')
@@ -24,12 +24,15 @@ export default async function handler(req,res){
     if(provider==='fx') {
       const base=String(q.base||'GBP')
       if(!bases.has(base))return res.status(400).json({error:'Unsupported currency'})
-      const url='https://api.frankfurter.dev/v1/latest?base='+base
+      const url='https://api.frankfurter.dev/v2/rates?base='+base+'&quotes=GBP,EUR,USD,JPY,CHF,CAD,AUD,NGN,AED,GHS,ZAR,INR,SGD,CNY,SAR,KES,BRL,EGP,NOK,SEK,MXN&expand=providers'
       const d=await get(url)
-      if(!d.rates||!d.date||d.base!==base)throw Error('Unexpected exchange rate response')
-      const rates=Object.entries(d.rates).filter(([k,v])=>/^[A-Z]{3}$/.test(k)&&typeof v==='number'&&Number.isFinite(v)&&v>0).map(([currency,rate])=>({currency,rate}))
+      if(!Array.isArray(d))throw Error('Unexpected exchange rate response')
+      const rates=d.filter(r=>r.base===base&&/^[A-Z]{3}$/.test(r.quote)&&typeof r.rate==='number'&&Number.isFinite(r.rate)&&r.rate>0).map(r=>({currency:r.quote,rate:r.rate,date:r.date,providers:r.providers||[]}))
+      if(!rates.length)throw Error('No rates returned')
+      const dates=rates.map(r=>r.date).filter(Boolean).sort()
+      const date=dates[dates.length-1]
       res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=600')
-      return res.status(200).json({provider,base,date:d.date,rates,url,retrievedAt})
+      return res.status(200).json({provider,base,date,rates,url,retrievedAt})
     }
     if(provider==='hazards'){
       const url='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson';const d=await get(url)

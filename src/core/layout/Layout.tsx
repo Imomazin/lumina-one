@@ -1,8 +1,8 @@
-import { ReactNode, useState } from 'react'
+import { ReactNode, useState, useEffect } from 'react'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 import Footer from './Footer'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useOrganisation } from '../../auth/OrganisationContext'
 
 const engines = [
@@ -14,6 +14,8 @@ export default function Layout({children}:{children:ReactNode}) {
  const {accountId,organisation,organisations,selectOrganisation,ready}=useOrganisation()
  const [active,setActive]=useState<string|null>(null)
  const [paths,setPaths]=useState<Record<string,string>>({S:'/',R:'/',F:'/'})
+ const {pathname}=useLocation()
+ useEffect(()=>setActive(null),[pathname])
  const engine=engines.find(e=>e.id===active)
  return <div className="lumina-shell flex h-dvh bg-[#eeeae2] dark:bg-[#10171b]"><Sidebar onNavigate={()=>setActive(null)}/><div className="flex flex-col flex-1 min-w-0 overflow-hidden"><Topbar/>
  <nav aria-label="Intelligence engine dock" className="lo-engine-switcher">

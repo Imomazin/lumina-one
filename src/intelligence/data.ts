@@ -1,7 +1,7 @@
 export const markets=[['GBR','United Kingdom'],['USA','United States'],['DEU','Germany'],['FRA','France'],['NGA','Nigeria'],['ZAF','South Africa'],['IND','India'],['CHN','China'],['ARE','United Arab Emirates'],['JPN','Japan'],['CAN','Canada'],['SGP','Singapore'],['BRA','Brazil'],['KEN','Kenya'],['SAU','Saudi Arabia'],['AUS','Australia'],['GHA','Ghana'],['NLD','Netherlands'],['KOR','South Korea'],['MEX','Mexico']]
 export type Point={year:string;value:number}
 export type Series={provider:string;country:string;indicator:string;points:Point[];url:string;retrievedAt:string}
-export type FX={base:string;date:string;rates:{currency:string;rate:number}[];url:string;retrievedAt:string}
+export type FX={base:string;date:string;rates:{currency:string;rate:number;date?:string;providers?:unknown[]}[];url:string;retrievedAt:string}
 export type Hazard={id:string;place:string;magnitude:number;time:number;url:string;longitude:number;latitude:number;depth:number}
 export type Hazards={events:Hazard[];generated:number|null;total:number;url:string;retrievedAt:string}
 export type Entity={lei:string;name:string;country:string;city:string;status:string;registration:string;updated:string;url:string}
