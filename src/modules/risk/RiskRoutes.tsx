@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 // Protected pages
@@ -7,13 +7,11 @@ import { RiskRegister } from './pages/RiskRegister';
 import { Alerts } from './pages/Alerts';
 import { Analytics } from './pages/Analytics';
 import { Reports } from './pages/Reports';
-import { AICoach } from './pages/AICoach';
 import { RiskFrameworks } from './pages/RiskFrameworks';
 import { Team } from './pages/Team';
 import { Settings } from './pages/Settings';
 import { Admin } from './pages/Admin';
 import { DataAnalysis } from './pages/DataAnalysis';
-import { APIGateway } from './pages/APIGateway';
 
 export function RiskRoutes() {
   return (
@@ -63,7 +61,7 @@ export function RiskRoutes() {
         path="/ai-coach"
         element={
           <ProtectedRoute>
-            <AICoach />
+            <Navigate to="/app/collaboration?tab=advisor" replace />
           </ProtectedRoute>
         }
       />
@@ -111,7 +109,7 @@ export function RiskRoutes() {
         path="/api-gateway"
         element={
           <ProtectedRoute>
-            <APIGateway />
+            <Navigate to="/app/integrations" replace />
           </ProtectedRoute>
         }
       />

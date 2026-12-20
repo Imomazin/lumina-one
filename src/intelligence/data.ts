@@ -7,7 +7,7 @@ export type Hazards={events:Hazard[];generated:number|null;total:number;url:stri
 export type Entity={lei:string;name:string;country:string;city:string;status:string;registration:string;updated:string;url:string}
 export type Entities={entities:Entity[];url:string;retrievedAt:string}
 export async function request<T>(params:Record<string,string>,signal?:AbortSignal):Promise<T>{
- const res=await fetch('/api/intelligence?'+new URLSearchParams(params),{signal})
+ const res=await fetch('/api/intelligence?'+new URLSearchParams(params).toString(),{signal})
  if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Data connection not available.')
  const body=await res.json()
  if(!res.ok)throw Error(body.error||'Data connection unavailable')

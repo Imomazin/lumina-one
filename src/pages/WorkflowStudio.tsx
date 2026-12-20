@@ -6,9 +6,9 @@ import { useWorkspaceRecords, type WorkspaceAdapter } from '../auth/useWorkspace
 import {useOrganisation} from '../auth/OrganisationContext'
 import {supabase,useAuth} from '../auth/AuthContext'
 
-type Task = { id: string; title: string; owner: string; due: string; scenarioId: string | null; status: 'Open' | 'In progress' | 'Completed'; revision?: number; assignedUserId?: string|null }
+export type Task = { id: string; title: string; owner: string; due: string; scenarioId: string | null; status: 'Open' | 'In progress' | 'Completed'; revision?: number; assignedUserId?: string|null }
 const statuses: Task['status'][] = ['Open', 'In progress', 'Completed']
-const adapter: WorkspaceAdapter<Task> = {
+export const actionAdapter: WorkspaceAdapter<Task> = {
   table: 'lumina_actions', localKey: 'lumina-workflow-v1',
   validate: (value): value is Task => {
     if (!value || typeof value !== 'object') return false
@@ -22,7 +22,7 @@ const adapter: WorkspaceAdapter<Task> = {
 
 export default function WorkflowStudio() {
   const scenario = useStrategyStore(s => s.scenario)
-  const { records: tasks, cloud, ready, loading, busy, error, save, refresh, canWrite, accountId } = useWorkspaceRecords(adapter)
+  const { records: tasks, cloud, ready, loading, busy, error, save, refresh, canWrite, accountId } = useWorkspaceRecords(actionAdapter)
   const {organisation,activeCloud}=useOrganisation()
   const {user}=useAuth()
   const [assigneeId,setAssigneeId]=useState('')

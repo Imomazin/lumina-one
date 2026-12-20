@@ -51,6 +51,26 @@ export default async function handler(req,res){
       res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=600')
       return res.status(200).json({provider,entities,url,retrievedAt})
     }
+    if(provider==='eurostat'){
+      const geo=String(q.geo||'DE');if(!['DE','FR','IT','ES','NL','IE','PL','EU27_2020'].includes(geo))return res.status(400).json({error:'Unsupported Eurostat market'})
+      const url='https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=en&freq=M&s_adj=SA&age=Y15-74&unit=PC_ACT&sex=T&geo='+geo+'&lastTimePeriod=24'
+      const d=await get(url);const ix=d.id?.indexOf('time');const index=d.dimension?.time?.category?.index
+      if(ix<0||!Array.isArray(d.size)||!index||d.size.some((n,i)=>i!==ix&&n!==1))throw Error('Unexpected Eurostat dimensions')
+      const points=Object.entries(index).map(([period,pos])=>({period,value:d.value?.[String(pos)],status:d.status?.[String(pos)]||''})).filter(p=>typeof p.value==='number'&&Number.isFinite(p.value)).sort((a,b)=>a.period.localeCompare(b.period))
+      if(!points.length)throw Error('No observations returned')
+      res.setHeader('Cache-Control','public, s-maxage=21600, stale-while-revalidate=1800')
+      return res.status(200).json({provider,geo,indicator:'Seasonally adjusted unemployment, ages 15–74 (% active population)',points,url,retrievedAt,updated:d.updated||null})
+    }
+    if(provider==='cisa'){
+      const primary='https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
+      const mirror='https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json'
+      let url=primary,d;try{d=await get(primary)}catch{url=mirror;d=await get(mirror)}
+      if(!Array.isArray(d.vulnerabilities))throw Error('Unexpected CISA catalogue response')
+      const entries=d.vulnerabilities.filter(v=>/^CVE-\d{4}-\d+$/.test(v.cveID)&&typeof v.dateAdded==='string').sort((a,b)=>b.dateAdded.localeCompare(a.dateAdded)).slice(0,50).map(v=>({cve:v.cveID,vendor:v.vendorProject,product:v.product,dateAdded:v.dateAdded,dueDate:v.dueDate,requiredAction:v.requiredAction,ransomware:v.knownRansomwareCampaignUse}))
+      if(!entries.length)throw Error('No catalogue entries returned')
+      res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=600')
+      return res.status(200).json({provider,entries,total:d.count,version:d.catalogVersion,updated:d.dateReleased,url,retrievedAt})
+    }
     return res.status(400).json({error:'Unsupported provider'})
   } catch(e) {res.setHeader('Cache-Control','no-store');return res.status(502).json({error:'The source did not return usable data. Try again later.',provider,detail:e instanceof Error?e.message:'Source unavailable'})}
 }
