@@ -18,10 +18,10 @@ it('sets both residual axes and retains the assessment on remount',()=>{
 it('restores the saved comparison after a revenue shock',()=>{
  render(<Finance/>)
  fireEvent.click(screen.getByText('Set comparison case'))
- fireEvent.click(screen.getByText('−30%'))
- expect(screen.getByText('−30%').getAttribute('aria-pressed')).toBe('true')
+ fireEvent.click(screen.getByRole('button',{name:/^−30%/}))
+ expect(screen.getByRole('button',{name:/^−30%/}).getAttribute('aria-pressed')).toBe('true')
  fireEvent.click(screen.getByText('Restore comparison case'))
- expect(screen.getByText('No shock').getAttribute('aria-pressed')).toBe('true')
+ expect(screen.getByRole('button',{name:/^No shock/}).getAttribute('aria-pressed')).toBe('true')
 })
 it('displays tied alternatives and applies a market weight',()=>{
  render(<Strategy/>)
@@ -31,6 +31,6 @@ it('displays tied alternatives and applies a market weight',()=>{
  fireEvent.click(screen.getByText('Add opportunity'))
  }
  expect(screen.getAllByText('North / South')).toHaveLength(6)
- fireEvent.click(screen.getByText('80% market'))
- expect(screen.getByText('80% market').getAttribute('aria-pressed')).toBe('true')
+ fireEvent.click(screen.getByRole('button',{name:/^80% market/}))
+ expect(screen.getByRole('button',{name:/^80% market/}).getAttribute('aria-pressed')).toBe('true')
 })

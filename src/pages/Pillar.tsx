@@ -3,7 +3,7 @@ import {NavLink,Link,useLocation} from 'react-router-dom'
 import {useStrategyStore} from '../store/strategyStore'
 import {useOrganisation} from '../auth/OrganisationContext'
 import {useDraft} from './useDraft'
-import {ModuleCube} from '../components/ModuleCube'
+import {Prism} from './Prism'
 const Sources=lazy(()=>import('./IntegrationCentre'))
 const pillars={
  strategy:{name:'Strategy',path:'strategic-studio',title:'Opportunity portfolio',action:'Compare opportunities',count:71,origin:'https://ambi-sight-reloaded.vercel.app',Studio:lazy(()=>import('./StrategicIntelligence')),links:[['Market observatory','external-intelligence'],['Business register','business']],legacy:['workspace','tools','diagnosis','advisor','dashboard']},
@@ -26,7 +26,7 @@ function Desk({id,scenario}:{id:Id;scenario?:string}){
  useEffect(()=>{function fail(){setError(true)}window.addEventListener('lumina-storage-error',fail);return()=>window.removeEventListener('lumina-storage-error',fail)},[])
  return <div className={'lp lp-'+id}>
  <header className="lp-head"><div><small>LUMINA {p.name[0]}  /  {p.name.toUpperCase()}</small><h1>{p.title}</h1><p>{scenario||'Independent analysis'} · {error?'Tab storage unavailable. Export before leaving.':'Draft held in this tab'}</p></div>
- <div aria-hidden="true" className="lp-cube"><ModuleCube color={id} size={92}/></div></header>
+ <Prism id={id}/></header>
  <nav aria-label={p.name+' workspace'} className="lp-nav"><NavLink end to={root}>{p.action}</NavLink><NavLink to={root+'/integrations'}>Integrations</NavLink><Link to={'/app/frameworks/'+id}>Frameworks · {p.count}</Link><Link to={'/app/'+id}>Scenario model</Link></nav>
  <div className="lp-tools">{p.links.map(([name,path])=><Link key={path} to={'/app/'+path}>{name} ↗</Link>)}<details><summary>Standalone tools</summary><div>Separate session · {p.legacy.map(path=><a key={path} href={p.origin+'/'+path} target="_blank" rel="noreferrer">{path.replace(/-/g,' ')} ↗ </a>)}</div></details></div>
  <details className="lp-notes" open={notes.length>0}><summary>Evidence & decision notes · {notes.length} attached</summary>

@@ -46,3 +46,33 @@
 .lp-body button:disabled{opacity:.55}
 .lp-body table button{min-height:32px;min-width:40px}
 .lp-body table td:has(button:hover){outline:2px solid var(--tone)}
+
+.lp .lp-head{min-height:clamp(200px,24cqw,300px);background:linear-gradient(100deg,var(--surface),var(--wash))}
+.lp-head>div:first-child{position:relative;z-index:2;max-width:69%;pointer-events:none;text-shadow:0 2px 12px #0009}
+.prism-art{position:absolute;inset:0;overflow:hidden;color:var(--tone,var(--fw-accent));pointer-events:none}
+.prism-art img,.prism-art:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%}
+.prism-art img{width:83%;left:17%;filter:saturate(.83);opacity:.92}
+.prism-art:after{content:"";background:linear-gradient(90deg,var(--surface,#15111e) 18%,color-mix(in srgb,var(--surface,#15111e) 88%,transparent) 35%,#07081230 79%),linear-gradient(0deg,#0008,transparent 50%)}
+.prism-art svg{position:absolute;z-index:1;height:95%;width:36%;right:3%;top:2.5%;filter:drop-shadow(0 0 10px #0009);color:color-mix(in srgb,currentColor 78%,white)}
+.prism-art button,.prism-art a{position:absolute;pointer-events:auto;z-index:4;color:white}
+.prism-art button{top:12px;right:12px;background:#0c1019aa;border:1px solid #ffffff66;border-radius:50%;width:36px;height:36px;display:grid;place-items:center}
+.prism-art button svg{position:static;width:15px;height:15px}
+.prism-art a{bottom:10px;right:14px;font-size:11px;background:#0809128a;padding:3px 6px;border-radius:4px}
+.fw-hero .prism-art{z-index:-1}.fw-hero .prism-art>svg{right:21%;width:23%}.fw-hero .fw-hero-metrics{background:#12111ae0;padding:10px 18px;border-radius:14px}
+.lp-body .pv-rank{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px;align-items:center}
+.pv-rank text,.pv-flow text{fill:#eeeaf4;font:14px system-ui;font-variant-numeric:tabular-nums}
+.pv-rank button{display:block;text-align:left;border:1px solid transparent;padding:9px;border-radius:8px;width:100%;margin:6px 0}
+.pv-rank i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:10px}
+.pv-risk{padding:16px 0}.pv-risk>div>div{position:relative;height:10px;background:#ffffff15;border-radius:4px;margin:5px 0 14px}.pv-risk i{display:block;border-radius:4px;height:100%}.pv-risk span{position:absolute;height:18px;width:2px;top:-4px;background:white}
+.pv-flow{margin:20px 0 10px;padding-top:8px;border-top:1px solid var(--line);overflow:auto}
+.pv-flow svg{min-width:530px;max-height:270px}
+.lp-body .lp-matrix button{font-weight:600;min-height:46px}.lp-body .lp-matrix button[aria-pressed=true]{box-shadow:inset 0 0 0 2px white;color:white}
+.lp-body .lp-sweep button[aria-pressed=true]{box-shadow:inset 0 -3px var(--tone)}
+@keyframes pv-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pv-in{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+.lp:has(.prism-art[data-motion=true]) .pv-trace{stroke-dasharray:1;animation:pv-line .85s ease-out both}
+.lp:has(.prism-art[data-motion=true]) .lp-body{animation:pv-in .38s ease-out}
+.lp:has(.prism-art[data-motion=true]) .pv-risk i,.lp:has(.prism-art[data-motion=true]) .pv-risk span,.lp:has(.prism-art[data-motion=true]) .pv-flow rect{transition:width .32s,left .32s,height .32s,y .32s}
+}
+@container(max-width:690px){.lp-body .pv-rank{grid-template-columns:1fr}.prism-art>svg{width:32%;right:0}.lp .lp-head{min-height:200px}.lp-head>div:first-child{max-width:66%}.lp-head p{font-size:11px}.lp-head small{font-size:10px;letter-spacing:.04em}.lp .lp-head h1{font-size:clamp(23px,7.2cqw,34px)}}
