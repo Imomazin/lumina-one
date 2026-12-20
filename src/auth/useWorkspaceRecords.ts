@@ -91,8 +91,10 @@ export function useWorkspaceRecords<T extends WorkspaceRecord>(adapter: Workspac
           stored = adapter.decode(data)
         }
       } else {
-        const next = records.some(item => item.id === record.id)
-          ? records.map(item => item.id === record.id ? record : item) : [...records, record]
+        // Read guest storage at save time: the rendered list can be stale when several saves run in sequence
+        const current = readLocal(adapter)
+        const next = current.some(item => item.id === record.id)
+          ? current.map(item => item.id === record.id ? record : item) : [...current, record]
         localStorage.setItem(adapter.localKey, JSON.stringify(next))
       }
       if (currentScope.current !== scope) return false
