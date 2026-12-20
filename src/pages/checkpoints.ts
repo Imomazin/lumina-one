@@ -2,6 +2,7 @@ import {z} from 'zod'
 import {registerSchema,emptyRegister} from '../core/calc/risk'
 import {statementsSchema} from '../core/calc/statements'
 import {appraisalSchema,emptyAppraisal} from '../core/calc/appraisal'
+import {portfolioSchema} from '../core/calc/options'
 import {financeDefaults} from '../core/calc/finance'
 const text=z.string()
 const score=z.number().int().min(1).max(5)
@@ -9,7 +10,8 @@ const num=(lo:number,hi:number)=>z.number().finite().min(lo).max(hi)
 const state=z.enum(['Planned','Implemented','Verified','Failed'])
 const finance=[num(1,500),num(-20,30),num(0,60),num(0,50),num(0,20),num(0,30),num(0,50),num(0,500),num(1,30),num(0,5),num(0,80)]
 const schemas:Record<string,Record<string,z.ZodTypeAny>>={
- strategy:{1:z.array(z.object({id:text,name:text,attractiveness:score,capability:score,feasibility:score,evidence:text})),2:text,3:score,4:score,5:score,6:text,7:num(0,100),8:text,9:text,edit:text},
+ // Strategy defaults match StrategicIntelligence's initial values so a version can be saved from any Strategy tab
+ strategy:{1:z.array(z.object({id:text,name:text,attractiveness:score,capability:score,feasibility:score,evidence:text})).default([]),2:text.default(''),3:score.default(3),4:score.default(3),5:score.default(3),6:text.default(''),7:num(0,100).default(40),8:text.default(''),9:text.default(''),edit:text.default(''),portfolio:portfolioSchema.nullable().default(null)},
  // Risk defaults match RiskStudio's initial draft values so a version can be saved from the register tab alone
  risk:{1:text.default(''),2:z.array(z.object({id:text,side:z.enum(['Threat','Consequence']),description:text,control:text,owner:text,status:state})).default([]),3:z.enum(['Threat','Consequence']).default('Threat'),4:text.default(''),5:text.default(''),6:text.default(''),7:state.default('Planned'),8:score.default(3),9:score.default(4),10:score.default(3),11:score.default(4),12:text.default(''),limit:num(1,25).default(9),register:registerSchema.default(emptyRegister())},
  // Finance defaults match FinancialStudio's initial values so a version can be saved from any Finance tab

@@ -10,6 +10,7 @@
  */
 import type { Project } from '../pages/EnterpriseWorkspaceData'
 import { parseVersion } from '../pages/checkpoints'
+import { summarisePortfolio, type Portfolio, type PortfolioSummary } from './calc/options'
 import { summariseStatements, type StatementsModel, type StatementsSummary } from './calc/statements'
 import { summariseAppraisal, type Appraisal, type AppraisalSummary } from './calc/appraisal'
 import { runFinanceModel, financeInputsFromArray, financeDefaults, type FinanceInputs, type FinanceResult } from './calc/finance'
@@ -36,6 +37,8 @@ export interface StrategyOutput {
   ranked: (Opportunity & { score: number })[]
   leader: string | null
   reversals: number[]
+  /** Option portfolio in the same version, or null when none was started or it holds no options. */
+  portfolio: PortfolioSummary | null
 }
 
 export interface RiskOutput {
@@ -81,7 +84,8 @@ export function deriveOutput(pillar: Pillar, values: Record<string, unknown>, as
     const items = values['1'] as Opportunity[]
     const marketWeight = values['7'] as number
     const ranked = rankOpportunities(items, marketWeight)
-    return { pillar, marketWeight, ranked, leader: ranked[0]?.name ?? null, reversals: rankReversals(items) }
+    const portfolio = values.portfolio as Portfolio | null
+    return { pillar, marketWeight, ranked, leader: ranked[0]?.name ?? null, reversals: rankReversals(items), portfolio: portfolio?.options.length ? summarisePortfolio(portfolio) : null }
   }
   if (pillar === 'risk') {
     const barriers = values['2'] as { status: string; owner: string }[]
