@@ -31,7 +31,7 @@ const connectors=[
 {"id":"datacite","name":"DataCite","area":"Strategy · research","description":"Research datasets and citable resources.","source":"https://datacite.org","param":"name",icon:Globe,colour:'#64cdbb'},
  {id:'events',name:'GDELT Events',area:'Risk · global event monitoring',description:'Media-coded events by location in the latest release. Counts reflect reporting volume, not verified incidents.',icon:Globe,colour:'#64cdbb',source:'https://www.gdeltproject.org/',param:''}
 ] as const
-const limited=new Set(['semantic','openalex','gdelt','oecd','fred','events'])
+const limited=new Set(['semantic','gdelt','oecd','events'])
 const automatic=connectors.filter(c=>!limited.has(c.id))
 type Connector=typeof connectors[number]
 const snapshot=z.object({provider:z.string(),url:z.string().url(),retrievedAt:z.string().datetime()}).passthrough()

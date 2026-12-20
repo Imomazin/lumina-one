@@ -11,6 +11,19 @@ export default async function handler(req,res){
   const q=req.query || {}; const provider=String(q.provider||'')
   const retrievedAt=new Date().toISOString()
   try {
+    if(provider==='tenders'||provider==='contracts'){
+      const from=new Date(Date.now()-7*86400000).toISOString().slice(0,10)+'T00:00:00'
+      const url=provider==='tenders'?'https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50&publishedFrom='+from:'https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&size=50&publishedFrom='+from
+      const d=await get(url)
+      const releases=d.releases||d.releasePackage?.releases||[]
+      const entries=releases.filter(r=>r.tender?.title&&r.id).map(r=>{
+        const t=r.tender,deadline=t.tenderPeriod?.endDate||null
+        return {title:t.title,date:r.date?.slice(0,10),ref:r.id,buyer:r.buyer?.name||r.parties?.find(x=>x.roles?.includes('buyer'))?.name||'',deadline,status:t.status,amount:t.value?.amount??null,currency:t.value?.currency||'',ocid:r.ocid,notice:t.documents?.find(x=>/^https:\/\/www\.(find-tender|contractsfinder)\.service\.gov\.uk\//.test(x.url))?.url||''}
+      })
+      if(!entries.length)throw Error('No tender records returned')
+      res.setHeader('Cache-Control','public, s-maxage=900')
+      return res.status(200).json({provider,url,retrievedAt,entries})
+    }
     if(provider==='events'){
       const index='https://data.gdeltproject.org/gdeltv2/lastupdate.txt'
       const listing=await fetch(index,{signal:AbortSignal.timeout(9000)})
@@ -19,7 +32,7 @@ export default async function handler(req,res){
       if(!file)throw Error('No GDELT event release')
       const url='https://data.gdeltproject.org/gdeltv2/'+file
       const archive=await fetch(url,{signal:AbortSignal.timeout(11000)})
-      if(!archive.ok||Number(archive.headers.get('content-length'))>5000000)throw Error('Archive unavailable')
+      if(!archive.ok||Number(archive.headers.get('content-length'))>5000000)throw Error('Archive HTTP '+archive.status+' · '+file)
       const buf=Buffer.from(await archive.arrayBuffer())
       if(buf.length>5000000||buf.readUInt32LE(0)!==0x04034b50||buf.readUInt16LE(8)!==8)throw Error('Unsupported release format')
       const {inflateRawSync}=await import('node:zlib')
@@ -55,13 +68,13 @@ export default async function handler(req,res){
        datacite:'https://api.datacite.org/dois?query='+query+'&page%5Bsize%5D=12',
        ons:'https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data',
        fred:'https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE',
-       oecd:'https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/GBR..._Z.Y._T.Y_GE15..M?startPeriod=2024-01&format=csvfilewithlabels',
+       oecd:'https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/GBR..._Z.Y._T.Y_GE15..M?startPeriod=2024-01&format=csvfile',
        openalex:'https://api.openalex.org/works?search='+query+'&per_page=12&select=id,title,publication_year,doi',
        semantic:'https://api.semanticscholar.org/graph/v1/paper/search/bulk?query='+query+'&fields=title,year,url',
        gdelt:'https://api.gdeltproject.org/api/v2/doc/doc?query='+query+'&mode=artlist&maxrecords=15&format=json&timespan=7d'
       }[provider]
       const csv=['fred','oecd'].includes(provider)
-      const resp=await fetch(url,{headers:{Accept:csv?'*/*':'application/json','User-Agent':'Lumina ONE (https://lumina.ambidexters.com)'},signal:AbortSignal.timeout(16000)})
+      const resp=await fetch(url,{headers:{Accept:provider==='oecd'?'application/vnd.sdmx.data+csv;version=2.0.0':csv?'*/*':'application/json','User-Agent':'Lumina ONE (https://lumina.ambidexters.com)'},signal:AbortSignal.timeout(16000)})
       if(!resp.ok)return res.status(502).json({error:'Publisher HTTP '+resp.status+(resp.status===429?' · rate limited':resp.status===403?' · access denied':' · source unavailable')})
       let entries=[]
       if(csv){
