@@ -24,4 +24,8 @@
 - Browser journey (Chromium, production build, guest): saved a Lumina R version, approved it, the command centre showed "Residual 6 / 25, within appetite limit of 9, Approved", and the board report showed the same figures with approval state. No page errors. One blocked request to images.unsplash.com (register item W1-009).
 
 ## Bundle
-Main chunk 812 KB raw / 240 KB gzip after zod 4, 824 KB / 244 KB after `150ba55`. Not yet addressed.
+Main chunk 812 KB raw / 240 KB gzip after zod 4, 824 KB / 244 KB after `150ba55`.
+
+After route-level splitting (every page, the app layout and the sign-in page load on demand): main chunk 410 KB raw / 121 KB gzip. What remains is React, React Router and the Supabase client, which the authentication provider needs at start-up. Framer Motion left the main chunk with the sign-in page.
+
+Route check on the production build: all 25 top-level routes in ROUTE_INVENTORY.md render with no page errors, and the footer shows the build commit. Blocked requests during the check: images.unsplash.com, assets.science.nasa.gov and upload.wikimedia.org (hotlinked images, W1-009).
