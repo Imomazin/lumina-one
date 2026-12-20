@@ -31,9 +31,9 @@ const connectors=[
 {"id":"bls","name":"US Bureau of Labor Statistics","area":"Finance · US labour market","description":"Unemployment rate by month.","source":"https://www.bls.gov","param":"",icon:Globe,colour:'#64cdbb'},
 {"id":"ecb","name":"European Central Bank","area":"Finance · reference rates","description":"Daily euro reference exchange rates.","source":"https://data.ecb.europa.eu","param":"",icon:Globe,colour:'#64cdbb'},
 {"id":"datacite","name":"DataCite","area":"Strategy · research","description":"Research datasets and citable resources.","source":"https://datacite.org","param":"name",icon:Globe,colour:'#64cdbb'},
- {id:'events',name:'GDELT Events',area:'Risk · global event monitoring',description:'Media-coded events by location in a recent release. Counts reflect reporting volume, not verified incidents.',icon:Globe,colour:'#64cdbb',source:'https://www.gdeltproject.org/',param:''}
+ {id:'events',name:'GDELT Events',area:'Risk · global event monitoring',description:'Media-coded events by location in the latest available release within 45 minutes of the publisher index. Counts reflect reporting volume, not verified incidents.',icon:Globe,colour:'#64cdbb',source:'https://www.gdeltproject.org/',param:''}
 ] as const
-const limited=new Set(['semantic','gdelt','oecd','events'])
+const limited=new Set(['semantic','gdelt','oecd'])
 const automatic=connectors.filter(c=>!limited.has(c.id))
 type Connector=typeof connectors[number]
 const snapshot=z.object({provider:z.string(),url:z.string().url(),retrievedAt:z.string().datetime()}).passthrough()

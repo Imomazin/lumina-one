@@ -13,16 +13,16 @@ export default async function handler(req,res){
   try {
     if(provider==='tenders'||provider==='contracts'){
       const from=new Date(Date.now()-7*86400000).toISOString().slice(0,10)+'T00:00:00'
-      const url=provider==='tenders'?'https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50&publishedFrom='+from+'Z':'https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&size=50&publishedFrom='+from
+      const url=provider==='tenders'?'https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?publishedFrom='+from+'Z':'https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&size=50&publishedFrom='+from
       const response=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(16000)})
       if(!response.ok)throw Error('UK notices HTTP '+response.status+' '+(await response.text()).slice(0,200))
       const d=await response.json()
       const releases=d.releases||d.releasePackage?.releases||[]
-      const entries=releases.filter(r=>r.tender?.title&&r.id).map(r=>{
+      const entries=releases.filter(r=>r.tender?.title&&r.id&&(provider==='contracts'||r.tag?.includes('tender')||r.tender.status==='active')).slice(0,60).map(r=>{
         const t=r.tender,deadline=t.tenderPeriod?.endDate||null
         return {title:t.title,date:r.date?.slice(0,10),ref:r.id,buyer:r.buyer?.name||r.parties?.find(x=>x.roles?.includes('buyer'))?.name||'',deadline,status:t.status,amount:t.value?.amount??null,currency:t.value?.currency||'',ocid:r.ocid,notice:t.documents?.find(x=>/^https:\/\/www\.(find-tender|contractsfinder)\.service\.gov\.uk\//.test(x.url))?.url||''}
       })
-      if(!entries.length)throw Error('No tender records returned')
+      if(!entries.length)throw Error('No tender records returned in '+releases.length+' releases')
       res.setHeader('Cache-Control','public, s-maxage=900')
       return res.status(200).json({provider,url,retrievedAt,entries})
     }
