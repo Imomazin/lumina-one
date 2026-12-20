@@ -55,7 +55,7 @@ function describe(id:string,r:Record<string,unknown>){
  return [value(r,'cve')+' · '+value(r,'vendor')+' '+value(r,'product'), 'Added '+value(r,'dateAdded')+' · '+value(r,'requiredAction')]
 }
 type Props={pillar:string;pin:(note:string)=>void}
-export function sourcesFor(pillar:string){return catalogue.filter(c=>c.area.startsWith(pillar+' ·'))}
+function sourcesFor(pillar:string){return catalogue.filter(c=>c.area.startsWith(pillar+' ·'))}
 export default function IntegrationCentre(props:Props){
  const {scope}=useOrganisation()
  return <Connections key={scope+props.pillar} {...props}/>

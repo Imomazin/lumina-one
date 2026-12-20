@@ -19,13 +19,13 @@ export default function Pillar({id}:{id:Id}){
 function Desk({id,scenario}:{id:Id;scenario?:string}){
  const p=pillars[id],root='/app/'+p.path
  const {pathname}=useLocation()
- const sources=pathname.endsWith('/integrations')
+ const sources=pathname.replace(/\/$/,'').endsWith('/integrations')
  const [notes,setNotes]=useDraft<string[]>(id+'.sources',[])
  const [memo,setMemo]=useDraft(id+'.memo','')
  const [error,setError]=useState(false)
  useEffect(()=>{function fail(){setError(true)}window.addEventListener('lumina-storage-error',fail);return()=>window.removeEventListener('lumina-storage-error',fail)},[])
  return <div className={'lp lp-'+id}>
- <header className="lp-head"><div><small>LUMINA {p.name[0]}　 /　 {p.name.toUpperCase()}</small><h1>{p.title}</h1><p>{scenario||'Independent analysis'} · {error?'Tab storage unavailable. Export before leaving.':'Draft held in this tab'}</p></div>
+ <header className="lp-head"><div><small>LUMINA {p.name[0]}  /  {p.name.toUpperCase()}</small><h1>{p.title}</h1><p>{scenario||'Independent analysis'} · {error?'Tab storage unavailable. Export before leaving.':'Draft held in this tab'}</p></div>
  <div aria-hidden="true" className="lp-cube"><ModuleCube color={id} size={92}/></div></header>
  <nav aria-label={p.name+' workspace'} className="lp-nav"><NavLink end to={root}>{p.action}</NavLink><NavLink to={root+'/integrations'}>Integrations</NavLink><Link to={'/app/frameworks/'+id}>Frameworks · {p.count}</Link><Link to={'/app/'+id}>Scenario model</Link></nav>
  <div className="lp-tools">{p.links.map(([name,path])=><Link key={path} to={'/app/'+path}>{name} ↗</Link>)}<details><summary>Standalone tools</summary><div>Separate session · {p.legacy.map(path=><a key={path} href={p.origin+'/'+path} target="_blank" rel="noreferrer">{path.replace(/-/g,' ')} ↗ </a>)}</div></details></div>
