@@ -13,9 +13,9 @@ export default async function handler(req,res){
   try {
     if(provider==='tenders'||provider==='contracts'){
       const from=new Date(Date.now()-7*86400000).toISOString().slice(0,10)+'T00:00:00'
-      const url=provider==='tenders'?'https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?publishedFrom='+from+'Z':'https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&size=50&publishedFrom='+from
+      const url=provider==='tenders'?'https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50&updatedFrom='+from:'https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&size=50&publishedFrom='+from
       const response=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(16000)})
-      if(!response.ok)throw Error('UK notices HTTP '+response.status+' '+(await response.text()).slice(0,200))
+      if(!response.ok)throw Error('UK notices HTTP '+response.status)
       const d=await response.json()
       const releases=d.releases||d.releasePackage?.releases||[]
       const entries=releases.filter(r=>r.tender?.title&&r.id&&(provider==='contracts'||r.tag?.includes('tender')||r.tender.status==='active')).slice(0,60).map(r=>{
