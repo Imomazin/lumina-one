@@ -72,3 +72,11 @@ body {
 @media(prefers-reduced-motion:reduce){.lumina-prism *,.lumina-prism *:before,.lumina-prism *:after{animation-play-state:paused!important;transition:none!important}.lo-overview-diamond *,.lo-overview-engine-cube *{animation-play-state:paused!important}}
 
 .prism-library-link{display:flex;align-items:center;gap:8px;color:var(--engine-color,#c6b8f9);font-size:13px;font-weight:650;margin:15px 0 8px;text-decoration:none}.prism-library-link:hover{text-decoration:underline}.fw-studio-link{display:inline-flex;align-items:center;gap:8px;border:1px solid currentColor;padding:9px 13px;border-radius:9px;margin-top:14px;font-size:13px;text-decoration:none;color:#c6b8f9}.fw-studio-link:hover{background:#2e2342}
+
+/* Provenance of figures shown in Lumina ONE */
+.lo-num{font-variant-numeric:tabular-nums lining-nums}
+.lo-basis{margin-top:.75rem;font-size:.75rem;line-height:1.4;padding:.4rem .6rem;border-radius:.4rem;border:1px solid #334155;color:#cbd5e1}
+.lo-basis-approved{border-color:#166534;background:rgba(22,101,52,.18)}
+.lo-basis-draft{border-color:#a16207;background:rgba(161,98,7,.16)}
+.lo-basis-missing{color:#94a3b8}
+.lo-basis a{color:#67e8f9;text-decoration:underline}

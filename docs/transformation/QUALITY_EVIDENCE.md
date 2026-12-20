@@ -1,0 +1,27 @@
+# Quality evidence
+
+## Baseline at `160877e` + `main` (20 December 2026)
+- TypeScript `tsc -b`: pass
+- ESLint `--max-warnings 0`: pass
+- Vitest: 81 tests in 12 files pass
+- Research rehearsal: 24 synthetic task records exported; replay reproduced 24 of 24 feasibility values and 12 of 12 displayed analysis values
+- `npm audit`: 23 findings (3 critical, 14 high, 5 moderate, 1 low)
+
+## Dependencies after `1828712`
+`npm audit fix` without force, then zod 3.24.1 to 4.6.7. Findings fell to 9 (1 critical, 8 moderate).
+
+| Package | Severity | Runtime exposure | Action |
+|---|---|---|---|
+| react-router / react-router-dom | High | Production | 7.12.0 to 7.18.8 |
+| zod | High | Production | 3.24.1 to 4.6.7; two `z.record` calls given explicit key schemas |
+| vite, rollup, postcss, picomatch, nanoid and other tooling | Critical/High | Build and dev server only | Patched by `npm audit fix` |
+| vitest, @vitest/mocker | Critical/Moderate | Test runner only; the vulnerable UI server is not used | Open. vitest 4.1.12 fixes it but npm 10.9.9 fails to resolve its peer set (`edgesOut` error) |
+| minimatch under typescript-eslint | Moderate | Lint only | Open; waits on typescript-eslint |
+
+## After `150ba55` and `0c4d8fd`
+- TypeScript, ESLint (0 warnings): pass
+- Vitest: 92 tests in 13 files pass (81 existing, 11 new)
+- Browser journey (Chromium, production build, guest): saved a Lumina R version, approved it, the command centre showed "Residual 6 / 25, within appetite limit of 9, Approved", and the board report showed the same figures with approval state. No page errors. One blocked request to images.unsplash.com (register item W1-009).
+
+## Bundle
+Main chunk 812 KB raw / 240 KB gzip after zod 4, 824 KB / 244 KB after `150ba55`. Not yet addressed.
