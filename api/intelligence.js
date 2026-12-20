@@ -1,3 +1,4 @@
+import {Buffer} from 'node:buffer'
 const markets = new Set(['GBR','USA','DEU','FRA','NGA','ZAF','IND','CHN','ARE','JPN','CAN','SGP','BRA','KEN','SAU','AUS','GHA','NLD','KOR','MEX'])
 const indicators = new Set(['NY.GDP.MKTP.KD.ZG','FP.CPI.TOTL.ZG','SL.UEM.TOTL.ZS','NE.TRD.GNFS.ZS','BX.KLT.DINV.WD.GD.ZS','PV.EST','RQ.EST','RL.EST'])
 const bases = new Set(['GBP','EUR','USD','JPY','CHF','CAD','AUD','NGN','AED','GHS','ZAR','INR','SGD','CNY','SAR','KES'])
@@ -10,6 +11,30 @@ export default async function handler(req,res){
   const q=req.query || {}; const provider=String(q.provider||'')
   const retrievedAt=new Date().toISOString()
   try {
+    if(provider==='events'){
+      const index='https://data.gdeltproject.org/gdeltv2/lastupdate.txt'
+      const listing=await fetch(index,{signal:AbortSignal.timeout(9000)})
+      if(!listing.ok)throw Error('Publisher HTTP '+listing.status)
+      const file=(await listing.text()).match(/gdeltv2\/(\d{14}\.export\.CSV\.zip)/)?.[1]
+      if(!file)throw Error('No GDELT event release')
+      const url='https://data.gdeltproject.org/gdeltv2/'+file
+      const archive=await fetch(url,{signal:AbortSignal.timeout(11000)})
+      if(!archive.ok||Number(archive.headers.get('content-length'))>5000000)throw Error('Archive unavailable')
+      const buf=Buffer.from(await archive.arrayBuffer())
+      if(buf.length>5000000||buf.readUInt32LE(0)!==0x04034b50||buf.readUInt16LE(8)!==8)throw Error('Unsupported release format')
+      const {inflateRawSync}=await import('node:zlib')
+      const bytes=inflateRawSync(buf.subarray(30+buf.readUInt16LE(26)+buf.readUInt16LE(28)),{maxOutputLength:24000000})
+      const counts=new Map()
+      for(const row of bytes.toString('utf8').split('\n')){
+        const fields=row.split('\t'),country=fields[53],group=fields[29]
+        if(fields.length<61||!/^[A-Z]{2}$/.test(country)||!['1','2','3','4'].includes(group))continue
+        const n=counts.get(country)||[0,0,0,0];n[Number(group)-1]++;counts.set(country,n)
+      }
+      const entries=[...counts].map(([country,n])=>({title:'Location code '+country,date:file.slice(0,8),ref:'Cooperation '+(n[0]+n[1])+' · conflict '+(n[2]+n[3]),total:n.reduce((a,b)=>a+b,0)})).sort((a,b)=>b.total-a.total).slice(0,30)
+      if(!entries.length)throw Error('No coded events returned')
+      res.setHeader('Cache-Control','public, s-maxage=900')
+      return res.status(200).json({provider,url,retrievedAt,entries,release:file.slice(0,14)})
+    }
     if(provider==='ecb'){
       const url='https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml'
       const response=await fetch(url,{signal:AbortSignal.timeout(12000)})

@@ -28,7 +28,8 @@ const connectors=[
 {"id":"gdelt","name":"GDELT","area":"Risk · media coverage","description":"News articles from the past seven days. Verify reports independently.","source":"https://www.gdeltproject.org","param":"name",icon:Globe,colour:'#64cdbb'},
 {"id":"bls","name":"US Bureau of Labor Statistics","area":"Finance · US labour market","description":"Unemployment rate by month.","source":"https://www.bls.gov","param":"",icon:Globe,colour:'#64cdbb'},
 {"id":"ecb","name":"European Central Bank","area":"Finance · reference rates","description":"Daily euro reference exchange rates.","source":"https://data.ecb.europa.eu","param":"",icon:Globe,colour:'#64cdbb'},
-{"id":"datacite","name":"DataCite","area":"Strategy · research","description":"Research datasets and citable resources.","source":"https://datacite.org","param":"name",icon:Globe,colour:'#64cdbb'}
+{"id":"datacite","name":"DataCite","area":"Strategy · research","description":"Research datasets and citable resources.","source":"https://datacite.org","param":"name",icon:Globe,colour:'#64cdbb'},
+ {id:'events',name:'GDELT Events',area:'Risk · global event monitoring',description:'Media-coded events by location in the latest release. Counts reflect reporting volume, not verified incidents.',icon:Globe,colour:'#64cdbb',source:'https://www.gdeltproject.org/',param:''}
 ] as const
 type Connector=typeof connectors[number]
 const snapshot=z.object({provider:z.string(),url:z.string().url(),retrievedAt:z.string().datetime()}).passthrough()
@@ -42,7 +43,7 @@ const payloadRows=(data:Snapshot):Record<string,unknown>[]=>{
 function value(row:Record<string,unknown>,key:string){const x=row[key];return typeof x==='number'||typeof x==='string'?String(x):''}
 function describe(id:string,r:Record<string,unknown>){
  if(id==='worldbank'||id==='imf'||id==='eurostat')return [value(r,'period')||value(r,'year'),value(r,'value')+(value(r,'status')?' ('+value(r,'status')+')':'')]
- if(['bls','ecb','datacite','fred','ons','oecd','semantic','openalex','gdelt','crossref','edgar','epmc'].includes(id))return [value(r,'title'),value(r,'date')+' · '+value(r,'ref')]
+ if(['events','bls','ecb','datacite','fred','ons','oecd','semantic','openalex','gdelt','crossref','edgar','epmc'].includes(id))return [value(r,'title'),value(r,'date')+' · '+value(r,'ref')]
  if(id==='fx')return [value(r,'currency'),value(r,'rate')+' · '+value(r,'date')]
  if(id==='entities') return [value(r,'name'),value(r,'lei')+' · '+value(r,'country')+' · '+value(r,'status')]
  if(id==='hazards')return [value(r,'place'),'Magnitude '+value(r,'magnitude')]

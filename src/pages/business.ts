@@ -22,7 +22,7 @@ export function totals(rows:Entry[],currency:string){
  return {pipeline:active.filter(r=>r.type==='Opportunity').reduce((n,r)=>n+Math.round(r.amount*r.probability/100),0),receivable:sum('Sale'),payable:sum('Purchase'),net:sum('Receipt')-sum('Payment')}
 }
 export function table(rows:Entry[]){
- const quote=(s:string)=>'"'+(/^[\s]*[=+@\-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"'
+ const quote=(s:string)=>'"'+(/^[\s]*[=+@\-]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'
  return ['Type,Counterparty,Reference,Date,Currency,Amount,Probability,Owner,State',...rows.map(r=>[r.type,quote(r.party),quote(r.reference),r.date,r.currency,(r.amount/100).toFixed(2),r.type==='Opportunity'?r.probability:'',quote(r.owner),r.state].join(','))].join('\r\n')
 }
 export function yearly(rows:Entry[],currency:string,start:number,years:number){
