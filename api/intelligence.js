@@ -10,6 +10,19 @@ export default async function handler(req,res){
   const q=req.query || {}; const provider=String(q.provider||'')
   const retrievedAt=new Date().toISOString()
   try {
+    if(['crossref','edgar','epmc'].includes(provider)){
+      const term=String(q.name||'').trim()
+      if(term.length<2||term.length>80||provider==='edgar'&&!/^[0-9]{2,10}$/.test(term))return res.status(400).json({error:'Enter a public search term or a valid numeric CIK.'})
+      const url=provider==='edgar'?'https://data.sec.gov/submissions/CIK'+term.padStart(10,'0')+'.json':provider==='epmc'?'https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=12&query='+encodeURIComponent(term):'https://api.crossref.org/works?rows=12&query.bibliographic='+encodeURIComponent(term)
+      const response=await fetch(url,{signal:AbortSignal.timeout(13000),headers:{Accept:'application/json','User-Agent':'Lumina ONE Ambidexters (info@ambidexters.com)'}})
+      if(!response.ok)throw Error('Publisher HTTP '+response.status)
+      const d=await response.json()
+      const recent=d.filings?.recent
+      const entries=provider==='edgar'?recent?.accessionNumber?.slice(0,20).map((ref,i)=>({title:d.name+' · '+recent.form[i],date:recent.filingDate[i],ref})):provider==='crossref'?d.message?.items?.filter(x=>x.title?.[0]&&x.DOI).map(x=>({title:x.title[0],date:x.published?.['date-parts']?.[0]?.join('-')||'',ref:x.DOI})):d.resultList?.result?.filter(x=>x.title&&x.id).map(x=>({title:x.title,date:x.pubYear||'',ref:x.doi||x.source+' '+x.id}))
+      if(!entries?.length) return res.status(404).json({error:'No matching records. Check your search or identifier.'})
+      res.setHeader('Cache-Control','public, s-maxage=3600')
+      return res.status(200).json({provider,url,retrievedAt,entries,term})
+    }
     if(provider==='worldbank'||provider==='imf') {
       const country=String(q.country||''), indicator=String(q.indicator||'')
       if(!markets.has(country)||!(provider==='worldbank'?indicators:imf).has(indicator))return res.status(400).json({error:'Unsupported country or indicator'})
