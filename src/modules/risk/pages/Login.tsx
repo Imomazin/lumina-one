@@ -42,7 +42,7 @@ export function Login() {
           role: isAdmin ? 'admin' : 'user',
           provider: 'email',
         });
-        navigate('/');
+        void navigate('/');
       } else {
         setError('Please enter your email and password');
       }
@@ -58,7 +58,7 @@ export function Login() {
     setIsGoogleLoading(true);
     try {
       await loginWithGoogle();
-      navigate('/');
+      void navigate('/');
     } catch {
       setError('Google login failed. Please try again.');
     } finally {
@@ -71,7 +71,7 @@ export function Login() {
     setIsGitHubLoading(true);
     try {
       await loginWithGitHub();
-      navigate('/');
+      void navigate('/');
     } catch {
       setError('GitHub login failed. Please try again.');
     } finally {
@@ -105,7 +105,7 @@ export function Login() {
           )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={event=>void handleSubmit(event)} className="space-y-5">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">
                 Email address
@@ -188,7 +188,7 @@ export function Login() {
           {/* Social Login */}
           <div className="grid grid-cols-2 gap-4">
             <button
-              onClick={handleGoogleLogin}
+              onClick={()=>void handleGoogleLogin()}
               disabled={isGoogleLoading || isGitHubLoading || isLoading}
               className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
@@ -207,7 +207,7 @@ export function Login() {
               </span>
             </button>
             <button
-              onClick={handleGitHubLogin}
+              onClick={()=>void handleGitHubLogin()}
               disabled={isGoogleLoading || isGitHubLoading || isLoading}
               className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >

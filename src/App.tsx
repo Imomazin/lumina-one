@@ -1,36 +1,81 @@
-import { Suspense } from 'react'
+import { Suspense, lazy, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Layout } from './core/layout'
 import Overview from './pages/Overview'
+import ExternalIntelligence from './pages/ExternalIntelligence'
+import CorporateIntelligence from './pages/CorporateIntelligence'
+import GlobalRiskIntelligence from './pages/GlobalRiskIntelligence'
+import SimulationLab from './pages/SimulationLab'
+import RecommendationStudio from './pages/RecommendationStudio'
+import ReportingStudio from './pages/ReportingStudio'
+import EnterpriseWorkspace from './pages/EnterpriseWorkspace'
+import WorkflowStudio from './pages/WorkflowStudio'
+import IntelligenceExchange from './pages/IntelligenceExchange'
 import ControlPlane from './pages/ControlPlane'
 import { moduleRegistry } from './modules'
 import { LuminaProvider } from './context/LuminaContext'
 import { AuthProvider } from './auth/AuthContext'
+import { OrganisationProvider,useOrganisation } from './auth/OrganisationContext'
+import CloudOperations from './pages/CloudOperations'
 import { ProtectedRoute } from './auth/ProtectedRoute'
-import { LandingPage } from './landing/LandingPage'
+import { LandingPageNew } from './landing/LandingPageNew'
 import { LoginPage } from './auth/LoginPage'
+
+// Research edition is code-split so the approved landing bundle is unchanged
+const Business = lazy(() => import('./pages/Business'))
+const Pillar = lazy(() => import('./pages/Pillar'))
+const DecisionExecution = lazy(() => import('./pages/DecisionExecution'))
+const FrameworkLibrary = lazy(() => import('./pages/FrameworkLibrary'))
+const ResearchRoutes = lazy(() => import('./research/ResearchRoutes'))
 
 export default function App() {
   return (
     <AuthProvider>
-      <LuminaProvider>
+      <OrganisationProvider>
+      <ScopedLuminaProvider>
         <BrowserRouter>
           <Routes>
             {/* Public routes */}
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={<LandingPageNew />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/research/*"
+              element={
+                <Suspense fallback={<ModuleLoadingFallback />}>
+                  <ResearchRoutes />
+                </Suspense>
+              }
+            />
 
             {/* Protected app routes */}
             <Route
               path="/app/*"
               element={
                 <ProtectedRoute>
-                  <Layout>
+                  <ScopedLayout>
                     <Suspense fallback={<ModuleLoadingFallback />}>
                       <Routes>
                         <Route path="/" element={<Navigate to="/app/overview" replace />} />
                         <Route path="/overview" element={<Overview />} />
+                        <Route path="/business" element={<Business />} />
+                        <Route path="/integrations" element={<Navigate to="/app/overview" replace />} />
+                        <Route path="/decision-execution" element={<DecisionExecution />} />
                         <Route path="/control-plane" element={<ControlPlane />} />
+                        <Route path="/exchange" element={<IntelligenceExchange />} />
+                        <Route path="/external-intelligence" element={<ExternalIntelligence />} />
+                        <Route path="/corporate-intelligence" element={<CorporateIntelligence />} />
+                        <Route path="/global-risk" element={<GlobalRiskIntelligence />} />
+                        <Route path="/strategic-studio/*" element={<Pillar id="strategy" />} />
+<Route path="/risk-studio/*" element={<Pillar id="risk" />} />
+<Route path="/financial-studio/*" element={<Pillar id="finance" />} />
+<Route path="/simulation-lab" element={<SimulationLab />} />
+<Route path="/recommendations" element={<RecommendationStudio />} />
+<Route path="/reporting-studio" element={<ReportingStudio />} />
+<Route path="/enterprise-workspace" element={<EnterpriseWorkspace />} />
+<Route path="/workflow" element={<WorkflowStudio />} />
+<Route path="/collaboration" element={<CloudOperations />} />
+<Route path="/frameworks" element={<Navigate to="/app/frameworks/strategy" replace />} />
+<Route path="/frameworks/:pillar" element={<FrameworkLibrary />} />
 
                         {/* Dynamically generate routes from module registry */}
                         {moduleRegistry.map((module) => {
@@ -45,13 +90,14 @@ export default function App() {
                         })}
                       </Routes>
                     </Suspense>
-                  </Layout>
+                  </ScopedLayout>
                 </ProtectedRoute>
               }
             />
           </Routes>
         </BrowserRouter>
-      </LuminaProvider>
+      </ScopedLuminaProvider>
+      </OrganisationProvider>
     </AuthProvider>
   )
 }
@@ -66,3 +112,7 @@ function ModuleLoadingFallback() {
     </div>
   )
 }
+
+function ScopedLayout({children}:{children:ReactNode}){const {scope}=useOrganisation();return <Layout key={scope}>{children}</Layout>}
+
+function ScopedLuminaProvider({children}:{children:ReactNode}){const {scope}=useOrganisation();return <LuminaProvider key={scope}>{children}</LuminaProvider>}

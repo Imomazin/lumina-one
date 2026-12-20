@@ -17,8 +17,8 @@ const STORAGE_KEY = 'lumina-strategy-scenario'
 export function saveStrategyScenario(scenario: StrategyScenario): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(scenario))
-  } catch (error) {
-    console.error('Failed to save strategy scenario:', error)
+  } catch {
+    window.dispatchEvent(new Event('lumina-storage-error'))
   }
 }
 
@@ -30,16 +30,16 @@ export function loadStrategyScenario(): StrategyScenario | null {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (!stored) return null
 
-    const parsed = JSON.parse(stored)
+    const parsed:Partial<StrategyScenario>|null = JSON.parse(stored) as Partial<StrategyScenario>|null
 
     // Basic validation
-    if (!parsed.id || !parsed.objective) {
+    if (!parsed || typeof parsed.id!=='string' || typeof parsed.objective!=='string'||!Array.isArray(parsed.assumptions)||!parsed.assumptions.every(a=>typeof a==='string')) {
       return null
     }
 
     return parsed as StrategyScenario
-  } catch (error) {
-    console.error('Failed to load strategy scenario:', error)
+  } catch {
+    window.dispatchEvent(new Event('lumina-storage-error'))
     return null
   }
 }
@@ -50,8 +50,8 @@ export function loadStrategyScenario(): StrategyScenario | null {
 export function clearStrategyScenario(): void {
   try {
     localStorage.removeItem(STORAGE_KEY)
-  } catch (error) {
-    console.error('Failed to clear strategy scenario:', error)
+  } catch {
+    window.dispatchEvent(new Event('lumina-storage-error'))
   }
 }
 

@@ -1,3 +1,5 @@
+import type {StrategyScenario} from './strategyStore'
+import type {RiskProfile} from './riskStore'
 import { create } from 'zustand'
 import { useStrategyStore } from './strategyStore'
 import { useRiskStore } from './riskStore'
@@ -55,7 +57,7 @@ interface FinanceState {
 }
 
 // Finance derivation logic
-function deriveFinancialModel(strategyScenario: any, riskProfile: any): FinancialModel {
+function deriveFinancialModel(strategyScenario: StrategyScenario, riskProfile: RiskProfile): FinancialModel {
   const implications: string[] = []
 
   // Derive pressure level from risk and time horizon
@@ -89,7 +91,7 @@ function deriveFinancialModel(strategyScenario: any, riskProfile: any): Financia
   }
 
   // Derive from specific risk categories
-  riskProfile.exposureCategories.forEach((exposure: any) => {
+  riskProfile.exposureCategories.forEach((exposure) => {
     if (exposure.category.includes('Market Entry')) {
       implications.push('Market entry costs should be front-loaded in financial model')
     }
@@ -183,8 +185,7 @@ export const useFinanceStore = create<FinanceState>()((set, get) => ({
 
     set({ isComputing: true })
 
-    // Simulate computation delay
-    setTimeout(() => {
+    {
       const model = deriveFinancialModel(strategyScenario, riskProfile)
       set({ model, isComputing: false })
 
@@ -192,7 +193,7 @@ export const useFinanceStore = create<FinanceState>()((set, get) => ({
         'finance_computed',
         `Finance auto-derived from strategy + risk (${model.pressureLevel} pressure, ${model.capitalBufferRequirement} buffer)`
       )
-    }, 100)
+    }
   },
 
   clearFinance: () => {
@@ -205,7 +206,8 @@ export const useFinanceStore = create<FinanceState>()((set, get) => ({
 }))
 
 // Auto-compute when risk changes
-useRiskStore.subscribe((state) => {
+useRiskStore.subscribe((state, previous) => {
+  if (state.profile === previous.profile) return
   if (state.profile) {
     useFinanceStore.getState().computeFinanceFromStrategyAndRisk()
   } else {

@@ -216,7 +216,7 @@ export function DataAnalysis() {
     setIsDragging(false);
   }, []);
 
-  const processFile = useCallback(async (file: File) => {
+  const processFile = useCallback( (file: File) => {
     const reader = new FileReader();
 
     reader.onload = (e) => {
@@ -226,7 +226,7 @@ export function DataAnalysis() {
       if (file.name.endsWith('.json')) {
         fileType = 'json';
       } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
-        fileType = 'excel';
+        window.alert('Export the workbook as CSV before importing.');return;
       }
 
       let parsedData: Record<string, unknown>[] = [];
@@ -238,13 +238,15 @@ export function DataAnalysis() {
         columnNames = result.columns;
       } else if (fileType === 'json') {
         try {
-          const jsonData = JSON.parse(content);
-          parsedData = Array.isArray(jsonData) ? jsonData : [jsonData];
+          const jsonData:unknown = JSON.parse(content);
+          const rows:unknown[] = Array.isArray(jsonData) ? jsonData : [jsonData];
+          parsedData = rows.filter((row):row is Record<string,unknown>=>!!row&&typeof row==='object'&&!Array.isArray(row));
+          if(!parsedData.length||parsedData.length!==rows.length)throw Error('Expected records');
           if (parsedData.length > 0) {
             columnNames = Object.keys(parsedData[0]);
           }
         } catch {
-          console.error('Invalid JSON');
+          window.alert('Use a JSON object or an array of objects.');
           return;
         }
       }
@@ -360,7 +362,7 @@ export function DataAnalysis() {
               Data Analysis
             </h1>
             <p className="text-slate-600 dark:text-slate-400">
-              Upload and analyze risk data from CSV, Excel, or JSON files
+              Upload and analyze risk data from CSV or JSON files
             </p>
           </div>
           <div className="flex gap-3">
@@ -374,7 +376,7 @@ export function DataAnalysis() {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,.json,.xlsx,.xls"
+              accept=".csv,.json"
               onChange={handleFileSelect}
               className="hidden"
               multiple
@@ -404,7 +406,7 @@ export function DataAnalysis() {
                 {isDragging ? 'Drop files here' : 'Drag & drop or click to upload'}
               </p>
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
-                CSV, JSON, XLSX supported
+                CSV and JSON supported
               </p>
             </div>
 
@@ -487,7 +489,7 @@ export function DataAnalysis() {
                       </div>
                     </div>
                     <button
-                      onClick={runAnalysis}
+                      onClick={()=>void runAnalysis()}
                       disabled={isAnalyzing}
                       className="flex items-center gap-2 px-4 py-2 bg-lumina-600 text-white rounded-lg hover:bg-lumina-700 transition-colors disabled:opacity-60"
                     >
@@ -573,7 +575,7 @@ export function DataAnalysis() {
                               <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-900/50">
                                 {selectedFile.columns.map((col) => (
                                   <td key={col.name} className="px-4 py-2 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                                    {String(row[col.name] ?? '—')}
+                                    {typeof row[col.name]==='object'?JSON.stringify(row[col.name]):String(row[col.name] as string|number|boolean??'—')}
                                   </td>
                                 ))}
                               </tr>
@@ -723,7 +725,7 @@ export function DataAnalysis() {
                   No File Selected
                 </h3>
                 <p className="text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                  Upload a CSV, JSON, or Excel file to start analyzing your risk data.
+                  Upload a CSV or JSON file to start analyzing your risk data.
                   Drag and drop or click the upload button.
                 </p>
               </div>

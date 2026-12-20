@@ -38,7 +38,6 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   if (!isAuthenticated) {
     // In Lumina One, auth is handled by AuthContext with auto-login
     // This should never trigger, but if it does, redirect to root
-    console.warn('ProtectedRoute: User not authenticated, redirecting to root');
     return <Navigate to="/" replace />;
   }
 
