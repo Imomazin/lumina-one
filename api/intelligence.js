@@ -10,6 +10,40 @@ export default async function handler(req,res){
   const q=req.query || {}; const provider=String(q.provider||'')
   const retrievedAt=new Date().toISOString()
   try {
+    if(['fred','oecd','ons','openalex','semantic','gdelt'].includes(provider)){
+      const term=String(q.name||'').trim()
+      const research=['openalex','semantic','gdelt'].includes(provider)
+      if(research&&(term.length<3||term.length>80||!/[a-zA-Z]/.test(term)))return res.status(400).json({error:'Enter a public search term of 3 to 80 characters.'})
+      const query=encodeURIComponent(term)
+      const url={
+       ons:'https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data',
+       fred:'https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE',
+       oecd:'https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/GBR..._Z.Y._T.Y_GE15..M?lastNObservations=24&format=csvfile',
+       openalex:'https://api.openalex.org/works?search='+query+'&per_page=12&select=id,title,publication_year,doi',
+       semantic:'https://api.semanticscholar.org/graph/v1/paper/search/bulk?query='+query+'&fields=title,year,url',
+       gdelt:'https://api.gdeltproject.org/api/v2/doc/doc?query='+query+'&mode=artlist&maxrecords=15&format=json&timespan=7d'
+      }[provider]
+      const csv=['fred','oecd'].includes(provider)
+      const resp=await fetch(url,{headers:{Accept:csv?'text/csv':'application/json','User-Agent':'Lumina ONE (https://lumina.ambidexters.com)'},signal:AbortSignal.timeout(16000)})
+      if(!resp.ok)throw Error('Publisher HTTP '+resp.status)
+      let entries=[]
+      if(csv){
+       const lines=(await resp.text()).trim().split(/\r?\n/).map(l=>l.replaceAll('"','').split(','))
+       const cols=lines.shift()
+       const t=provider==='fred'?0:cols.indexOf('TIME_PERIOD'),v=cols.indexOf(provider==='fred'?'UNRATE':'OBS_VALUE')
+       entries=lines.filter(r=>/^\d{4}-\d{2}/.test(r[t])&&r[v]?.trim()&&Number.isFinite(Number(r[v]))).map(r=>({title:provider==='fred'?'US unemployment rate':'UK unemployment rate, age 15+',date:r[t],ref:r[v]+'%'})).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,24)
+      }else{
+       const d=await resp.json()
+       if(provider==='ons')entries=(d.months||[]).filter(x=>x.date&&String(x.value).trim()&&Number.isFinite(Number(x.value))).slice(-24).reverse().map(x=>({title:'UK CPI annual change',date:x.date,ref:x.value+'%'}))
+       if(provider==='openalex')entries=(d.results||[]).map(x=>({title:x.title,date:x.publication_year,ref:x.doi||x.id}))
+       if(provider==='semantic')entries=(d.data||[]).slice(0,12).map(x=>({title:x.title,date:x.year,ref:x.url}))
+       if(provider==='gdelt')entries=(d.articles||[]).map(x=>({title:x.title,date:x.seendate,ref:x.url}))
+      }
+      entries=entries.filter(x=>x.title&&x.ref)
+      if(!entries.length)return res.status(404).json({error:'No matching records from this publisher.'})
+      res.setHeader('Cache-Control','public, s-maxage=3600')
+      return res.status(200).json({provider,url,retrievedAt,entries})
+    }
     if(['crossref','edgar','epmc'].includes(provider)){
       const term=String(q.name||'').trim()
       if(term.length<2||term.length>80||provider==='edgar'&&!/^[0-9]{2,10}$/.test(term))return res.status(400).json({error:'Enter a public search term or a valid numeric CIK.'})
