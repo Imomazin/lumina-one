@@ -25,6 +25,7 @@ import { LandingPageNew } from './landing/LandingPageNew'
 import { LoginPage } from './auth/LoginPage'
 
 // Research edition is code-split so the approved landing bundle is unchanged
+const Business = lazy(() => import('./pages/Business'))
 const IntegrationCentre = lazy(() => import('./pages/IntegrationCentre'))
 const DecisionExecution = lazy(() => import('./pages/DecisionExecution'))
 const FrameworkLibrary = lazy(() => import('./pages/FrameworkLibrary'))
@@ -59,6 +60,7 @@ export default function App() {
                       <Routes>
                         <Route path="/" element={<Navigate to="/app/overview" replace />} />
                         <Route path="/overview" element={<Overview />} />
+                        <Route path="/business" element={<Business />} />
                         <Route path="/integrations" element={<IntegrationCentre />} />
                         <Route path="/decision-execution" element={<DecisionExecution />} />
                         <Route path="/control-plane" element={<ControlPlane />} />
