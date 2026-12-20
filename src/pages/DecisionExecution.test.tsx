@@ -34,3 +34,26 @@ describe('operational decision contract',()=>{
   expect(mit.riskAdjustedCashflows).toEqual([-160,90,100])
  })
 })
+
+import {calendarEntry,parseFlows,stressCase} from './decisionTools'
+describe('recalibration and exchange',()=>{
+ it('blocks a previously feasible route after a capital cut without changing the baseline',()=>{
+ const c=buildCase(fixture())
+ const {stressed,result}=stressCase(c,10,25,10)
+ expect(stressed.options[0].cashflows).toEqual([54,54])
+ expect(stressed.options[1].risks[0].impact).toBe(125)
+ expect(result.alternatives.every(x=>!x.feasible)).toBe(true)
+ expect(c.parameters.capitalBudget).toBe(100)
+ expect(c.options[0].cashflows).toEqual([60,60])
+ })
+ it('aggregates signed amounts without silently filling gaps or converting currencies',()=>{
+ const head='year,currency,amount\n'
+ expect(parseFlows(head+'1,GBP,45.20\n1,GBP,-10.10\n2,GBP,9',2,'GBP')).toEqual(['35.1','9'])
+ for(const bad of ['1,USD,8','1,GBP,=1','2,GBP,4','1,GBP,50'])expect(()=>parseFlows(head+bad,2,'GBP')).toThrow()
+ })
+ it('keeps task content inside the calendar summary',()=>{
+ const s=calendarEntry({title:'One\r\nATTENDEE:fake',due:'2027-01-01',id:'test'},new Date())
+ expect(s).not.toContain('\r\nATTENDEE:')
+ expect(s).toContain('DTSTART;VALUE=DATE:20270101')
+ })
+})

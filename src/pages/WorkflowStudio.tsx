@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import {calendarEntry} from './decisionTools'
+import {download} from '../intelligence/data'
 import { Link } from 'react-router-dom'
 import { CalendarClock, CheckCircle2, Cloud, ListChecks, RefreshCw, AlertTriangle } from 'lucide-react'
 import { useStrategyStore } from '../store/strategyStore'
@@ -33,7 +35,10 @@ export default function WorkflowStudio() {
   const [owner, setOwner] = useState('')
   const [due, setDue] = useState('')
   const [filter, setFilter] = useState<'All' | Task['status']>('All')
-  const today = new Date()
+  const [today,tick]=useState(()=>new Date())
+  useEffect(()=>{const timer=window.setInterval(()=>tick(new Date()),60000);return ()=>window.clearInterval(timer)},[])
+  const horizon=new Date(today.getFullYear(),today.getMonth(),today.getDate()+7)
+  const until=[horizon.getFullYear(),String(horizon.getMonth()+1).padStart(2,'0'),String(horizon.getDate()).padStart(2,'0')].join('-')
   const date = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-')
   const overdue = tasks.filter(t => t.status !== 'Completed' && t.due < date)
   const completed = tasks.filter(t => t.status === 'Completed').length
@@ -74,6 +79,7 @@ export default function WorkflowStudio() {
         {ready && !tasks.length && <div className="text-center py-12 text-slate-300"><CalendarClock className="mx-auto mb-3" size={30}/><p>No actions yet.</p></div>}
         {[...tasks].filter(t => filter === 'All' || t.status === filter).sort((a,b)=>a.due.localeCompare(b.due)).map(t=><article key={t.id} className="border-b border-[#35484b] py-4 flex flex-wrap gap-3 items-center justify-between">
           <div className="min-w-0"><p className="break-words">{t.title}</p><p className="text-sm text-slate-300">{t.owner} · Due {t.due}{t.scenarioId?' · Scenario linked':''}</p>{t.status!=='Completed' && t.due<date && <p className="text-xs mt-1 text-amber-300">Overdue</p>}</div>
+          {t.status!=='Completed'&&<div>{t.due>=date&&t.due<=until&&<span className="text-amber-200 mr-4">{t.due===date?'Due today':'Due within seven days'}</span>}<button className="underline text-emerald-200" onClick={()=>download('lumina-action.ics',calendarEntry(t,new Date()),'text/calendar')}>Export calendar reminder</button></div>}
           <select aria-label={'Status for '+t.title} disabled={!canWrite || !ready || busy} value={t.status} onChange={e=>void save({...t,status:e.target.value as Task['status']})} className="bg-[#10171b] border rounded p-2 disabled:opacity-40">{statuses.map(s=><option key={s}>{s}</option>)}</select>{canWrite&&t.assignedUserId&&<button disabled={busy||!ready} className="text-xs underline text-slate-300" onClick={()=>void save({...t,assignedUserId:null})}>Unlink reminder account</button>}
         </article>)}
       </div>
