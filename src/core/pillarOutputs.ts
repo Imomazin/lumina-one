@@ -10,7 +10,9 @@
  */
 import type { Project } from '../pages/EnterpriseWorkspaceData'
 import { parseVersion } from '../pages/checkpoints'
-import { runFinanceModel, financeInputsFromArray, type FinanceInputs, type FinanceResult } from './calc/finance'
+import { summariseStatements, type StatementsModel, type StatementsSummary } from './calc/statements'
+import { summariseAppraisal, type Appraisal, type AppraisalSummary } from './calc/appraisal'
+import { runFinanceModel, financeInputsFromArray, financeDefaults, type FinanceInputs, type FinanceResult } from './calc/finance'
 import { rankOpportunities, rankReversals, type Opportunity } from './calc/strategy'
 import { summarise, aboveAppetite, score, limitFor, type Register, type RegisterSummary } from './calc/risk'
 
@@ -54,6 +56,12 @@ export interface FinanceOutput {
   pillar: 'finance'
   inputs: FinanceInputs
   result: FinanceResult
+  /** False when the five-year model still holds its untouched starting values. */
+  dcfUsed: boolean
+  /** Three-statement forecast in the same version, or null when none was started. */
+  statements: StatementsSummary | null
+  /** Investment appraisal in the same version, or null when it holds no projects. */
+  appraisal: AppraisalSummary | null
 }
 
 export type PillarOutput = StrategyOutput | RiskOutput | FinanceOutput
@@ -98,8 +106,16 @@ export function deriveOutput(pillar: Pillar, values: Record<string, unknown>, as
       },
     }
   }
-  const inputs = financeInputsFromArray(Array.from({ length: 11 }, (_, i) => values[String(i + 1)] as number))
-  return { pillar, inputs, result: runFinanceModel(inputs) }
+  const raw = Array.from({ length: 11 }, (_, i) => values[String(i + 1)] as number)
+  const inputs = financeInputsFromArray(raw)
+  const statements = values.statements as StatementsModel | null
+  const appraisal = values.appraisal as Appraisal
+  return {
+    pillar, inputs, result: runFinanceModel(inputs),
+    dcfUsed: raw.some((v, i) => v !== financeDefaults[i]),
+    statements: statements ? summariseStatements(statements) : null,
+    appraisal: appraisal.projects.length ? summariseAppraisal(appraisal) : null,
+  }
 }
 
 /** All valid versions of one pillar for one scenario, newest first. Invalid packets are skipped and counted. */

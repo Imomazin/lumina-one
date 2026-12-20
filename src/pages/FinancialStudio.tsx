@@ -1,10 +1,10 @@
-import {runFinanceModel} from '../core/calc/finance'
+import {runFinanceModel,financeDefaults as d} from '../core/calc/finance'
 import {Bridge} from './Visuals'
 import {useDraft} from './useDraft'
 import {useStrategyStore} from '../store/strategyStore'
 export default function FinancialStudio(){
  const scenario=useStrategyStore(s=>s.scenario)
- const [revenue,R]=useDraft('finance.1',100),[growth,G]=useDraft('finance.2',8),[margin,M]=useDraft('finance.3',22),[tax,T]=useDraft('finance.4',25),[da,D]=useDraft('finance.5',4),[capex,C]=useDraft('finance.6',6),[wc,W]=useDraft('finance.7',10),[initial,I]=useDraft('finance.8',50),[discount,Q]=useDraft('finance.9',10),[terminal,H]=useDraft('finance.10',2),[shock,S]=useDraft('finance.11',0)
+ const [revenue,R]=useDraft('finance.1',d[0]),[growth,G]=useDraft('finance.2',d[1]),[margin,M]=useDraft('finance.3',d[2]),[tax,T]=useDraft('finance.4',d[3]),[da,D]=useDraft('finance.5',d[4]),[capex,C]=useDraft('finance.6',d[5]),[wc,W]=useDraft('finance.7',d[6]),[initial,I]=useDraft('finance.8',d[7]),[discount,Q]=useDraft('finance.9',d[8]),[terminal,H]=useDraft('finance.10',d[9]),[shock,S]=useDraft('finance.11',d[10])
  const [base,saveBase]=useDraft<{values:number[],npv:number|null}|null>('finance.base',null)
  const model=(g:number,q:number,shk:number)=>{const r=runFinanceModel({revenue,growth:g,margin,tax,depreciation:da,capex,workingCapital:wc,initialInvestment:initial,discountRate:q,terminalGrowth:terminal,revenueShock:shk});return {rows:r.rows,tv:r.terminalValue,npv:r.npv,irr:r.irr}}
  const result=model(growth,discount,shock)

@@ -11,6 +11,7 @@ import { useWorkspaceRecords } from '../auth/useWorkspaceRecords'
 import { dossierAdapter } from './EnterpriseWorkspaceData'
 import { currentVersion, type PillarVersion, type StrategyOutput, type RiskOutput, type FinanceOutput } from '../core/pillarOutputs'
 
+const amount = (v: number | null, ccy: string) => v === null ? 'Not defined' : (v < 0 ? '−' : '') + ccy + ' ' + Math.abs(v).toFixed(1) + 'm'
 const money = (v: number | null) => v === null ? 'Not defined' : (v < 0 ? '−£' : '£') + Math.abs(v).toFixed(2) + 'm'
 const when = (iso: string | null) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
 
@@ -40,6 +41,7 @@ export default function Overview() {
   const s = sv?.output as StrategyOutput | undefined
   const r = rv?.output as RiskOutput | undefined
   const f = fv?.output as FinanceOutput | undefined
+  const fs = f?.statements ?? null
 
   const engines = [
     { name: 'Lumina S', label: 'Strategy intelligence', icon: TrendingUp, color: '#a78bfa', route: '/app/strategic-studio', cube: 'strategy' as const, version: sv,
@@ -47,7 +49,7 @@ export default function Overview() {
     { name: 'Lumina R', label: 'Risk intelligence', icon: Shield, color: '#fb7185', route: '/app/risk-studio', cube: 'risk' as const, version: rv,
       value: r ? (r.register.open ? `${r.register.aboveAppetite} of ${r.register.open} risks above appetite` : `Residual ${r.residual} / 25`) : 'Not assessed', detail: r ? (r.register.open ? `${r.register.assuredControls} of ${r.register.controls} controls assured · ${r.register.overdueReviews} reviews overdue` : (r.withinAppetite ? 'Within' : 'Above') + ` appetite limit of ${r.limit}`) : '' },
     { name: 'Lumina F', label: 'Financial intelligence', icon: DollarSign, color: '#e4be62', route: '/app/financial-studio', cube: 'finance' as const, version: fv,
-      value: f ? 'NPV ' + money(f.result.npv) : 'Not modelled', detail: f ? `Discount rate ${f.inputs.discountRate}% · terminal growth ${f.inputs.terminalGrowth}%` : '' },
+      value: !f ? 'Not modelled' : fs && !f.dcfUsed ? 'Equity value ' + amount(fs.equityValue, fs.currency) : 'NPV ' + money(f.result.npv), detail: !f ? '' : fs && !f.dcfUsed ? `${fs.scenario} case · ${fs.balances && fs.reconciles ? 'statements balance' : 'statements do not balance'}${fs.shortfallYears.length ? ' · cash shortfall ' + fs.shortfallYears.join(', ') : ''}` : `Discount rate ${f.inputs.discountRate}% · terminal growth ${f.inputs.terminalGrowth}%` },
   ]
 
   function exportSnapshot() {
@@ -56,7 +58,10 @@ export default function Overview() {
     const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'lumina-decision-snapshot.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
-  const flows = f?.result.rows ?? []
+  // Chart the three-statement forecast when the five-year model was left at its starting values
+  const useStatements = !!fs && !f?.dcfUsed
+  const flows = useStatements ? fs.freeCashFlow.map(x => ({ year: x.year, fcf: x.value })) : f?.result.rows ?? []
+  const flowUnit = useStatements ? fs.currency + ' m' : '£m'
   const maxFlow = Math.max(1, ...flows.map(x => Math.abs(x.fcf)))
 
   return <div className="min-h-full bg-[#09070e] text-slate-100 p-4 md:p-8 space-y-6">
@@ -88,7 +93,9 @@ export default function Overview() {
         <Link to="/app/risk-studio" className="rounded-xl border border-slate-600 p-4"><p className="text-xs uppercase tracking-widest">Risk</p>
           {r ? <><p className="text-lg mt-2">{r.register.highestResidual ? r.register.highestResidual.ref + ' · ' + r.register.highestResidual.title : r.event || 'Unnamed risk event'}</p><p className="text-sm mt-2 text-slate-400">{r.register.open ? `Highest residual ${r.register.highestResidual?.score ?? 0} of 25 · ${r.register.aboveAppetite} of ${r.register.open} live risks above appetite` : `Inherent ${r.inherent} → residual ${r.residual} (ordinal, 1–25) · ${r.controls.verified} of ${r.controls.total} controls verified by user`}</p></> : <p className="text-sm mt-2 text-slate-400">Not assessed</p>}</Link>
         <Link to="/app/financial-studio" className="rounded-xl border border-slate-600 p-4"><p className="text-xs uppercase tracking-widest">Finance</p>
-          {f ? <><p className="text-lg mt-2 lo-num">NPV {money(f.result.npv)}</p><p className="text-sm mt-2 text-slate-400">Investment £{f.inputs.initialInvestment}m · five-year IRR {f.result.irr === null ? 'not defined' : f.result.irr.toFixed(1) + '%'} · revenue shock {f.inputs.revenueShock}%</p></> : <p className="text-sm mt-2 text-slate-400">Not modelled</p>}</Link>
+          {f ? <>{(f.dcfUsed || !fs) && <><p className="text-lg mt-2 lo-num">NPV {money(f.result.npv)}</p><p className="text-sm mt-2 text-slate-400">Investment £{f.inputs.initialInvestment}m · five-year IRR {f.result.irr === null ? 'not defined' : f.result.irr.toFixed(1) + '%'} · revenue shock {f.inputs.revenueShock}%</p></>}
+            {fs && <><p className="text-lg mt-2 lo-num">EV {amount(fs.enterpriseValue, fs.currency)} · equity {amount(fs.equityValue, fs.currency)}</p><p className="text-sm mt-2 text-slate-400">{fs.scenario} case to {fs.lastYear} · closing cash {amount(fs.finalCash, fs.currency)} · {fs.balances && fs.reconciles ? 'statements balance' : 'statements do not balance'}{fs.shortfallYears.length ? ' · cash shortfall in ' + fs.shortfallYears.join(', ') : ''}</p></>}
+            {f.appraisal && <p className="text-sm mt-2 text-slate-400">{f.appraisal.projects.length} investment{f.appraisal.projects.length > 1 ? 's' : ''} appraised · within budget: {f.appraisal.chosen.length ? f.appraisal.chosen.join(', ') : 'none'}</p>}</> : <p className="text-sm mt-2 text-slate-400">Not modelled</p>}</Link>
       </div>
       <h3 className="mt-5">Decision assumptions</h3>{scenario?.assumptions.length ? scenario.assumptions.map((a, j) => <p key={j} className="text-sm border-b border-slate-800 py-2">{a}</p>) : <p className="text-sm text-slate-400">No assumptions recorded.</p>}
       <h3 className="mt-5">Strategic KPIs</h3>{scenario?.kpis?.length ? scenario.kpis.map(k => <div key={k.id} className="flex flex-wrap justify-between gap-2 border-b border-slate-800 py-2 text-sm"><span>{k.name}</span><span>Current: {k.current || 'Not recorded'} · Target: {k.target} {k.unit || ''}</span></div>) : <p className="text-sm text-slate-400">No KPIs recorded.</p>}
@@ -107,13 +114,13 @@ export default function Overview() {
         <p className="text-xs text-slate-400 mt-3">Impact increases left to right; likelihood increases bottom to top. Red cells exceed the approved appetite limit. Scores are ordinal ratings, not loss estimates.</p>
         <Basis version={rv} pillar="Lumina R" route="/app/risk-studio" />
       </Panel>
-      <Panel title="Free cash flow by year (£m)">
+      <Panel title={'Free cash flow by year (' + flowUnit + ')'}>
         {f ? <>
-          <svg viewBox="0 0 500 200" className="w-full" role="img" aria-label={'Free cash flow years one to five: ' + flows.map(x => x.fcf.toFixed(1)).join(', ')}>
+          <svg viewBox="0 0 500 200" className="w-full" role="img" aria-label={'Free cash flow by year: ' + flows.map(x => x.fcf.toFixed(1)).join(', ')}>
             <line x1="20" x2="490" y1="100" y2="100" stroke="#475569" />
-            {flows.map((x, j) => { const h = Math.abs(x.fcf) / maxFlow * 80; return <g key={j}><rect x={45 + j * 90} y={x.fcf >= 0 ? 100 - h : 100} width="50" height={h} fill={x.fcf >= 0 ? '#e4be62' : '#fb7185'} /><text x={70 + j * 90} y="196" textAnchor="middle" fill="#cbd5e1" fontSize="12">Y{x.year}</text><text x={70 + j * 90} y={x.fcf >= 0 ? 94 - h : 114 + h} textAnchor="middle" fill="#f8fafc" fontSize="11">{x.fcf.toFixed(1)}</text></g> })}
+            {flows.map((x, j) => { const h = Math.abs(x.fcf) / maxFlow * 80, step = 450 / Math.max(5, flows.length), cx = 45 + step * (j + 0.5); return <g key={j}><rect x={cx - step * 0.28} y={x.fcf >= 0 ? 100 - h : 100} width={step * 0.56} height={h} fill={x.fcf >= 0 ? '#e4be62' : '#fb7185'} /><text x={cx} y="196" textAnchor="middle" fill="#cbd5e1" fontSize="12">{useStatements ? x.year : 'Y' + x.year}</text><text x={cx} y={x.fcf >= 0 ? 94 - h : 114 + h} textAnchor="middle" fill="#f8fafc" fontSize="11">{x.fcf.toFixed(1)}</text></g> })}
           </svg>
-          <p className="text-sm text-slate-300 mt-2 lo-num">Years 1–5 NPV {money(f.result.explicitNpv)} · terminal PV {money(f.result.terminalPresentValue)} · total {money(f.result.npv)}</p>
+          {useStatements ? <p className="text-sm text-slate-300 mt-2 lo-num">Unlevered free cash flow, {fs.scenario} case · enterprise value {amount(fs.enterpriseValue, fs.currency)} · equity value {amount(fs.equityValue, fs.currency)}</p> : <p className="text-sm text-slate-300 mt-2 lo-num">Years 1–5 NPV {money(f.result.explicitNpv)} · terminal PV {money(f.result.terminalPresentValue)} · total {money(f.result.npv)}</p>}
         </> : <p className="text-slate-400">No financial version saved for this scenario.</p>}
         <Basis version={fv} pillar="Lumina F" route="/app/financial-studio" />
       </Panel>

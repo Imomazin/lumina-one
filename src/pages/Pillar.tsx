@@ -7,6 +7,10 @@ import {useDraft} from './useDraft'
 import {Prism} from './Prism'
 const Sources=lazy(()=>import('./IntegrationCentre'))
 const Register=lazy(()=>import('./RiskRegister'))
+const Statements=lazy(()=>import('./FinanceStatements'))
+const Appraisal=lazy(()=>import('./FinanceAppraisal'))
+// Extra tabs per pillar: path segment, label, page
+const tabs:Record<string,[string,string,React.LazyExoticComponent<()=>React.JSX.Element>][]>={risk:[['register','Risk register',Register]],finance:[['statements','Three statements',Statements],['appraisal','Investment appraisal',Appraisal]]}
 const pillars={
  strategy:{name:'Strategy',path:'strategic-studio',title:'Opportunity portfolio',action:'Compare opportunities',count:71,origin:'https://ambi-sight-reloaded.vercel.app',Studio:lazy(()=>import('./StrategicIntelligence')),links:[['Market observatory','external-intelligence'],['Business register','business']],legacy:['workspace','tools','diagnosis','advisor','dashboard']},
  risk:{name:'Risk',path:'risk-studio',title:'Exposure & controls',action:'Assess exposure',count:66,origin:'https://lumina-r.vercel.app',Studio:lazy(()=>import('./RiskStudio')),links:[['Corporate checks','corporate-intelligence'],['Physical hazards','global-risk']],legacy:['risk-register','risk-indicators','risk-tools','risk-appetite','risk-matrix','case-studies','analytics','alerts','reports','ai-advisor']},
@@ -22,7 +26,7 @@ export default function Pillar({id}:{id:Id}){
 function Desk({id,scenario,scenarioId,onRestore,restored}:{id:Id;scenario?:string;scenarioId:string|null;onRestore:()=>void;restored:boolean}){
  const p=pillars[id],root='/app/'+p.path
  const {pathname}=useLocation()
- const path=pathname.replace(/\/$/,''),sources=path.endsWith('/integrations'),register=id==='risk'&&path.endsWith('/register')
+ const path=pathname.replace(/\/$/,''),sources=path.endsWith('/integrations'),tab=(tabs[id]??[]).find(([seg])=>path.endsWith('/'+seg))
  const [notes,setNotes]=useDraft<string[]>(id+'.sources',[])
  const [memo,setMemo]=useDraft(id+'.memo','')
  const [error,setError]=useState(false)
@@ -30,13 +34,13 @@ function Desk({id,scenario,scenarioId,onRestore,restored}:{id:Id;scenario?:strin
  return <div className={'lp lp-'+id}>
  <header className="lp-head"><div><small>LUMINA {p.name[0]}  /  {p.name.toUpperCase()}</small><h1>{p.title}</h1><p>{scenario||'Independent analysis'} · {error?'Tab storage unavailable. Export before leaving.':restored?'Working from a restored version':'Save a version to keep this draft'}</p></div>
  <Prism id={id}/></header>
- <nav aria-label={p.name+' workspace'} className="lp-nav"><NavLink end to={root}>{p.action}</NavLink>{id==='risk'&&<NavLink to={root+'/register'}>Risk register</NavLink>}<NavLink to={root+'/integrations'}>Integrations</NavLink><Link to={'/app/frameworks/'+id}>Frameworks · {p.count}</Link><Link to={'/app/'+id}>Scenario model</Link></nav>
+ <nav aria-label={p.name+' workspace'} className="lp-nav"><NavLink end to={root}>{p.action}</NavLink>{(tabs[id]??[]).map(([seg,label])=><NavLink key={seg} to={root+'/'+seg}>{label}</NavLink>)}<NavLink to={root+'/integrations'}>Integrations</NavLink><Link to={'/app/frameworks/'+id}>Frameworks · {p.count}</Link><Link to={'/app/'+id}>Scenario model</Link></nav>
  <div className="lp-tools">{p.links.map(([name,path])=><Link key={path} to={'/app/'+path}>{name} ↗</Link>)}<details><summary>Standalone tools</summary><div>Separate session · {p.legacy.map(path=><a key={path} href={p.origin+'/'+path} target="_blank" rel="noreferrer">{path.replace(/-/g,' ')} ↗ </a>)}</div></details></div>
  {!sources&&<Versions pillar={id} scenario={scenarioId} onRestore={onRestore}/>}
  <details className="lp-notes" open={notes.length>0}><summary>Evidence & decision notes · {notes.length} attached</summary>
  {notes.map(n=><div key={n}>{n}<button onClick={()=>setNotes(v=>v.filter(x=>x!==n))}>Remove</button></div>)}
  <label>How does the evidence affect your {id} decision?<textarea value={memo} onChange={e=>setMemo(e.target.value)}/></label>
  <a download={'lumina-'+id+'-evidence.txt'} href={'data:text/plain;charset=utf-8,'+encodeURIComponent([p.title,scenario,memo,...notes].join('\n\n'))}>Export evidence and notes ↓</a></details>
- {sources?<Sources pillar={p.name} pin={n=>setNotes(v=>v.includes(n)?v:[n,...v])}/>:register?<Register/>:<p.Studio/>}
+ {sources?<Sources pillar={p.name} pin={n=>setNotes(v=>v.includes(n)?v:[n,...v])}/>:tab?(()=>{const Tab=tab[2];return <Tab/>})():<p.Studio/>}
  </div>
 }

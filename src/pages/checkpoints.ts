@@ -1,5 +1,8 @@
 import {z} from 'zod'
 import {registerSchema,emptyRegister} from '../core/calc/risk'
+import {statementsSchema} from '../core/calc/statements'
+import {appraisalSchema,emptyAppraisal} from '../core/calc/appraisal'
+import {financeDefaults} from '../core/calc/finance'
 const text=z.string()
 const score=z.number().int().min(1).max(5)
 const num=(lo:number,hi:number)=>z.number().finite().min(lo).max(hi)
@@ -9,7 +12,8 @@ const schemas:Record<string,Record<string,z.ZodTypeAny>>={
  strategy:{1:z.array(z.object({id:text,name:text,attractiveness:score,capability:score,feasibility:score,evidence:text})),2:text,3:score,4:score,5:score,6:text,7:num(0,100),8:text,9:text,edit:text},
  // Risk defaults match RiskStudio's initial draft values so a version can be saved from the register tab alone
  risk:{1:text.default(''),2:z.array(z.object({id:text,side:z.enum(['Threat','Consequence']),description:text,control:text,owner:text,status:state})).default([]),3:z.enum(['Threat','Consequence']).default('Threat'),4:text.default(''),5:text.default(''),6:text.default(''),7:state.default('Planned'),8:score.default(3),9:score.default(4),10:score.default(3),11:score.default(4),12:text.default(''),limit:num(1,25).default(9),register:registerSchema.default(emptyRegister())},
- finance:{...Object.fromEntries(finance.map((schema,i)=>[i+1,schema])),base:z.object({values:z.array(z.number()).length(11).refine(v=>finance.every((schema,i)=>schema.safeParse(v[i]).success)),npv:z.number().finite().nullable()}).nullable()}
+ // Finance defaults match FinancialStudio's initial values so a version can be saved from any Finance tab
+ finance:{...Object.fromEntries(finance.map((schema,i)=>[i+1,schema.default(financeDefaults[i])])),statements:statementsSchema.nullable().default(null),appraisal:appraisalSchema.default(emptyAppraisal()),base:z.object({values:z.array(z.number()).length(11).refine(v=>finance.every((schema,i)=>schema.safeParse(v[i]).success)),npv:z.number().finite().nullable()}).nullable().default(null)}
 }
 const packet=z.object({version:z.literal(1),pillar:z.enum(['strategy','finance','risk']),scenario:z.string().nullable(),values:z.record(z.string(), z.unknown())})
 export type Scope={pillar:string;workspace:string;scenario:string|null}
