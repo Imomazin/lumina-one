@@ -43,6 +43,9 @@ export const financeFieldOrder: (keyof FinanceInputs)[] = [
   'initialInvestment', 'discountRate', 'terminalGrowth', 'revenueShock',
 ]
 
+/** Initial Lumina F values, in financeFieldOrder. Illustrative, not derived from any company. */
+export const financeDefaults = [100, 8, 22, 25, 4, 6, 10, 50, 10, 2, 0]
+
 export function financeInputsFromArray(values: number[]): FinanceInputs {
   return Object.fromEntries(financeFieldOrder.map((key, i) => [key, values[i]])) as unknown as FinanceInputs
 }
