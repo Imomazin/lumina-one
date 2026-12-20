@@ -33,3 +33,11 @@ export function restore(s:Scope,encoded:string){
  try{for(const w of writes)sessionStorage.setItem(w.key,w.value)}
  catch{for(const w of writes){if(w.prior===null)sessionStorage.removeItem(w.key);else sessionStorage.setItem(w.key,w.prior)}throw Error('Insufficient tab storage.')}
 }
+/** Validates a stored version packet against its pillar schema without touching browser storage. */
+export function parseVersion(encoded:string):{pillar:'strategy'|'risk'|'finance';scenario:string|null;values:Record<string,unknown>}{
+ const data=packet.parse(JSON.parse(encoded))
+ const shapes:Record<string,z.ZodTypeAny>={...schemas[data.pillar],memo:text,sources:z.array(text)}
+ const values:Record<string,unknown>={}
+ for(const [field,schema] of Object.entries(shapes))values[field]=schema.parse(data.values[field])
+ return {pillar:data.pillar,scenario:data.scenario,values}
+}

@@ -3,6 +3,8 @@ import {useWorkspaceRecords} from '../auth/useWorkspaceRecords'
 import {useOrganisation} from '../auth/OrganisationContext'
 import {dossierAdapter} from './EnterpriseWorkspaceData'
 import {capture,restore} from './checkpoints'
+import {approvalChanges,pillarVersions,type Pillar} from '../core/pillarOutputs'
+import {useAuth} from '../auth/AuthContext'
 export default function Versions({pillar,scenario,onRestore}:{pillar:string;scenario:string|null;onRestore:()=>void}){
  const {scope,organisation}=useOrganisation()
  const {records,ready,busy,save,canWrite,error,cloud,refresh}=useWorkspaceRecords(dossierAdapter)
@@ -11,8 +13,19 @@ export default function Versions({pillar,scenario,onRestore}:{pillar:string;scen
  const [selected,setSelected]=useState('')
  const target={pillar,workspace:scope,scenario}
  const label='Lumina '+pillar+' model v1'
- const versions=records.flatMap(r=>r.scenarioId===scenario?r.evidence.filter(x=>x.title===label).map(x=>({...x,name:r.name})):[]).sort((a,b)=>b.added.localeCompare(a.added))
+ const {user}=useAuth()
+ const states=new Map(pillarVersions(records,pillar as Pillar,scenario).versions.map(v=>[v.provenance.evidenceId,v.provenance.state]))
+ const versions=records.flatMap(r=>r.scenarioId===scenario?r.evidence.filter(x=>x.title===label).map(x=>({...x,name:r.name,dossier:r.id,state:states.get(x.id)??'Invalid'})):[]).sort((a,b)=>b.added.localeCompare(a.added))
  const version=versions.find(v=>v.id===selected)
+ async function approve(){
+ if(!version||version.state==='Invalid'||version.state==='Approved')return
+ if(!window.confirm('Approve "'+version.name+'"? Lumina ONE and reports will use this version for this scenario. Any previously approved version is marked superseded.'))return
+ try{
+ const changes=approvalChanges(records,pillar as Pillar,scenario,version.dossier,new Date().toISOString(),user?.email||'guest on this device')
+ for(const change of changes){if(!await save(change)){setStatus('Approval stopped. Refresh and check which versions changed.');return}}
+ setStatus('Version approved.')
+ }catch{setStatus('Unable to approve this version.')}
+ }
  async function storeVersion(){
  try{
  const notes=capture(target),added=new Date().toISOString()
@@ -26,9 +39,10 @@ export default function Versions({pillar,scenario,onRestore}:{pillar:string;scen
  <div><label>Version name<input maxLength={110} value={name} onChange={e=>setName(e.target.value)}/></label>
  <button disabled={!ready||busy||!name.trim()||!canWrite} onClick={()=>void storeVersion()}>Save version</button></div>
  {!canWrite&&<p>This workspace is read-only.</p>}
- {versions.length>0&&<div><label>Saved versions<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Choose a version</option>{versions.map(v=><option key={v.id} value={v.id}>{v.name} · {new Date(v.added).toLocaleString('en-GB')}</option>)}</select></label>
+ {versions.length>0&&<div><label>Saved versions<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Choose a version</option>{versions.map(v=><option key={v.id} value={v.id}>{v.name} · {new Date(v.added).toLocaleString('en-GB')} · {v.state}</option>)}</select></label>
  <button disabled={!version||busy} onClick={()=>{if(!version||!window.confirm('Replace this draft with the saved version? Unsaved changes will be lost.'))return
- try{restore(target,version.notes);onRestore()}catch{setStatus('Unable to restore. Check the version and available storage.')}}}>Restore draft</button></div>}
+ try{restore(target,version.notes);onRestore()}catch{setStatus('Unable to restore. Check the version and available storage.')}}}>Restore draft</button>
+ <button disabled={!version||busy||!canWrite||version.state==='Approved'||version.state==='Invalid'} onClick={()=>void approve()}>Approve for ONE</button></div>}
  {status&&<p role="status">{status}</p>}{error&&<p role="alert">{error} <button onClick={()=>void refresh()}>Refresh</button></p>}
  </details>
 }

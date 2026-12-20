@@ -1,0 +1,139 @@
+/**
+ * Lumina ONE reads pillar results only from saved pillar versions.
+ *
+ * A pillar version is a workspace dossier whose evidence holds a validated
+ * version packet (see src/pages/checkpoints.ts). Dossier status carries the
+ * governance state without a schema change:
+ *   Draft  = saved version awaiting approval
+ *   Active = approved version (at most one per pillar and scenario)
+ *   Closed = superseded approved version, kept for history
+ */
+import type { Project } from '../pages/EnterpriseWorkspaceData'
+import { parseVersion } from '../pages/checkpoints'
+import { runFinanceModel, financeInputsFromArray, type FinanceInputs, type FinanceResult } from './calc/finance'
+import { rankOpportunities, rankReversals, type Opportunity } from './calc/strategy'
+
+export type Pillar = 'strategy' | 'risk' | 'finance'
+export type VersionState = 'Approved' | 'Awaiting approval' | 'Superseded'
+
+export const versionLabel = (pillar: string) => 'Lumina ' + pillar + ' model v1'
+
+export interface Provenance {
+  dossierId: string
+  evidenceId: string
+  name: string
+  savedAt: string
+  state: VersionState
+  approvedAt: string | null
+}
+
+export interface StrategyOutput {
+  pillar: 'strategy'
+  marketWeight: number
+  ranked: (Opportunity & { score: number })[]
+  leader: string | null
+  reversals: number[]
+}
+
+export interface RiskOutput {
+  pillar: 'risk'
+  event: string
+  inherent: number
+  residual: number
+  limit: number
+  withinAppetite: boolean
+  controls: { total: number; verified: number; failed: number; unowned: number }
+}
+
+export interface FinanceOutput {
+  pillar: 'finance'
+  inputs: FinanceInputs
+  result: FinanceResult
+}
+
+export type PillarOutput = StrategyOutput | RiskOutput | FinanceOutput
+
+export interface PillarVersion {
+  provenance: Provenance
+  output: PillarOutput
+  memo: string
+  sources: string[]
+}
+
+const stateOf = (status: Project['status']): VersionState =>
+  status === 'Active' ? 'Approved' : status === 'Closed' ? 'Superseded' : 'Awaiting approval'
+
+export function deriveOutput(pillar: Pillar, values: Record<string, unknown>): PillarOutput {
+  if (pillar === 'strategy') {
+    const items = values['1'] as Opportunity[]
+    const marketWeight = values['7'] as number
+    const ranked = rankOpportunities(items, marketWeight)
+    return { pillar, marketWeight, ranked, leader: ranked[0]?.name ?? null, reversals: rankReversals(items) }
+  }
+  if (pillar === 'risk') {
+    const barriers = values['2'] as { status: string; owner: string }[]
+    const inherent = (values['8'] as number) * (values['9'] as number)
+    const residual = (values['10'] as number) * (values['11'] as number)
+    const limit = values.limit as number
+    return {
+      pillar, event: values['1'] as string, inherent, residual, limit, withinAppetite: residual <= limit,
+      controls: {
+        total: barriers.length,
+        verified: barriers.filter(b => b.status === 'Verified').length,
+        failed: barriers.filter(b => b.status === 'Failed').length,
+        unowned: barriers.filter(b => !b.owner.trim()).length,
+      },
+    }
+  }
+  const inputs = financeInputsFromArray(Array.from({ length: 11 }, (_, i) => values[String(i + 1)] as number))
+  return { pillar, inputs, result: runFinanceModel(inputs) }
+}
+
+/** All valid versions of one pillar for one scenario, newest first. Invalid packets are skipped and counted. */
+export function pillarVersions(records: Project[], pillar: Pillar, scenarioId: string | null): { versions: PillarVersion[]; invalid: number } {
+  const versions: PillarVersion[] = []
+  let invalid = 0
+  for (const record of records) {
+    if (record.scenarioId !== scenarioId) continue
+    for (const item of record.evidence) {
+      if (item.title !== versionLabel(pillar)) continue
+      try {
+        const parsed = parseVersion(item.notes)
+        if (parsed.pillar !== pillar || parsed.scenario !== scenarioId) { invalid++; continue }
+        const approval = [...record.history].reverse().find(h => h.event.startsWith('Version approved'))
+        versions.push({
+          provenance: {
+            dossierId: record.id, evidenceId: item.id, name: record.name, savedAt: (item as { added?: string }).added ?? '',
+            state: stateOf(record.status), approvedAt: record.status === 'Active' ? approval?.date ?? null : null,
+          },
+          output: deriveOutput(pillar, parsed.values),
+          memo: parsed.values.memo as string,
+          sources: parsed.values.sources as string[],
+        })
+      } catch { invalid++ }
+    }
+  }
+  versions.sort((a, b) => b.provenance.savedAt.localeCompare(a.provenance.savedAt))
+  return { versions, invalid }
+}
+
+/** The approved version if one exists, otherwise the newest saved version (flagged as awaiting approval). */
+export function currentVersion(records: Project[], pillar: Pillar, scenarioId: string | null): PillarVersion | null {
+  const { versions } = pillarVersions(records, pillar, scenarioId)
+  return versions.find(v => v.provenance.state === 'Approved') ?? versions.find(v => v.provenance.state === 'Awaiting approval') ?? null
+}
+
+/**
+ * Returns the dossier changes needed to approve one version: the chosen dossier
+ * becomes Active and any other Active version of the same pillar and scenario
+ * becomes Closed. Records are not mutated.
+ */
+export function approvalChanges(records: Project[], pillar: Pillar, scenarioId: string | null, dossierId: string, at: string, by: string): Project[] {
+  const label = versionLabel(pillar)
+  const isVersion = (r: Project) => r.scenarioId === scenarioId && r.evidence.some(e => e.title === label)
+  const target = records.find(r => r.id === dossierId && isVersion(r))
+  if (!target) throw Error('Version not found for this pillar and scenario.')
+  const superseded = records.filter(r => r.id !== dossierId && r.status === 'Active' && isVersion(r))
+    .map(r => ({ ...r, status: 'Closed' as const, history: [...r.history, { date: at, event: 'Version superseded by ' + target.name }] }))
+  return [...superseded, { ...target, status: 'Active', history: [...target.history, { date: at, event: 'Version approved by ' + by }] }]
+}
