@@ -10,6 +10,7 @@
  */
 import type { Project } from '../pages/EnterpriseWorkspaceData'
 import { parseVersion } from '../pages/checkpoints'
+import { summariseExecution, type Execution, type ExecutionSummary } from './calc/execution'
 import { summarisePortfolio, type Portfolio, type PortfolioSummary } from './calc/options'
 import { summariseStatements, type StatementsModel, type StatementsSummary } from './calc/statements'
 import { summariseAppraisal, type Appraisal, type AppraisalSummary } from './calc/appraisal'
@@ -39,6 +40,8 @@ export interface StrategyOutput {
   reversals: number[]
   /** Option portfolio in the same version, or null when none was started or it holds no options. */
   portfolio: PortfolioSummary | null
+  /** Execution register in the same version, judged against `asOf`. Workflow completions are recorded in the register when it is opened. */
+  execution: ExecutionSummary | null
 }
 
 export interface RiskOutput {
@@ -85,7 +88,8 @@ export function deriveOutput(pillar: Pillar, values: Record<string, unknown>, as
     const marketWeight = values['7'] as number
     const ranked = rankOpportunities(items, marketWeight)
     const portfolio = values.portfolio as Portfolio | null
-    return { pillar, marketWeight, ranked, leader: ranked[0]?.name ?? null, reversals: rankReversals(items), portfolio: portfolio?.options.length ? summarisePortfolio(portfolio) : null }
+    const execution = values.execution as Execution | null
+    return { pillar, marketWeight, ranked, leader: ranked[0]?.name ?? null, reversals: rankReversals(items), portfolio: portfolio?.options.length ? summarisePortfolio(portfolio) : null, execution: execution && (execution.initiatives.length || execution.objectives.length) ? summariseExecution(execution, asOf.toISOString().slice(0, 10)) : null }
   }
   if (pillar === 'risk') {
     const barriers = values['2'] as { status: string; owner: string }[]
