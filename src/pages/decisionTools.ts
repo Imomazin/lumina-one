@@ -27,3 +27,15 @@ export function calendarEntry(t:{id:string;title:string;due:string},now:Date){
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lumina ONE//Actions//EN','BEGIN:VEVENT','UID:'+t.id+'@lumina.ambidexters.com','DTSTAMP:'+now.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART;VALUE=DATE:'+t.due.replace(/-/g,''),'SUMMARY:'+summary,'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Action due tomorrow','END:VALARM','END:VEVENT','END:VCALENDAR','']
  return lines.map(line=>{let out='',len=0;for(const ch of line){const size=new TextEncoder().encode(ch).length;if(len+size>74){out+='\r\n ';len=1}out+=ch;len+=size}return out}).join('\r\n')
 }
+
+// One common uniform variate drives every event across the horizon.
+// Integrate the top 5% of the resulting loss distribution exactly.
+export function commonShock(lines: {probability:number;reduction:number;impact:number}[]){
+ let p95=0,tailMean=0
+ for(const line of lines){
+  const p=line.probability*(1-line.reduction)
+  if(p>0.05+1e-12)p95+=line.impact
+  tailMean+=line.impact*Math.min(1,p/0.05)
+ }
+ return {p95,tailMean}
+}

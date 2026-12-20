@@ -35,7 +35,7 @@ describe('operational decision contract',()=>{
  })
 })
 
-import {calendarEntry,parseFlows,stressCase} from './decisionTools'
+import {calendarEntry,parseFlows,stressCase,commonShock} from './decisionTools'
 describe('recalibration and exchange',()=>{
  it('blocks a previously feasible route after a capital cut without changing the baseline',()=>{
  const c=buildCase(fixture())
@@ -56,4 +56,10 @@ describe('recalibration and exchange',()=>{
  expect(s).not.toContain('\r\nATTENDEE:')
  expect(s).toContain('DTSTART;VALUE=DATE:20270101')
  })
+})
+
+it('accounts for rare events in common shock tail loss',()=>{
+ const x=commonShock([{probability:0.1,reduction:0.5,impact:100},{probability:0.02,reduction:0,impact:50},{probability:0.4,reduction:0,impact:75}])
+ expect(x.p95).toBe(75)
+ expect(x.tailMean).toBeCloseTo(195)
 })

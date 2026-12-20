@@ -1,7 +1,7 @@
 import {useState,useMemo} from 'react'
 import type {DecisionCase} from '@lumina/contracts'
 import type {Analysis} from '@lumina/orchestrator'
-import {stressCase,parseFlows} from './decisionTools'
+import {stressCase,parseFlows,commonShock} from './decisionTools'
 import {download} from '../intelligence/data'
 
 type LocalModel={availability:()=>Promise<string>;create:()=>Promise<{prompt:(text:string)=>Promise<string>;destroy:()=>void}>}
@@ -28,7 +28,8 @@ export function StressPanel({model,baseline,apply}:{model:DecisionCase;baseline:
  const before=baseline.alternatives.find(b=>b.alternativeId===a.alternativeId)!
  const option=model.options.find(o=>o.id===a.optionId)!
  const evidence=model.evidence.find(e=>e.id===option.evidenceIds[0])
- return {index:i+1,name:a.optionName+(a.mitigated?' · controlled':' · untreated'),base:before.riskAdjustedNpv,stress:a.riskAdjustedNpv,loss:a.lossP95,fit:a.strategicFit,feasible:a.feasible,breaches:a.violations,headroom:trial.stressed.parameters.capitalBudget-a.capitalRequired,source:evidence?.source,assumption:evidence?.body.slice(0,280)}
+ const dominant=trial.result.alternatives.find(b=>b.feasible&&b.riskAdjustedNpv>=a.riskAdjustedNpv&&b.strategicFit>=a.strategicFit&&b.lossP95<=a.lossP95&&b.capitalRequired<=a.capitalRequired&&(b.riskAdjustedNpv>a.riskAdjustedNpv||b.strategicFit>a.strategicFit||b.lossP95<a.lossP95||b.capitalRequired<a.capitalRequired))
+ return {shock:commonShock(a.exposures),dominant:dominant?.optionName,irr:a.irr,payback:a.paybackYears,index:i+1,name:a.optionName+(a.mitigated?' · controlled':' · untreated'),base:before.riskAdjustedNpv,stress:a.riskAdjustedNpv,loss:a.lossP95,fit:a.strategicFit,feasible:a.feasible,breaches:a.violations,headroom:trial.stressed.parameters.capitalBudget-a.capitalRequired,source:evidence?.source,assumption:evidence?.body.slice(0,280)}
  })||[]
  const scale=Math.max(1,...rows.flatMap(x=>[Math.abs(x.base),Math.abs(x.stress)]))
  const brief=JSON.stringify({case:model.title,currency:model.parameters.currency,label,rows},null,2)
@@ -37,8 +38,10 @@ export function StressPanel({model,baseline,apply}:{model:DecisionCase;baseline:
  <p className="op-muted">Each percentage applies to every alternative. Positive operating flows fall and negative flows become more negative. Risk probabilities stay fixed.</p>
  <div className="op-form2">{slider('Cash flow deterioration',flow,F)}{slider('Increase in loss severity',impact,I)}{slider('Capital budget reduction',capital,C)}</div>
  {trial?<><p>Revised budget {money.format(trial.stressed.parameters.capitalBudget)} · P95 ceiling {money.format(model.parameters.riskAppetiteP95)}</p>
- <div className="op-result-grid">{rows.map(r=><article key={r.index} className="op-result"><h3>{r.index}. {r.name}</h3><small>Baseline NPV {money.format(r.base)}</small>{bar(r.base,'#bba3ff')}<small>Stressed NPV {money.format(r.stress)}</small>{bar(r.stress,'#67deca')}<dl><dt>Budget remaining</dt><dd>{money.format(r.headroom)}</dd><dt>P95 loss</dt><dd>{money.format(r.loss)}</dd><dt>Strategic fit</dt><dd>{r.fit}/5</dd></dl><p className={r.feasible?'op-muted':'op-error'}>{r.feasible?'Within limits':r.breaches.map(b=>b==='capital_budget'?'Over budget':'Loss ceiling breached').join(' · ')}{r.stress<0?' · Negative NPV':''}</p></article>)}</div>
- <p className="op-muted">Stress results are exploratory. Applying them updates your draft. Review the changes and evaluate again before authorisation.</p><button className="op-primary" onClick={()=>apply(trial.stressed,label)}>Apply stress to draft</button>
+ <div className="op-result-grid">{rows.map(r=><article key={r.index} className="op-result"><h3>{r.index}. {r.name}</h3><small>Baseline NPV {money.format(r.base)}</small>{bar(r.base,'#bba3ff')}<small>Stressed NPV {money.format(r.stress)}</small>{bar(r.stress,'#67deca')}<dl><dt>Budget remaining</dt><dd>{money.format(r.headroom)}</dd><dt>P95 loss</dt><dd>{money.format(r.loss)}</dd><dt>Strategic fit</dt><dd>{r.fit}/5</dd><dt>IRR</dt><dd>{r.irr===null?'No unique rate':(r.irr*100).toFixed(2)+'%'}</dd><dt>Payback</dt><dd>{r.payback===null?'Not reached':r.payback.toFixed(2)+' years'}</dd><dt>Common shock P95</dt><dd>{money.format(r.shock.p95)}</dd><dt>Worst 5% mean</dt><dd>{money.format(r.shock.tailMean)}</dd></dl>
+ {r.feasible&&<p>{r.dominant?'Dominated by '+r.dominant:'On the efficient frontier'}</p>}
+ {r.shock.p95>model.parameters.riskAppetiteP95&&<p className="op-error">Common shock exceeds loss ceiling</p>}<p className={r.feasible?'op-muted':'op-error'}>{r.feasible?'Within limits':r.breaches.map(b=>b==='capital_budget'?'Over budget':'Loss ceiling breached').join(' · ')}{r.stress<0?' · Negative NPV':''}</p></article>)}</div>
+ <p className="op-muted">The frontier compares feasible choices on NPV, fit, loss and capital. The separate common shock test assumes all risks share one underlying event driver. It reports the 95th percentile and average loss in the worst 5% of cases. Authorisation still uses independent risks. Applying them updates your draft. Review the changes and evaluate again before authorisation.</p><button className="op-primary" onClick={()=>apply(trial.stressed,label)}>Apply stress to draft</button>
  <Review key={brief} brief={brief}/><small>AI review requires a ready browser model. Check its output against the figures and sources.</small></>:<p role="alert">Stress assumptions exceed model limits. Reduce the shock.</p>}</section>
 }
 export function FlowImport({years,currency,apply}:{years:number;currency:string;apply:(flows:string[],name:string)=>void}){

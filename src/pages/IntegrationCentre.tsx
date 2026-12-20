@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {Link} from 'react-router-dom'
 import {Activity,ArrowUpRight,Database,Globe,Landmark,Shield,RefreshCw,CheckCircle2,AlertTriangle,Plug,Download} from 'lucide-react'
 import {z} from 'zod'
@@ -40,6 +40,13 @@ function describe(id:string,r:Record<string,unknown>){
  return [value(r,'cve')+' · '+value(r,'vendor')+' '+value(r,'product'), 'Added '+value(r,'dateAdded')+' · '+value(r,'requiredAction')]
 }
 export default function IntegrationCentre(){
+ const {scope}=useOrganisation()
+ return <Connections key={scope}/>
+}
+function Connections(){
+ const [watch,setWatch]=useState(false)
+ const [changes,setChanges]=useState<string[]>([])
+ const previous=useRef(new Map<string,string>())
  const [values,setValues]=useState<Record<string,string>>({worldbank:'GBR',imf:'GBR',eurostat:'DE',fx:'GBP',entities:'Barclays',edgar:'0000320193',crossref:'organisational ambidexterity',epmc:'supply chain resilience'})
  const [outcomes,setOutcomes]=useState<Record<string,Outcome>>({})
  const [selected,setSelected]=useState('worldbank'),[dossier,setDossier]=useState(''),[newName,setNewName]=useState(''),[message,setMessage]=useState('')
@@ -51,6 +58,11 @@ export default function IntegrationCentre(){
  const checking=Object.values(outcomes).some(x=>x.state==='checking')
  const tested=Object.values(outcomes).filter(x=>x.state==='ready').length
  const failed=Object.values(outcomes).filter(x=>x.state==='error').length
+ useEffect(()=>{
+  if(!watch||checking)return
+  const timer=window.setTimeout(()=>{if(document.visibilityState==='visible')void Promise.allSettled(connectors.map(check));else setWatch(false)},3600000)
+  return ()=>window.clearTimeout(timer)
+ },[watch,checking,values])
  async function check(c:Connector){
    setOutcomes(p=>({...p,[c.id]:{state:'checking'}}));setMessage('')
    try{
@@ -61,6 +73,11 @@ export default function IntegrationCentre(){
     const data=snapshot.parse(await request<unknown>(params,AbortSignal.timeout(35000)))
     if(data.provider!==c.id)throw Error('Provider response mismatch.')
     const rows=payloadRows(data)
+    const key=JSON.stringify(params),content=JSON.stringify(rows)
+    const earlier=previous.current.get(key)
+    if(earlier&&earlier!==content)setChanges(old=>[c.name+' · '+(values[c.id]||'Catalogue')+' · '+new Date().toLocaleString('en-GB'),...old].slice(0,12))
+    if(previous.current.size>100)previous.current.clear()
+    previous.current.set(key,content)
     setOutcomes(p=>({...p,[c.id]:{state:'ready',data,rows,at:new Date().toISOString()}}))
    }catch(e){setOutcomes(p=>({...p,[c.id]:{state:'error',message:e instanceof Error?e.message:'Connection failed.',at:new Date().toISOString()}}))}
  }
@@ -76,11 +93,13 @@ export default function IntegrationCentre(){
    if(await save({...project,evidence:[...project.evidence,item],history:[{date:time,event:'Source snapshot captured: '+active.name},...project.history]})){setDossier(project.id);setNewName('');setMessage('Source snapshot saved in '+project.name+'.')}
  }
  return <div className="op-root"><header className="op-hero"><div><div className="op-kicker"><Plug size={17}/> LUMINA ONE / CONNECTIONS</div><h1>Integration centre</h1><p>Retrieve source data, inspect its provenance and capture evidence for decisions. Status is based on actual requests made during this session.</p><div className="op-actions"><button className="op-primary" disabled={checking} onClick={()=>void Promise.allSettled(connectors.map(check))}><RefreshCw size={17}/> {checking?'Checking connections…':'Check all connections'}</button><Link to="/app/decision-execution" className="op-secondary">Decision workspace <ArrowUpRight size={16}/></Link></div></div><div className="op-metrics"><div><b>{connectors.length}</b><small>Configured sources</small></div><div><b>{tested}</b><small>Responded</small></div><div><b>{failed}</b><small>Errors</small></div></div></header>
+ <section className="op-panel"><label className="op-check"><input type="checkbox" checked={watch} disabled={checking} onChange={e=>{setWatch(e.target.checked);if(e.target.checked)void Promise.allSettled(connectors.map(check))}}/> Check these public searches hourly while this page is open and visible</label><p className="op-muted">Changes compare returned records for identical searches in this session. Publisher caching may delay updates. Background tabs pause monitoring at the next check.</p>
+ {changes.length>0&&<div role="status"><h3>Changed sources</h3>{changes.map((x,i)=><p key={i}>{x}</p>)}<button className="op-text" onClick={()=>setChanges([])}>Acknowledge changes</button></div>}</section>
  <div className="op-section-header"><h2>Source catalogue</h2><span>Read-only public data</span></div><div className="op-connect-grid">{connectors.map(c=>{
  const Icon=c.icon,status=outcomes[c.id];return <article className={'op-connect '+(selected===c.id?'op-selected':'')} key={c.id} style={{borderTopColor:c.colour}}><div className="op-connect-head"><span style={{color:c.colour}}><Icon size={24}/></span><span className={'op-status '+(status?.state==='ready'?'ok':status?.state==='error'?'bad':'')}>{status?.state==='ready'?<><CheckCircle2 size={13}/> Responded</>:status?.state==='error'?<><AlertTriangle size={13}/> Error</>:status?.state==='checking'?'Testing…':'Not tested'}</span></div><h3>{c.name}</h3><small>{c.area}</small><p>{c.description}</p>
  {c.param==='country'?<label>Market<select value={values[c.id]} onChange={e=>{setValues(p=>({...p,[c.id]:e.target.value}));setOutcomes(p=>{const n={...p};delete n[c.id];return n})}} disabled={checking}>{markets.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>:c.param==='geo'?<label>European market<select value={values[c.id]} disabled={checking} onChange={e=>{setValues(p=>({...p,[c.id]:e.target.value}));setOutcomes(p=>{const n={...p};delete n[c.id];return n})}}>{[['DE','Germany'],['FR','France'],['IT','Italy'],['ES','Spain'],['NL','Netherlands'],['IE','Ireland'],['PL','Poland'],['EU27_2020','European Union']].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>:c.param==='base'?<label>Base currency<select value={values[c.id]} disabled={checking} onChange={e=>{setValues(p=>({...p,[c.id]:e.target.value}));setOutcomes(p=>{const n={...p};delete n[c.id];return n})}}>{['GBP','EUR','USD','JPY','CAD','NGN','AED','CHF','ZAR','INR','SGD','CNY'].map(id=><option key={id}>{id}</option>)}</select></label>:c.param==='name'?<label>{c.id==='edgar'?'SEC CIK':c.id==='entities'?'Legal entity search':'Public research topic'}<input value={values[c.id]} maxLength={80} disabled={checking} onChange={e=>{setValues(p=>({...p,[c.id]:e.target.value}));setOutcomes(p=>{const n={...p};delete n[c.id];return n})}}/></label>:<div className="op-source-note">Latest published catalogue</div>}
- <div className="op-actions"><button className="op-secondary" disabled={checking} onClick={()=>{setSelected(c.id);void check(c)}}><RefreshCw size={15}/> Retrieve</button><button className="op-text" onClick={()=>{setSelected(c.id);setMessage('')}}>Inspect <ArrowUpRight size={13}/></button></div></article>})}</div>
- <section className="op-panel"><div className="op-section-header"><div><div className="op-kicker">SOURCE INSPECTOR</div><h2>{active.name}</h2></div><a href={active.source} target="_blank" rel="noreferrer" className="op-text">Publisher <ArrowUpRight size={14}/></a></div>
+ <div className="op-actions"><button className="op-secondary" disabled={checking} onClick={()=>{setSelected(c.id);void check(c)}}><RefreshCw size={15}/> Retrieve</button><button className="op-text" onClick={()=>{setSelected(c.id);setMessage('');document.getElementById('source-inspector')?.scrollIntoView({block:'start'})}}>Inspect <ArrowUpRight size={13}/></button></div></article>})}</div>
+ <section id="source-inspector" className="op-panel"><div className="op-section-header"><div><div className="op-kicker">SOURCE INSPECTOR</div><h2>{active.name}</h2></div><a href={active.source} target="_blank" rel="noreferrer" className="op-text">Publisher <ArrowUpRight size={14}/></a></div>
  {outcome?.state==='checking'?<p role="status">Retrieving published data…</p>:outcome?.state==='error'?<p role="alert" className="op-error">{outcome.message}</p>:outcome?.state==='ready'?<><div className="op-provenance"><div><b>{outcome.rows.length}</b> returned records</div><div>Retrieved {new Date(outcome.data.retrievedAt).toLocaleString('en-GB')}</div>{(selected==='worldbank'||selected==='imf')&&<div>{marketName(values[selected])} · GDP growth (%)</div>}<a href={outcome.data.url} target="_blank" rel="noreferrer">Exact source request <ArrowUpRight size={13}/></a></div><div className="op-records">{(selected==='worldbank'||selected==='imf'||selected==='eurostat'?outcome.rows.slice(-12).reverse():outcome.rows.slice(0,12)).map((r,i)=>{const [a,b]=describe(selected,r);return <div key={i}><strong>{a}</strong><span>{b}</span></div>})}</div><div className="op-actions"><button className="op-secondary" onClick={()=>download('lumina-'+selected+'-snapshot.json',JSON.stringify(outcome.data,null,2))}><Download size={15}/> Export source JSON</button>{'route' in active&&<Link className="op-text" to={active.route}>Open intelligence workspace <ArrowUpRight size={15}/></Link>}</div><div className="op-form2"><label>Evidence dossier<select value={dossier} onChange={e=>setDossier(e.target.value)} disabled={!ready||busy||!canWrite}><option value="">New dossier</option>{records.filter(x=>x.status!=='Closed').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>{!dossier&&<label>Dossier name<input value={newName} maxLength={140} onChange={e=>setNewName(e.target.value)}/></label>}</div><button className="op-primary" disabled={!ready||busy||!canWrite||(!dossier&&!newName.trim())} onClick={()=>void saveSnapshot()}>Save exact source snapshot</button>{message&&<p role="status" className="op-notice">{message}</p>}{error&&<p className="op-error">{error}<button className="op-text" onClick={()=>void refresh()}>Retry</button></p>}<p className="op-muted">{cloud?'Saved records use your authenticated workspace.':'Guest evidence is stored on this device only.'} Source data must be reviewed before use in a model.</p></>:<p className="op-muted">Use only public search terms. Select Retrieve to verify this connection and inspect its returned data.</p>}</section>
  <section className="op-panel"><h2>Enterprise connections not yet configured</h2><p className="op-muted">ERP, accounting, CRM, managed AI, workflow systems and licensed intelligence feeds require provider-specific authentication and setup. No connector is shown as connected before successful verification.</p><div className="op-roadmap">{['Companies House · Registry','Microsoft 365 · Documents','Google Workspace · Documents','Xero · Finance','Salesforce · CRM','Teams / Jira · Execution','Managed AI · Evidence-grounded analysis'].map(x=><span key={x}>{x} <small>Not configured</small></span>)}</div></section>
  </div>
