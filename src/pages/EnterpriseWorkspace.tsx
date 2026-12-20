@@ -34,7 +34,7 @@ export default function EnterpriseWorkspace() {
   const scenario = useStrategyStore(s=>s.scenario)
   const {records:projects, cloud, accountId, ready, loading, busy, error, setError, save, refresh, canWrite} = useWorkspaceRecords(dossierAdapter)
   const {organisation,organisationId,activeCloud}=useOrganisation()
-  const [selected,setSelected] = useState('')
+  const [selected,setSelected] = useState(()=>new URLSearchParams(window.location.search).get('dossier')||'')
   const [name,setName] = useState('')
   const [org,setOrg] = useState('')
   const [title,setTitle] = useState('')
