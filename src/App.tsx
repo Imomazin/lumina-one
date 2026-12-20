@@ -5,9 +5,6 @@ import Overview from './pages/Overview'
 import ExternalIntelligence from './pages/ExternalIntelligence'
 import CorporateIntelligence from './pages/CorporateIntelligence'
 import GlobalRiskIntelligence from './pages/GlobalRiskIntelligence'
-import StrategicIntelligence from './pages/StrategicIntelligence'
-import RiskStudio from './pages/RiskStudio'
-import FinancialStudio from './pages/FinancialStudio'
 import SimulationLab from './pages/SimulationLab'
 import RecommendationStudio from './pages/RecommendationStudio'
 import ReportingStudio from './pages/ReportingStudio'
@@ -26,7 +23,7 @@ import { LoginPage } from './auth/LoginPage'
 
 // Research edition is code-split so the approved landing bundle is unchanged
 const Business = lazy(() => import('./pages/Business'))
-const IntegrationCentre = lazy(() => import('./pages/IntegrationCentre'))
+const Pillar = lazy(() => import('./pages/Pillar'))
 const DecisionExecution = lazy(() => import('./pages/DecisionExecution'))
 const FrameworkLibrary = lazy(() => import('./pages/FrameworkLibrary'))
 const ResearchRoutes = lazy(() => import('./research/ResearchRoutes'))
@@ -61,16 +58,16 @@ export default function App() {
                         <Route path="/" element={<Navigate to="/app/overview" replace />} />
                         <Route path="/overview" element={<Overview />} />
                         <Route path="/business" element={<Business />} />
-                        <Route path="/integrations" element={<IntegrationCentre />} />
+                        <Route path="/integrations" element={<Navigate to="/app/overview" replace />} />
                         <Route path="/decision-execution" element={<DecisionExecution />} />
                         <Route path="/control-plane" element={<ControlPlane />} />
                         <Route path="/exchange" element={<IntelligenceExchange />} />
                         <Route path="/external-intelligence" element={<ExternalIntelligence />} />
                         <Route path="/corporate-intelligence" element={<CorporateIntelligence />} />
                         <Route path="/global-risk" element={<GlobalRiskIntelligence />} />
-                        <Route path="/strategic-studio" element={<StrategicIntelligence />} />
-<Route path="/risk-studio" element={<RiskStudio />} />
-<Route path="/financial-studio" element={<FinancialStudio />} />
+                        <Route path="/strategic-studio/*" element={<Pillar id="strategy" />} />
+<Route path="/risk-studio/*" element={<Pillar id="risk" />} />
+<Route path="/financial-studio/*" element={<Pillar id="finance" />} />
 <Route path="/simulation-lab" element={<SimulationLab />} />
 <Route path="/recommendations" element={<RecommendationStudio />} />
 <Route path="/reporting-studio" element={<ReportingStudio />} />
