@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { supabase, useAuth } from './AuthContext'
+import { supabase } from './AuthContext'
+import { useOrganisation } from './OrganisationContext'
 
 export interface WorkspaceRecord { id: string; revision?: number }
 export interface WorkspaceAdapter<T extends WorkspaceRecord> {
-  table: 'lumina_dossiers' | 'lumina_actions'
+  table: 'lumina_dossiers' | 'lumina_actions' | 'lumina_scenarios'
   localKey: string
   decode: (row: Record<string, unknown>) => T
   encode: (record: T) => Record<string, unknown>
@@ -18,9 +19,7 @@ function readLocal<T extends WorkspaceRecord>(adapter: WorkspaceAdapter<T>): T[]
 }
 
 export function useWorkspaceRecords<T extends WorkspaceRecord>(adapter: WorkspaceAdapter<T>) {
-  const { user, session } = useAuth()
-  const accountId = user && session && user.id !== 'demo-user' ? user.id : null
-  const scope = accountId || 'demo'
+  const {accountId, organisationId, scope, canWrite, ready: orgReady} = useOrganisation()
   const [snapshot, setSnapshot] = useState<{ scope: string; records: T[] }>({ scope: '', records: [] })
   const [loadingScope, setLoadingScope] = useState(scope)
   const [error, setError] = useState('')
@@ -39,9 +38,13 @@ export function useWorkspaceRecords<T extends WorkspaceRecord>(adapter: Workspac
     try {
       let records: T[]
       if (accountId) {
-        const { data, error } = await supabase.from(adapter.table).select('*').eq('owner_id', accountId).order('created_at')
+        const query = supabase.from(adapter.table).select('*')
+        const { data, error } = await (organisationId ? query.eq('organisation_id',organisationId) : query.eq('owner_id',accountId).is('organisation_id',null)).order('created_at')
         if (error) throw error
-        records = (data ?? []).map(row => adapter.decode(row))
+        const decoded:T[]=[];let invalid=0
+        for(const row of data??[]){try{decoded.push(adapter.decode(row))}catch{invalid++}}
+        records=decoded
+        if(invalid&&token===request.current&&currentScope.current===scope)setError(invalid+' malformed records were excluded. Contact the workspace administrator.')
       } else records = readLocal(adapter)
       if (token === request.current && currentScope.current === scope) {
         setSnapshot({ scope, records })
@@ -52,19 +55,19 @@ export function useWorkspaceRecords<T extends WorkspaceRecord>(adapter: Workspac
     } finally {
       if (token === request.current && currentScope.current === scope) setLoadingScope('')
     }
-  }, [accountId, scope, adapter])
+  }, [accountId, organisationId, scope, adapter])
 
   useEffect(() => {
-    void refresh()
+    if(orgReady) void refresh()
     return () => { request.current++ }
-  }, [refresh])
+  }, [refresh,orgReady])
 
   const records = snapshot.scope === scope ? snapshot.records : []
-  const ready = readyScope === scope
+  const ready = orgReady && readyScope === scope
   const loading = loadingScope === scope || snapshot.scope !== scope && !error
 
   const save = async (record: T): Promise<boolean> => {
-    if (!ready || busyRef.current) return false
+    if (!ready || !canWrite || busyRef.current) return false
     busyRef.current = true
     setBusy(true)
     setError('')
@@ -76,15 +79,14 @@ export function useWorkspaceRecords<T extends WorkspaceRecord>(adapter: Workspac
         if (previous) {
           const revision = previous.revision
           if (!revision) throw new Error('Missing database revision.')
-          const { data, error } = await supabase.from(adapter.table)
-            .update({ ...values, revision: revision + 1 })
-            .eq('id', record.id).eq('owner_id', accountId).eq('revision', revision).select('*').maybeSingle()
+          const query = supabase.from(adapter.table).update({ ...values, revision: revision + 1 }).eq('id',record.id).eq('revision',revision)
+          const { data, error } = await (organisationId ? query.eq('organisation_id',organisationId) : query.eq('owner_id',accountId).is('organisation_id',null)).select('*').maybeSingle()
           if (error) throw error
           if (!data) throw new Error('This record was updated elsewhere. Refresh before editing.')
           stored = adapter.decode(data)
         } else {
           const { data, error } = await supabase.from(adapter.table)
-            .insert({ ...values, id: record.id, owner_id: accountId }).select('*').single()
+            .insert({ ...values, id: record.id, owner_id: accountId, organisation_id:organisationId }).select('*').single()
           if (error) throw error
           stored = adapter.decode(data)
         }
@@ -109,5 +111,5 @@ export function useWorkspaceRecords<T extends WorkspaceRecord>(adapter: Workspac
       setBusy(false)
     }
   }
-  return { records, ready, loading, busy, error, setError, save, refresh, accountId, cloud: Boolean(accountId) }
+  return { records, ready, loading, busy, error, setError, save, refresh, accountId, cloud: Boolean(accountId), organisationId, canWrite }
 }

@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Layout } from './core/layout'
 import Overview from './pages/Overview'
@@ -18,6 +18,8 @@ import ControlPlane from './pages/ControlPlane'
 import { moduleRegistry } from './modules'
 import { LuminaProvider } from './context/LuminaContext'
 import { AuthProvider } from './auth/AuthContext'
+import { OrganisationProvider,useOrganisation } from './auth/OrganisationContext'
+import CloudOperations from './pages/CloudOperations'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { LandingPageNew } from './landing/LandingPageNew'
 import { LoginPage } from './auth/LoginPage'
@@ -28,7 +30,8 @@ const ResearchRoutes = lazy(() => import('./research/ResearchRoutes'))
 export default function App() {
   return (
     <AuthProvider>
-      <LuminaProvider>
+      <OrganisationProvider>
+      <ScopedLuminaProvider>
         <BrowserRouter>
           <Routes>
             {/* Public routes */}
@@ -48,7 +51,7 @@ export default function App() {
               path="/app/*"
               element={
                 <ProtectedRoute>
-                  <Layout>
+                  <ScopedLayout>
                     <Suspense fallback={<ModuleLoadingFallback />}>
                       <Routes>
                         <Route path="/" element={<Navigate to="/app/overview" replace />} />
@@ -66,6 +69,7 @@ export default function App() {
 <Route path="/reporting-studio" element={<ReportingStudio />} />
 <Route path="/enterprise-workspace" element={<EnterpriseWorkspace />} />
 <Route path="/workflow" element={<WorkflowStudio />} />
+<Route path="/collaboration" element={<CloudOperations />} />
 
                         {/* Dynamically generate routes from module registry */}
                         {moduleRegistry.map((module) => {
@@ -80,13 +84,14 @@ export default function App() {
                         })}
                       </Routes>
                     </Suspense>
-                  </Layout>
+                  </ScopedLayout>
                 </ProtectedRoute>
               }
             />
           </Routes>
         </BrowserRouter>
-      </LuminaProvider>
+      </ScopedLuminaProvider>
+      </OrganisationProvider>
     </AuthProvider>
   )
 }
@@ -101,3 +106,7 @@ function ModuleLoadingFallback() {
     </div>
   )
 }
+
+function ScopedLayout({children}:{children:ReactNode}){const {scope}=useOrganisation();return <Layout key={scope}>{children}</Layout>}
+
+function ScopedLuminaProvider({children}:{children:ReactNode}){const {scope}=useOrganisation();return <LuminaProvider key={scope}>{children}</LuminaProvider>}

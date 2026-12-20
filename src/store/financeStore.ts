@@ -183,8 +183,7 @@ export const useFinanceStore = create<FinanceState>()((set, get) => ({
 
     set({ isComputing: true })
 
-    // Simulate computation delay
-    setTimeout(() => {
+    {
       const model = deriveFinancialModel(strategyScenario, riskProfile)
       set({ model, isComputing: false })
 
@@ -192,7 +191,7 @@ export const useFinanceStore = create<FinanceState>()((set, get) => ({
         'finance_computed',
         `Finance auto-derived from strategy + risk (${model.pressureLevel} pressure, ${model.capitalBufferRequirement} buffer)`
       )
-    }, 100)
+    }
   },
 
   clearFinance: () => {
@@ -205,7 +204,8 @@ export const useFinanceStore = create<FinanceState>()((set, get) => ({
 }))
 
 // Auto-compute when risk changes
-useRiskStore.subscribe((state) => {
+useRiskStore.subscribe((state, previous) => {
+  if (state.profile === previous.profile) return
   if (state.profile) {
     useFinanceStore.getState().computeFinanceFromStrategyAndRisk()
   } else {

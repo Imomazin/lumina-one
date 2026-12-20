@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, ReactNode, useEffect } from 'react'
 import { StrategyScenario, StrategyScenarioInput, createStrategyScenario, updateStrategyScenario } from '../domain/strategy'
 import { loadStrategyScenario, saveStrategyScenario, clearStrategyScenario } from '../stores/strategyStore'
+import {useOrganisation} from '../auth/OrganisationContext'
 
 // Risk state (derived from Strategy)
 export interface RiskState {
@@ -36,12 +37,14 @@ interface LuminaContextState {
 const LuminaContext = createContext<LuminaContextState | undefined>(undefined)
 
 export function LuminaProvider({ children }: { children: ReactNode }) {
+  const {accountId}=useOrganisation()
   const [strategyScenario, setStrategyScenario] = useState<StrategyScenario | null>(null)
   const [risk, setRisk] = useState<RiskState | null>(null)
   const [finance, setFinance] = useState<FinanceState | null>(null)
 
   // Load strategy from localStorage on mount
   useEffect(() => {
+    if(accountId)return
     const loaded = loadStrategyScenario()
     if (loaded) {
       setStrategyScenario(loaded)
@@ -109,25 +112,25 @@ export function LuminaProvider({ children }: { children: ReactNode }) {
   const createStrategy = useCallback((input: StrategyScenarioInput) => {
     const newScenario = createStrategyScenario(input)
     setStrategyScenario(newScenario)
-    saveStrategyScenario(newScenario)
+    if(!accountId)saveStrategyScenario(newScenario)
     deriveRiskAndFinance(newScenario)
-  }, [deriveRiskAndFinance])
+  }, [deriveRiskAndFinance,accountId])
 
   const updateStrategy = useCallback((updates: Partial<StrategyScenarioInput>) => {
     if (!strategyScenario) return
 
     const updated = updateStrategyScenario(strategyScenario, updates)
     setStrategyScenario(updated)
-    saveStrategyScenario(updated)
+    if(!accountId)saveStrategyScenario(updated)
     deriveRiskAndFinance(updated)
-  }, [strategyScenario, deriveRiskAndFinance])
+  }, [strategyScenario, deriveRiskAndFinance,accountId])
 
   const deleteStrategy = useCallback(() => {
     setStrategyScenario(null)
     setRisk(null)
     setFinance(null)
-    clearStrategyScenario()
-  }, [])
+    if(!accountId)clearStrategyScenario()
+  }, [accountId])
 
   return (
     <LuminaContext.Provider

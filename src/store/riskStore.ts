@@ -156,8 +156,7 @@ export const useRiskStore = create<RiskState>()((set, get) => ({
 
     set({ isComputing: true })
 
-    // Simulate computation delay
-    setTimeout(() => {
+    {
       const profile = deriveRiskProfile(strategyScenario)
       set({ profile, isComputing: false })
 
@@ -165,7 +164,7 @@ export const useRiskStore = create<RiskState>()((set, get) => ({
         'risk_computed',
         `Risk auto-derived from strategy "${strategyScenario.name}" (${profile.overallExposure} exposure, ${profile.exposureCategories.length} categories)`
       )
-    }, 100)
+    }
   },
 
   clearRisk: () => {
@@ -178,7 +177,8 @@ export const useRiskStore = create<RiskState>()((set, get) => ({
 }))
 
 // Auto-compute when strategy changes
-useStrategyStore.subscribe((state) => {
+useStrategyStore.subscribe((state, previous) => {
+  if (state.scenario === previous.scenario) return
   if (state.scenario) {
     useRiskStore.getState().computeRiskFromStrategy()
   } else {
