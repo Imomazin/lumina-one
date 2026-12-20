@@ -1,3 +1,4 @@
+import {capture,restore} from './checkpoints'
 // @vitest-environment jsdom
 import {it,expect,vi,afterEach} from 'vitest'
 import {render,screen,fireEvent,cleanup} from '@testing-library/react'
@@ -34,3 +35,20 @@ it('displays tied alternatives and applies a market weight',()=>{
  fireEvent.click(screen.getByRole('button',{name:/^80% market/}))
  expect(screen.getByRole('button',{name:/^80% market/}).getAttribute('aria-pressed')).toBe('true')
 })
+
+for(const [pillar,Model] of [['strategy',Strategy],['risk',Risk],['finance',Finance]] as const){
+ it('round trips '+pillar+' and rejects cross-scenario and malformed versions',()=>{
+ const target={workspace:'demo',pillar,scenario:null}
+ const view=render(<Model/>)
+ for(const [field,value] of [['memo','Decision A'],['sources',['Source A']]] as const)sessionStorage.setItem(JSON.stringify(['lumina.pillar.1','demo',null,pillar+'.'+field]),JSON.stringify(value))
+ const saved=capture(target)
+ view.unmount()
+ sessionStorage.clear()
+ expect(()=>restore({...target,scenario:'another'},saved)).toThrow()
+ expect(()=>restore(target,JSON.stringify({version:1,pillar,scenario:null,values:{}}))).toThrow()
+ expect(sessionStorage.length).toBe(0)
+ restore(target,saved)
+ expect(capture(target)).toBe(saved)
+ expect(()=>capture({...target,workspace:'other'})).toThrow()
+ })
+}

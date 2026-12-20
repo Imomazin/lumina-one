@@ -1,3 +1,4 @@
+import Versions from './Versions'
 import {useEffect,useState,lazy} from 'react'
 import {NavLink,Link,useLocation} from 'react-router-dom'
 import {useStrategyStore} from '../store/strategyStore'
@@ -14,9 +15,10 @@ type Id=keyof typeof pillars
 export default function Pillar({id}:{id:Id}){
  const scenario=useStrategyStore(s=>s.scenario)
  const {scope}=useOrganisation()
- return <Desk key={JSON.stringify([id,scope,scenario?.id])} id={id} scenario={scenario?.name}/>
+ const [version,bump]=useState(0)
+ return <Desk restored={version>0} onRestore={()=>bump(v=>v+1)} scenarioId={scenario?.id??null} key={JSON.stringify([id,scope,scenario?.id,version])} id={id} scenario={scenario?.name}/>
 }
-function Desk({id,scenario}:{id:Id;scenario?:string}){
+function Desk({id,scenario,scenarioId,onRestore,restored}:{id:Id;scenario?:string;scenarioId:string|null;onRestore:()=>void;restored:boolean}){
  const p=pillars[id],root='/app/'+p.path
  const {pathname}=useLocation()
  const sources=pathname.replace(/\/$/,'').endsWith('/integrations')
@@ -25,10 +27,11 @@ function Desk({id,scenario}:{id:Id;scenario?:string}){
  const [error,setError]=useState(false)
  useEffect(()=>{function fail(){setError(true)}window.addEventListener('lumina-storage-error',fail);return()=>window.removeEventListener('lumina-storage-error',fail)},[])
  return <div className={'lp lp-'+id}>
- <header className="lp-head"><div><small>LUMINA {p.name[0]}  /  {p.name.toUpperCase()}</small><h1>{p.title}</h1><p>{scenario||'Independent analysis'} · {error?'Tab storage unavailable. Export before leaving.':'Draft held in this tab'}</p></div>
+ <header className="lp-head"><div><small>LUMINA {p.name[0]}  /  {p.name.toUpperCase()}</small><h1>{p.title}</h1><p>{scenario||'Independent analysis'} · {error?'Tab storage unavailable. Export before leaving.':restored?'Working from a restored version':'Save a version to keep this draft'}</p></div>
  <Prism id={id}/></header>
  <nav aria-label={p.name+' workspace'} className="lp-nav"><NavLink end to={root}>{p.action}</NavLink><NavLink to={root+'/integrations'}>Integrations</NavLink><Link to={'/app/frameworks/'+id}>Frameworks · {p.count}</Link><Link to={'/app/'+id}>Scenario model</Link></nav>
  <div className="lp-tools">{p.links.map(([name,path])=><Link key={path} to={'/app/'+path}>{name} ↗</Link>)}<details><summary>Standalone tools</summary><div>Separate session · {p.legacy.map(path=><a key={path} href={p.origin+'/'+path} target="_blank" rel="noreferrer">{path.replace(/-/g,' ')} ↗ </a>)}</div></details></div>
+ {!sources&&<Versions pillar={id} scenario={scenarioId} onRestore={onRestore}/>}
  <details className="lp-notes" open={notes.length>0}><summary>Evidence & decision notes · {notes.length} attached</summary>
  {notes.map(n=><div key={n}>{n}<button onClick={()=>setNotes(v=>v.filter(x=>x!==n))}>Remove</button></div>)}
  <label>How does the evidence affect your {id} decision?<textarea value={memo} onChange={e=>setMemo(e.target.value)}/></label>

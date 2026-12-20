@@ -16,6 +16,7 @@ import { DataAnalysis } from './pages/DataAnalysis';
 export function RiskRoutes() {
   return (
     <Routes>
+      <Route path="/integrations" element={<Navigate replace to="/app/risk-studio/integrations"/>} />
       {/* All routes are relative to /risk */}
       <Route
         path="/"
@@ -109,7 +110,7 @@ export function RiskRoutes() {
         path="/api-gateway"
         element={
           <ProtectedRoute>
-            <Navigate to="/app/integrations" replace />
+            <Navigate to="/app/risk-studio/integrations" replace />
           </ProtectedRoute>
         }
       />

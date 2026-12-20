@@ -76,3 +76,10 @@
 .lp:has(.prism-art[data-motion=true]) .pv-risk i,.lp:has(.prism-art[data-motion=true]) .pv-risk span,.lp:has(.prism-art[data-motion=true]) .pv-flow rect{transition:width .32s,left .32s,height .32s,y .32s}
 }
 @container(max-width:690px){.lp-body .pv-rank{grid-template-columns:1fr}.prism-art>svg{width:32%;right:0}.lp .lp-head{min-height:200px}.lp-head>div:first-child{max-width:66%}.lp-head p{font-size:11px}.lp-head small{font-size:10px;letter-spacing:.04em}.lp .lp-head h1{font-size:clamp(23px,7.2cqw,34px)}}
+
+.lp-versions{padding:12px 0;color:var(--tone);border-top:1px solid var(--line);font-size:14px}
+.lp-versions p{font-size:13px;color:var(--muted);margin:10px 0}
+.lp-versions>div{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:10px 0}
+.lp-versions label{flex:1 1 230px;min-width:0}
+.lp-versions input,.lp-versions select{display:block;width:100%;padding:10px;background:var(--surface);border:1px solid var(--line);color:white;border-radius:7px}
+.lp-versions button{background:var(--tone);color:#131319;padding:10px 16px;border-radius:8px}
