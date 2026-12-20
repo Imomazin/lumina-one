@@ -16,23 +16,23 @@ export function ModuleCube({ color, size = 200, className = '', href }: ModuleCu
     strategy: {
       // Very deep purple - matching the screenshot exactly
       main: 'rgba(30, 15, 70, 0.12)',
-      light: 'rgba(45, 25, 90, 0.18)',
+      light: 'rgba(87, 48, 158, 0.22)',
       dark: 'rgba(20, 10, 50, 0.20)',
-      border: 'rgba(80, 50, 150, 0.25)'
+      border: 'rgba(174, 133, 255, 0.58)'
     },
     risk: {
       // Dark red - 100% transparent
       main: 'rgba(100, 15, 15, 0.12)',
-      light: 'rgba(140, 25, 25, 0.18)',
+      light: 'rgba(157, 31, 54, 0.22)',
       dark: 'rgba(80, 10, 10, 0.20)',
-      border: 'rgba(200, 50, 50, 0.25)'
+      border: 'rgba(245, 103, 125, 0.56)'
     },
     finance: {
       // Dark gold/yellow - 100% transparent
       main: 'rgba(130, 100, 15, 0.12)',
-      light: 'rgba(180, 140, 25, 0.18)',
+      light: 'rgba(189, 142, 28, 0.22)',
       dark: 'rgba(100, 75, 10, 0.20)',
-      border: 'rgba(220, 180, 50, 0.25)'
+      border: 'rgba(239, 190, 79, 0.58)'
     }
   }
 
@@ -149,7 +149,7 @@ export function ModuleCube({ color, size = 200, className = '', href }: ModuleCu
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="block transition-transform hover:scale-105"
+        aria-label={'Launch Lumina '+(color==='strategy'?'S':color==='risk'?'R':'F')+' standalone'} className="block transition-transform hover:scale-105"
       >
         {cubeContent}
       </a>
