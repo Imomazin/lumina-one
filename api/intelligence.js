@@ -13,8 +13,10 @@ export default async function handler(req,res){
   try {
     if(provider==='tenders'||provider==='contracts'){
       const from=new Date(Date.now()-7*86400000).toISOString().slice(0,10)+'T00:00:00'
-      const url=provider==='tenders'?'https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50&publishedFrom='+from:'https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&size=50&publishedFrom='+from
-      const d=await get(url)
+      const url=provider==='tenders'?'https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50&publishedFrom='+from+'Z':'https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&size=50&publishedFrom='+from
+      const response=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(16000)})
+      if(!response.ok)throw Error('UK notices HTTP '+response.status+' '+(await response.text()).slice(0,200))
+      const d=await response.json()
       const releases=d.releases||d.releasePackage?.releases||[]
       const entries=releases.filter(r=>r.tender?.title&&r.id).map(r=>{
         const t=r.tender,deadline=t.tenderPeriod?.endDate||null
@@ -28,10 +30,18 @@ export default async function handler(req,res){
       const index='https://data.gdeltproject.org/gdeltv2/lastupdate.txt'
       const listing=await fetch(index,{signal:AbortSignal.timeout(9000)})
       if(!listing.ok)throw Error('Publisher HTTP '+listing.status)
-      const file=(await listing.text()).match(/gdeltv2\/(\d{14}\.export\.CSV\.zip)/)?.[1]
+      let file=(await listing.text()).match(/gdeltv2\/(\d{14}\.export\.CSV\.zip)/)?.[1]
       if(!file)throw Error('No GDELT event release')
-      const url='https://data.gdeltproject.org/gdeltv2/'+file
-      const archive=await fetch(url,{signal:AbortSignal.timeout(11000)})
+      const latest=Date.UTC(+file.slice(0,4),+file.slice(4,6)-1,+file.slice(6,8),+file.slice(8,10),+file.slice(10,12))
+      let url='https://data.gdeltproject.org/gdeltv2/'+file
+      const signal=AbortSignal.timeout(18000)
+      let archive=await fetch(url,{signal})
+      for(const lag of [15,30,45]){
+        if(archive.status!==404)break
+        file=new Date(latest-lag*60000).toISOString().slice(0,19).replace(/\D/g,'')+'.export.CSV.zip'
+        url='https://data.gdeltproject.org/gdeltv2/'+file
+        archive=await fetch(url,{signal})
+      }
       if(!archive.ok||Number(archive.headers.get('content-length'))>5000000)throw Error('Archive HTTP '+archive.status+' · '+file)
       const buf=Buffer.from(await archive.arrayBuffer())
       if(buf.length>5000000||buf.readUInt32LE(0)!==0x04034b50||buf.readUInt16LE(8)!==8)throw Error('Unsupported release format')
@@ -43,7 +53,7 @@ export default async function handler(req,res){
         if(fields.length<61||!/^[A-Z]{2}$/.test(country)||!['1','2','3','4'].includes(group))continue
         const n=counts.get(country)||[0,0,0,0];n[Number(group)-1]++;counts.set(country,n)
       }
-      const entries=[...counts].map(([country,n])=>({title:'Location code '+country,date:file.slice(0,8),ref:'Cooperation '+(n[0]+n[1])+' · conflict '+(n[2]+n[3]),total:n.reduce((a,b)=>a+b,0)})).sort((a,b)=>b.total-a.total).slice(0,30)
+      const entries=[...counts].map(([country,n])=>({title:'Location code '+country,date:file.slice(0,8)+' '+file.slice(8,10)+':'+file.slice(10,12)+' UTC',ref:'Cooperation '+(n[0]+n[1])+' · conflict '+(n[2]+n[3]),total:n.reduce((a,b)=>a+b,0)})).sort((a,b)=>b.total-a.total).slice(0,30)
       if(!entries.length)throw Error('No coded events returned')
       res.setHeader('Cache-Control','public, s-maxage=900')
       return res.status(200).json({provider,url,retrievedAt,entries,release:file.slice(0,14)})
