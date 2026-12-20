@@ -20,7 +20,7 @@ export default async function handler(req,res){
       const releases=d.releases||d.releasePackage?.releases||[]
       const entries=releases.filter(r=>r.tender?.title&&r.id&&(provider==='contracts'||r.tag?.includes('tender')||r.tender.status==='active')).slice(0,60).map(r=>{
         const t=r.tender,deadline=t.tenderPeriod?.endDate||null
-        return {title:t.title,date:r.date?.slice(0,10),ref:r.id,buyer:r.buyer?.name||r.parties?.find(x=>x.roles?.includes('buyer'))?.name||'',deadline,status:t.status,amount:t.value?.amount??null,currency:t.value?.currency||'',ocid:r.ocid,notice:t.documents?.find(x=>/^https:\/\/www\.(find-tender|contractsfinder)\.service\.gov\.uk\//.test(x.url))?.url||''}
+        return {title:t.title,date:r.date?.slice(0,10),ref:r.id,buyer:r.buyer?.name||r.parties?.find(x=>x.roles?.includes('buyer'))?.name||'',deadline,status:t.status,amount:t.value?.amount??null,currency:t.value?.currency||'',ocid:r.ocid,notice:t.documents?.find(x=>/^https:\/\/www\.(find-tender|contractsfinder)\.service\.gov\.uk\//.test(x.url))?.url||(provider==='tenders'&&/^\d{6}-\d{4}$/.test(r.id)?'https://www.find-tender.service.gov.uk/Notice/'+r.id:'')}
       })
       if(!entries.length)throw Error('No tender records returned in '+releases.length+' releases')
       res.setHeader('Cache-Control','public, s-maxage=900')

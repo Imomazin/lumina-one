@@ -12,6 +12,7 @@ import {dossierAdapter,type Project} from './EnterpriseWorkspace'
 import './operations.css'
 
 const connectors=[
+ {id:'tenders',name:'Find a Tender',area:'Strategy · UK procurement',description:'UK notices updated in the past seven days. Review deadlines before bidding.',icon:Landmark,colour:'#64cdbb',source:'https://www.find-tender.service.gov.uk/',param:''},
  {id:'contracts',name:'Contracts Finder',area:'Strategy · UK procurement',description:'Recent public tender notices and buyer details.',icon:Landmark,colour:'#64cdbb',source:'https://www.contractsfinder.service.gov.uk/',param:''},
  {id:'worldbank',name:'World Bank',area:'Strategy · macroeconomics',description:'GDP, inflation, trade, FDI and governance data.',icon:Globe,colour:'#a78bfa',route:'/app/external-intelligence',source:'https://data.worldbank.org',param:'country'},
  {id:'imf',name:'IMF DataMapper',area:'Strategy · macroeconomic outlook',description:'Historical series and published projections.',icon:Landmark,colour:'#a78bfa',route:'/app/external-intelligence',source:'https://www.imf.org/external/datamapper/',param:'country'},

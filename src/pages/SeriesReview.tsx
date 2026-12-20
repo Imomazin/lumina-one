@@ -13,7 +13,7 @@ export default function SeriesReview({id,rows}:{id:string;rows:Record<string,unk
  return period&&Number.isFinite(n)?[{period,n}]:[]
  }).slice(-24)
  if(data.length<2)return null
- const index=focus??data.length-1
+ const index=Math.min(focus??data.length-1,data.length-1)
  const current=data[index],prior=data[index-1]
  const max=Math.max(...data.map(x=>x.n),0),min=Math.min(...data.map(x=>x.n),0)
  const span=max-min||1
@@ -26,6 +26,6 @@ export default function SeriesReview({id,rows}:{id:string;rows:Record<string,unk
  {data.map(({n,period},i)=><button type="button" key={period} aria-label={period+' · '+n+'%'} title={period+' · '+n+'%'} aria-pressed={i===index} style={{flex:1,minWidth:0,position:'relative',border:0,padding:0,background:'transparent',cursor:'pointer'}} onClick={()=>setFocus(i)} onFocus={()=>setFocus(i)}><span style={{position:'absolute',left:0,right:0,top:(max-Math.max(n,0))/span*100+'%',height:Math.abs(n)/span*100+'%',minHeight:2,borderRadius:3,background:breach(n)?'#ffb16a':i===index?'#ecfafe':'#6ad4bf',opacity:i===index?1:.78}}/></button>)}
  </div><div className="op-section-header"><small>{data[0].period}</small><small>{data[data.length-1].period}</small></div>
  <div className="op-form2"><label>Highlight values<select value={above?'above':'below'} onChange={e=>setAbove(e.target.value==='above')}><option value="above">At or above</option><option value="below">At or below</option></select></label><label>Threshold (%)<input type="number" step="any" placeholder="Optional" value={threshold} onChange={e=>setThreshold(e.target.value)}/></label></div>
- {threshold&&<p role="status">{count} matching periods · {data.filter(x=>breach(x.n)).map(x=>x.period).join(', ')||'None'}</p>}
+ {threshold&&<p role="status">{count} matching period{count===1?'':'s'} · {data.filter(x=>breach(x.n)).map(x=>x.period).join(', ')||'None'}</p>}
  </section>
 }
