@@ -28,7 +28,7 @@ function Desk({id,scenario}:{id:Id;scenario?:string}){
  <header className="lp-head"><div><small>LUMINA {p.name[0]}　 /　 {p.name.toUpperCase()}</small><h1>{p.title}</h1><p>{scenario||'Independent analysis'} · {error?'Tab storage unavailable. Export before leaving.':'Draft held in this tab'}</p></div>
  <div aria-hidden="true" className="lp-cube"><ModuleCube color={id} size={92}/></div></header>
  <nav aria-label={p.name+' workspace'} className="lp-nav"><NavLink end to={root}>{p.action}</NavLink><NavLink to={root+'/integrations'}>Integrations</NavLink><Link to={'/app/frameworks/'+id}>Frameworks · {p.count}</Link><Link to={'/app/'+id}>Scenario model</Link></nav>
- <div className="lp-tools">{p.links.map(([name,path])=><Link key={path} to={'/app/'+path}>{name} ↗</Link>)}<details><summary>Standalone tools</summary><div>Separate session · {p.legacy.map(path=><a key={path} href={p.origin+'/'+path} target="_blank" rel="noreferrer">{path.replaceAll('-',' ')} ↗ </a>)}</div></details></div>
+ <div className="lp-tools">{p.links.map(([name,path])=><Link key={path} to={'/app/'+path}>{name} ↗</Link>)}<details><summary>Standalone tools</summary><div>Separate session · {p.legacy.map(path=><a key={path} href={p.origin+'/'+path} target="_blank" rel="noreferrer">{path.replace(/-/g,' ')} ↗ </a>)}</div></details></div>
  <details className="lp-notes" open={notes.length>0}><summary>Evidence & decision notes · {notes.length} attached</summary>
  {notes.map(n=><div key={n}>{n}<button onClick={()=>setNotes(v=>v.filter(x=>x!==n))}>Remove</button></div>)}
  <label>How does the evidence affect your {id} decision?<textarea value={memo} onChange={e=>setMemo(e.target.value)}/></label>
