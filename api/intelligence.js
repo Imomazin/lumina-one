@@ -53,13 +53,13 @@ export default async function handler(req,res){
     }
     if(provider==='eurostat'){
       const geo=String(q.geo||'DE');if(!['DE','FR','IT','ES','NL','IE','PL','EU27_2020'].includes(geo))return res.status(400).json({error:'Unsupported Eurostat market'})
-      const url='https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=en&freq=M&s_adj=SA&age=Y15-74&unit=PC_ACT&sex=T&geo='+geo+'&lastTimePeriod=24'
+      const url='https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=en&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo='+geo+'&lastTimePeriod=24'
       const d=await get(url);const ix=d.id?.indexOf('time');const index=d.dimension?.time?.category?.index
-      if(ix<0||!Array.isArray(d.size)||!index||d.size.some((n,i)=>i!==ix&&n!==1))throw Error('Unexpected Eurostat dimensions')
+      if(ix<0||!Array.isArray(d.size)||!index||d.size.some((n,i)=>i!==ix&&n!==1))throw Error('Unexpected Eurostat dimensions: '+JSON.stringify({id:d.id,size:d.size,label:d.label,warning:d.warning,error:d.error}).slice(0,500))
       const points=Object.entries(index).map(([period,pos])=>({period,value:d.value?.[String(pos)],status:d.status?.[String(pos)]||''})).filter(p=>typeof p.value==='number'&&Number.isFinite(p.value)).sort((a,b)=>a.period.localeCompare(b.period))
       if(!points.length)throw Error('No observations returned')
       res.setHeader('Cache-Control','public, s-maxage=21600, stale-while-revalidate=1800')
-      return res.status(200).json({provider,geo,indicator:'Seasonally adjusted unemployment, ages 15–74 (% active population)',points,url,retrievedAt,updated:d.updated||null})
+      return res.status(200).json({provider,geo,indicator:'Seasonally adjusted unemployment, total age category (% active population)',points,url,retrievedAt,updated:d.updated||null})
     }
     if(provider==='cisa'){
       const primary='https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
