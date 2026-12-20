@@ -1,0 +1,53 @@
+const markets = new Set(['GBR','USA','DEU','FRA','NGA','ZAF','IND','CHN','ARE','JPN','CAN','SGP','BRA','KEN','SAU','AUS','GHA','NLD','KOR','MEX'])
+const indicators = new Set(['NY.GDP.MKTP.KD.ZG','FP.CPI.TOTL.ZG','SL.UEM.TOTL.ZS','NE.TRD.GNFS.ZS','BX.KLT.DINV.WD.GD.ZS','PV.EST','RQ.EST','RL.EST'])
+const bases = new Set(['GBP','EUR','USD','JPY','CHF','CAD','AUD'])
+const imf = new Set(['NGDP_RPCH','PCPIPCH','LUR'])
+async function get(url) { const r = await fetch(url, { headers: {Accept:'application/json'}, signal:AbortSignal.timeout(9000) }); if(!r.ok) throw Error('Upstream HTTP '+r.status); return r.json() }
+export default async function handler(req,res){
+  res.setHeader('Content-Type','application/json; charset=utf-8')
+  res.setHeader('X-Content-Type-Options','nosniff')
+  if(req.method!=='GET')return res.status(405).json({error:'GET only'})
+  const q=req.query || {}; const provider=String(q.provider||'')
+  const retrievedAt=new Date().toISOString()
+  try {
+    if(provider==='worldbank'||provider==='imf') {
+      const country=String(q.country||''), indicator=String(q.indicator||'')
+      if(!markets.has(country)||!(provider==='worldbank'?indicators:imf).has(indicator))return res.status(400).json({error:'Unsupported country or indicator'})
+      const url=provider==='worldbank'?'https://api.worldbank.org/v2/country/'+country+'/indicator/'+indicator+'?format=json&per_page=35':'https://www.imf.org/external/datamapper/api/v1/'+indicator+'/'+country
+      const d=await get(url)
+      const rows=provider==='worldbank'&&Array.isArray(d[1])?d[1].map(x=>({year:String(x.date),value:x.value})):provider==='imf'&&d.values?.[indicator]?.[country]?Object.entries(d.values[indicator][country]).map(([year,value])=>({year,value})):[]
+      const points=rows.filter(x=>/^[0-9]{4}$/.test(x.year)&&typeof x.value==='number'&&Number.isFinite(x.value)).sort((a,b)=>a.year.localeCompare(b.year)).slice(-35)
+      if(!points.length)throw Error('No observations returned')
+      res.setHeader('Cache-Control','public, s-maxage=86400, stale-while-revalidate=3600')
+      return res.status(200).json({provider,country,indicator,points,url,retrievedAt})
+    }
+    if(provider==='fx') {
+      const base=String(q.base||'GBP')
+      if(!bases.has(base))return res.status(400).json({error:'Unsupported currency'})
+      const url='https://api.frankfurter.dev/v1/latest?base='+base
+      const d=await get(url)
+      if(!d.rates||!d.date||d.base!==base)throw Error('Unexpected exchange rate response')
+      const rates=Object.entries(d.rates).filter(([k,v])=>/^[A-Z]{3}$/.test(k)&&typeof v==='number'&&Number.isFinite(v)&&v>0).map(([currency,rate])=>({currency,rate}))
+      res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=600')
+      return res.status(200).json({provider,base,date:d.date,rates,url,retrievedAt})
+    }
+    if(provider==='hazards'){
+      const url='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson';const d=await get(url)
+      if(!Array.isArray(d.features))throw Error('Unexpected hazard response')
+      const events=d.features.filter(x=>x.geometry?.coordinates?.length>=2&&typeof x.properties?.mag==='number').map(x=>({id:x.id,place:x.properties.place||'Location not named',magnitude:x.properties.mag,time:x.properties.time,url:x.properties.url,longitude:x.geometry.coordinates[0],latitude:x.geometry.coordinates[1],depth:x.geometry.coordinates[2]})).sort((a,b)=>b.time-a.time).slice(0,200)
+      res.setHeader('Cache-Control','public, s-maxage=300, stale-while-revalidate=300')
+      return res.status(200).json({provider,events,generated:d.metadata?.generated||null,total:d.metadata?.count??events.length,url,retrievedAt})
+    }
+    if(provider==='entities'){
+      const name=String(q.name||'').trim()
+      if(name.length<3||name.length>80)return res.status(400).json({error:'Search for a legal entity using 3–80 characters'})
+      const url='https://api.gleif.org/api/v1/lei-records?'+new URLSearchParams({'filter[entity.legalName]':name,'page[size]':'12'})
+      const d=await get(url)
+      if(!Array.isArray(d.data))throw Error('Unexpected legal entity response')
+      const entities=d.data.map(x=>({lei:x.id,name:x.attributes?.entity?.legalName?.name||x.id,country:x.attributes?.entity?.legalAddress?.country||'',city:x.attributes?.entity?.legalAddress?.city||'',status:x.attributes?.entity?.status||'',registration:x.attributes?.registration?.status||'',updated:x.attributes?.registration?.lastUpdateDate||'',url:'https://search.gleif.org/#/record/'+encodeURIComponent(x.id)}))
+      res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=600')
+      return res.status(200).json({provider,entities,url,retrievedAt})
+    }
+    return res.status(400).json({error:'Unsupported provider'})
+  } catch(e) {res.setHeader('Cache-Control','no-store');return res.status(502).json({error:'The source did not return usable data. Try again later.',provider,detail:e instanceof Error?e.message:'Source unavailable'})}
+}
