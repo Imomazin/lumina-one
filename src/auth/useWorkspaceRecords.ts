@@ -39,7 +39,7 @@ export function useWorkspaceRecords<T extends WorkspaceRecord>(adapter: Workspac
       let records: T[]
       if (accountId) {
         const query = supabase.from(adapter.table).select('*')
-        const { data, error } = await (organisationId ? query.eq('organisation_id',organisationId) : query.eq('owner_id',accountId).is('organisation_id',null)).order('created_at')
+        const { data, error } = await (organisationId ? query.eq('organisation_id',organisationId) : query.eq('owner_id',accountId).is('organisation_id',null)).order('created_at').returns<Record<string,unknown>[]>()
         if (error) throw error
         const decoded:T[]=[];let invalid=0
         for(const row of data??[]){try{decoded.push(adapter.decode(row))}catch{invalid++}}
@@ -59,7 +59,7 @@ export function useWorkspaceRecords<T extends WorkspaceRecord>(adapter: Workspac
 
   useEffect(() => {
     if(orgReady) void refresh()
-    return () => { request.current++ }
+    const tokenRef=request;return ()=>{tokenRef.current++}
   }, [refresh,orgReady])
 
   const records = snapshot.scope === scope ? snapshot.records : []
@@ -80,13 +80,13 @@ export function useWorkspaceRecords<T extends WorkspaceRecord>(adapter: Workspac
           const revision = previous.revision
           if (!revision) throw new Error('Missing database revision.')
           const query = supabase.from(adapter.table).update({ ...values, revision: revision + 1 }).eq('id',record.id).eq('revision',revision)
-          const { data, error } = await (organisationId ? query.eq('organisation_id',organisationId) : query.eq('owner_id',accountId).is('organisation_id',null)).select('*').maybeSingle()
+          const { data, error } = await (organisationId ? query.eq('organisation_id',organisationId) : query.eq('owner_id',accountId).is('organisation_id',null)).select('*').maybeSingle<Record<string,unknown>>()
           if (error) throw error
           if (!data) throw new Error('This record was updated elsewhere. Refresh before editing.')
           stored = adapter.decode(data)
         } else {
           const { data, error } = await supabase.from(adapter.table)
-            .insert({ ...values, id: record.id, owner_id: accountId, organisation_id:organisationId }).select('*').single()
+            .insert({ ...values, id: record.id, owner_id: accountId, organisation_id:organisationId }).select('*').single<Record<string,unknown>>()
           if (error) throw error
           stored = adapter.decode(data)
         }

@@ -1,3 +1,4 @@
+import type {StrategyScenario} from './strategyStore'
 import { create } from 'zustand'
 import { useStrategyStore } from './strategyStore'
 
@@ -36,7 +37,7 @@ interface RiskState {
 }
 
 // Risk derivation logic
-function deriveRiskProfile(strategyScenario: any): RiskProfile {
+function deriveRiskProfile(strategyScenario: StrategyScenario): RiskProfile {
   const exposures: RiskExposure[] = []
 
   // Derive risk exposures from strategy assumptions

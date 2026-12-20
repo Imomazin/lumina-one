@@ -112,10 +112,10 @@ function MonteCarloSimulation() {
       const histMin = sorted[0];
       const histMax = sorted[sorted.length - 1];
       const binWidth = (histMax - histMin) / binCount;
-      const histogram = Array(binCount).fill(0);
+      const histogram = Array<number>(binCount).fill(0);
 
       samples.forEach(val => {
-        const bin = Math.min(Math.floor((val - histMin) / binWidth), binCount - 1);
+        const bin = binWidth===0?0:Math.min(Math.floor((val - histMin) / binWidth), binCount - 1);
         histogram[bin]++;
       });
 

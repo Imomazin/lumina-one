@@ -143,7 +143,7 @@ export function AICoach() {
     scrollToBottom();
   }, [messages]);
 
-  const handleSend = async () => {
+  const handleSend = () => {
     if (!input.trim()) return;
 
     const userMessage: Message = {
@@ -157,7 +157,7 @@ export function AICoach() {
     setInput('');
     setIsTyping(true);
 
-    // Simulate AI response with more intelligent responses
+    // Illustrative coaching responses
     setTimeout(() => {
       const responses: Record<string, string> = {
         default: `Based on my analysis of your risk register and current data:

@@ -40,7 +40,7 @@ export default function Topbar() {
         <div className="flex items-center gap-4">
           <button onClick={openSearch} aria-label="Search workspace" className="flex items-center gap-2 rounded-full border border-slate-400 px-3 py-2 text-slate-700 dark:text-slate-100"><Search size={17}/><span className="hidden lg:inline">Search</span><kbd className="hidden lg:inline text-xs">Ctrl K</kbd></button>
           <button aria-label={dark?'Switch to light appearance':'Switch to dark appearance'} onClick={()=>setDark(v=>!v)} className="p-2 text-slate-700 dark:text-slate-100">{dark?<Sun size={20}/>:<Moon size={20}/>}</button>
-          <dialog ref={dialog} className="m-auto w-[min(92vw,560px)] rounded-xl border border-slate-400 bg-white text-slate-900 dark:bg-[#19272b] dark:text-white p-5 backdrop:bg-black/60"><div className="flex justify-between items-center mb-4"><h2 className="text-lg">Navigate Lumina ONE</h2><button onClick={()=>dialog.current?.close()}>Close</button></div><input autoFocus aria-label="Search destinations" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a workspace or engine" className="w-full border rounded-lg p-3"/><div className="mt-3 max-h-[50vh] overflow-auto">{results.map(e=><button key={e.path} className="block w-full text-left p-3 rounded hover:bg-slate-100 dark:hover:bg-slate-700" onClick={()=>{dialog.current?.close();navigate(e.path)}}>{e.label}</button>)}{!results.length&&<p className="p-3">No matching destinations.</p>}</div></dialog>
+          <dialog ref={dialog} className="m-auto w-[min(92vw,560px)] rounded-xl border border-slate-400 bg-white text-slate-900 dark:bg-[#19272b] dark:text-white p-5 backdrop:bg-black/60"><div className="flex justify-between items-center mb-4"><h2 className="text-lg">Navigate Lumina ONE</h2><button onClick={()=>dialog.current?.close()}>Close</button></div><input autoFocus aria-label="Search destinations" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a workspace or engine" className="w-full border rounded-lg p-3"/><div className="mt-3 max-h-[50vh] overflow-auto">{results.map(e=><button key={e.path} className="block w-full text-left p-3 rounded hover:bg-slate-100 dark:hover:bg-slate-700" onClick={()=>{dialog.current?.close();void navigate(e.path)}}>{e.label}</button>)}{!results.length&&<p className="p-3">No matching destinations.</p>}</div></dialog>
           {/* User Menu */}
           <div className="relative">
             <button
@@ -74,7 +74,7 @@ export default function Topbar() {
                     <button
                       onClick={() => {
                         setShowMenu(false)
-                        signOut()
+                        void signOut()
                       }}
                       className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                     >
@@ -85,7 +85,7 @@ export default function Topbar() {
                     <button
                       onClick={() => {
                         setShowMenu(false)
-                        navigate(ROUTES.login)
+                        void navigate(ROUTES.login)
                       }}
                       className="w-full flex items-center gap-3 px-4 py-2 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
                     >

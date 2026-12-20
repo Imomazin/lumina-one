@@ -25,7 +25,7 @@ export function LandingPage() {
     })
 
     // Navigate to app - Risk and Finance will auto-derive
-    navigate(ROUTES.app.overview)
+    void navigate(ROUTES.app.overview)
   }
 
   return (
@@ -41,7 +41,7 @@ export function LandingPage() {
             </div>
           </div>
           <button
-            onClick={() => navigate(ROUTES.login)}
+            onClick={() => void navigate(ROUTES.login)}
             className="px-6 py-2.5 text-sm font-semibold text-white hover:text-blue-400 transition-colors"
           >
             Sign In
@@ -99,7 +99,7 @@ export function LandingPage() {
               </button>
 
               <button
-                onClick={() => navigate(ROUTES.login)}
+                onClick={() => void navigate(ROUTES.login)}
                 className="px-8 py-4 bg-white/10 hover:bg-white/20 backdrop-blur-sm border-2 border-white/20 hover:border-white/40 text-white font-bold rounded-xl transition-all"
               >
                 Sign In

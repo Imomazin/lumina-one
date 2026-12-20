@@ -1,19 +1,9 @@
-import {createContext,useContext,useState,useEffect,useLayoutEffect,useCallback,useRef,type ReactNode} from 'react'
+import {useState,useEffect,useLayoutEffect,useCallback,useRef,type ReactNode} from 'react'
 import {supabase,useAuth} from './AuthContext'
 import {switchStrategyScope,useStrategyStore,type StrategyScenario} from '../store/strategyStore'
 import {useRiskStore} from '../store/riskStore'
 import {useFinanceStore} from '../store/financeStore'
-
-export type TeamRole='owner'|'admin'|'editor'|'viewer'
-export type Organisation={id:string;name:string;owner_id:string;role:TeamRole}
-type ActiveCloud={id:string;revision:number;scope:string}
-interface OrganisationState {
- organisations:Organisation[]; organisation:Organisation|null; organisationId:string|null; scope:string;
- accountId:string|null; canWrite:boolean; ready:boolean; error:string;
- refresh:()=>Promise<void>; selectOrganisation:(id:string|null)=>void;
- activeCloud:ActiveCloud|null; activateScenario:(scenario:StrategyScenario,revision:number)=>void;
-}
-const Context=createContext<OrganisationState|null>(null)
+import {Context,type Organisation,type ActiveCloud,type TeamRole} from './OrganisationContextData'
 export function OrganisationProvider({children}:{children:ReactNode}){
  const {user,loading}=useAuth()
  const accountId=user?.id||null
@@ -57,4 +47,3 @@ export function OrganisationProvider({children}:{children:ReactNode}){
  }
  return <Context.Provider value={{organisations,organisation,organisationId,accountId,scope,canWrite,ready,error,refresh,selectOrganisation,activeCloud:active?.scope===scope?active:null,activateScenario}}>{children}</Context.Provider>
 }
-export function useOrganisation(){const ctx=useContext(Context);if(!ctx)throw new Error('OrganisationProvider required');return ctx}

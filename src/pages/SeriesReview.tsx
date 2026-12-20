@@ -8,8 +8,9 @@ export default function SeriesReview({id,rows}:{id:string;rows:Record<string,unk
  if(!points&&!['fred','ons','oecd','bls'].includes(id))return null
  const ordered=points?rows:rows.slice().reverse()
  const data=ordered.flatMap(row=>{
- const period=String(row.period??row.year??row.date??'')
- const n=Number(row.value??String(row.ref??'').replace('%',''))
+ const raw=row.period??row.year??row.date
+ const period=typeof raw==='string'||typeof raw==='number'?String(raw):''
+ const n=Number(row.value??(typeof row.ref==='string'?row.ref:'').replace('%',''))
  return period&&Number.isFinite(n)?[{period,n}]:[]
  }).slice(-24)
  if(data.length<2)return null

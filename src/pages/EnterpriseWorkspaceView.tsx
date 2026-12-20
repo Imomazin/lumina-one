@@ -1,24 +1,12 @@
+import {statuses,dossierAdapter,type Project,type Evidence} from './EnterpriseWorkspaceData'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Cloud, FileText, FolderOpen, Download, RefreshCw, Upload } from 'lucide-react'
 import { useStrategyStore } from '../store/strategyStore'
 import { supabase } from '../auth/AuthContext'
 import { useOrganisation } from '../auth/OrganisationContext'
-import { useWorkspaceRecords, type WorkspaceAdapter } from '../auth/useWorkspaceRecords'
+import { useWorkspaceRecords } from '../auth/useWorkspaceRecords'
 
-type Evidence = { id: string; title: string; url: string; notes: string; added: string; filePath?: string; filename?: string }
-export type Project = { id: string; name: string; organization: string; scenarioId: string | null; status: 'Draft'|'Active'|'Closed'; evidence: Evidence[]; history: { date: string; event: string }[]; revision?: number }
-const statuses: Project['status'][] = ['Draft','Active','Closed']
-export const dossierAdapter: WorkspaceAdapter<Project> = {
-  table: 'lumina_dossiers', localKey: 'lumina-project-dossiers-v1',
-  validate: (raw): raw is Project => {
-    if (!raw || typeof raw !== 'object') return false
-    const p = raw as Partial<Project>
-    return typeof p.id === 'string' && typeof p.name === 'string' && typeof p.organization === 'string' && statuses.includes(p.status as Project['status']) && Array.isArray(p.evidence) && p.evidence.every(e=>e&&typeof e.id==='string'&&typeof e.title==='string'&&typeof e.url==='string'&&typeof e.notes==='string') && Array.isArray(p.history) && p.history.every(h=>h&&typeof h.event==='string'&&typeof h.date==='string')
-  },
-  decode: r => ({ id: String(r.id), name: String(r.name), organization: String(r.organization), scenarioId: r.scenario_id ? String(r.scenario_id) : null, status: r.status as Project['status'], evidence: (Array.isArray(r.evidence)?r.evidence:[]).filter(e=>e&&typeof e.id==='string'&&typeof e.title==='string'&&typeof e.url==='string'&&typeof e.notes==='string'&&typeof e.added==='string'&&(!e.filePath||typeof e.filePath==='string')) as Evidence[], history: (Array.isArray(r.history)?r.history:[]).filter(h=>h&&typeof h.date==='string'&&typeof h.event==='string') as Project['history'], revision: Number(r.revision) }),
-  encode: p => ({ name: p.name, organization: p.organization, scenario_id: p.scenarioId, status: p.status, evidence: p.evidence, history: p.history }),
-}
 const bucket = 'lumina-evidence'
 const field = 'w-full bg-[#10171b] border border-[#53686a] rounded-lg p-2.5 mt-2'
 const button = 'border border-[#53686a] rounded-lg px-4 py-2 disabled:opacity-40'

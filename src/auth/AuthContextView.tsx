@@ -1,21 +1,6 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
-import { createClient, type SupabaseClient, type User, type Session } from '@supabase/supabase-js'
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY
-export const cloudConfigured = Boolean(supabaseUrl && publishableKey)
-export const supabase: SupabaseClient = createClient(supabaseUrl || 'https://placeholder.supabase.co', publishableKey || 'placeholder-key')
-
-interface AuthContextType {
-  user: User | null
-  session: Session | null
-  loading: boolean
-  signInWithEmail: (email: string) => Promise<void>
-  signOut: () => Promise<void>
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
-
+import { useState, useEffect, type ReactNode } from 'react'
+import { type Session } from '@supabase/supabase-js'
+import {AuthContext,cloudConfigured,supabase} from './AuthContextData'
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(cloudConfigured)
@@ -53,8 +38,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={{ user: session?.user ?? null, session, loading, signInWithEmail, signOut }}>{children}</AuthContext.Provider>
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth must be used within an AuthProvider')
-  return context
-}

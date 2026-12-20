@@ -1,3 +1,4 @@
+import {statuses,actionAdapter,type Task} from './WorkflowStudioData'
 import {workflowFile,taskBrief} from './workflowExchange'
 import { useState, useEffect } from 'react'
 import {calendarEntry} from './decisionTools'
@@ -5,23 +6,9 @@ import {download} from '../intelligence/data'
 import { Link } from 'react-router-dom'
 import { CalendarClock, CheckCircle2, Cloud, ListChecks, RefreshCw, AlertTriangle } from 'lucide-react'
 import { useStrategyStore } from '../store/strategyStore'
-import { useWorkspaceRecords, type WorkspaceAdapter } from '../auth/useWorkspaceRecords'
+import { useWorkspaceRecords } from '../auth/useWorkspaceRecords'
 import {useOrganisation} from '../auth/OrganisationContext'
 import {supabase,useAuth} from '../auth/AuthContext'
-
-export type Task = { id: string; title: string; owner: string; due: string; scenarioId: string | null; status: 'Open' | 'In progress' | 'Completed'; revision?: number; assignedUserId?: string|null }
-const statuses: Task['status'][] = ['Open', 'In progress', 'Completed']
-export const actionAdapter: WorkspaceAdapter<Task> = {
-  table: 'lumina_actions', localKey: 'lumina-workflow-v1',
-  validate: (value): value is Task => {
-    if (!value || typeof value !== 'object') return false
-    const x = value as Partial<Task>
-    return typeof x.id === 'string' && typeof x.title === 'string' && typeof x.owner === 'string' &&
-      typeof x.due === 'string' && statuses.includes(x.status as Task['status'])
-  },
-  decode: r => ({ id: String(r.id), title: String(r.title), owner: String(r.assignee), due: String(r.due), scenarioId: r.scenario_id ? String(r.scenario_id) : null, status: r.status as Task['status'], revision: Number(r.revision), assignedUserId:r.assigned_user_id?String(r.assigned_user_id):null }),
-  encode: t => ({ title: t.title, assignee: t.owner, due: t.due, scenario_id: t.scenarioId, status: t.status, assigned_user_id:t.assignedUserId||null }),
-}
 
 export default function WorkflowStudio() {
   const scenario = useStrategyStore(s => s.scenario)
@@ -85,7 +72,7 @@ export default function WorkflowStudio() {
         {[...tasks].filter(t => filter === 'All' || t.status === filter).sort((a,b)=>a.due.localeCompare(b.due)).map(t=><article key={t.id} className="border-b border-[#35484b] py-4 flex flex-wrap gap-3 items-center justify-between">
           <div className="min-w-0"><p className="break-words">{t.title}</p><p className="text-sm text-slate-300">{t.owner} · Due {t.due}{t.scenarioId?' · Scenario linked':''}</p>{t.status!=='Completed' && t.due<date && <p className="text-xs mt-1 text-amber-300">Overdue</p>}</div>
           {t.status!=='Completed'&&<div>{t.due>=date&&t.due<=until&&<span className="text-amber-200 mr-4">{t.due===date?'Due today':'Due within seven days'}</span>}<button className="underline text-emerald-200" onClick={()=>download('lumina-action.ics',calendarEntry(t,new Date()),'text/calendar')}>Export calendar reminder</button></div>}
-          <button className="text-emerald-200 underline text-sm" onClick={async()=>{try{await navigator.clipboard.writeText(taskBrief(t));setCopyMessage('Action copied. Review before sharing.')}catch{setCopyMessage('Clipboard unavailable. Select the action text to copy manually.')}}}>Copy for Teams or Slack</button>
+          <button className="text-emerald-200 underline text-sm" onClick={()=>void (async()=>{try{await navigator.clipboard.writeText(taskBrief(t));setCopyMessage('Action copied. Review before sharing.')}catch{setCopyMessage('Clipboard unavailable. Select the action text to copy manually.')}})()}>Copy for Teams or Slack</button>
           <a className="text-emerald-200 underline text-sm" href={'mailto:?subject='+encodeURIComponent(t.title.replace(/[\r\n]/g,' '))+'&body='+encodeURIComponent(taskBrief(t))}>Draft email</a>
           <select aria-label={'Status for '+t.title} disabled={!canWrite || !ready || busy} value={t.status} onChange={e=>void save({...t,status:e.target.value as Task['status']})} className="bg-[#10171b] border rounded p-2 disabled:opacity-40">{statuses.map(s=><option key={s}>{s}</option>)}</select>{canWrite&&t.assignedUserId&&<button disabled={busy||!ready} className="text-xs underline text-slate-300" onClick={()=>void save({...t,assignedUserId:null})}>Unlink reminder account</button>}
         </article>)}

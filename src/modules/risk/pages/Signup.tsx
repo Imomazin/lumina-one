@@ -61,7 +61,7 @@ export function Signup() {
           role: isAdmin ? 'admin' : 'user',
           provider: 'email',
         });
-        navigate('/');
+        void navigate('/');
       } else {
         setError('Please fill in all required fields');
       }
@@ -152,7 +152,7 @@ export function Signup() {
           )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={event=>void handleSubmit(event)} className="space-y-5">
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">

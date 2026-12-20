@@ -1,30 +1,7 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import {z} from 'zod'
+import { useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
-
-export interface User {
-  email: string;
-  name: string;
-  role: 'admin' | 'user' | 'viewer';
-  avatar?: string;
-  provider?: 'email' | 'google' | 'github';
-  createdAt?: string;
-  lastLogin?: string;
-}
-
-interface AuthContextType {
-  user: User | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  isAdmin: boolean;
-  login: (user: User) => void;
-  loginWithGoogle: () => Promise<void>;
-  loginWithGitHub: () => Promise<void>;
-  logout: () => void;
-  updateUser: (updates: Partial<User>) => void;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
+import {AuthContext,type User} from './AuthContextData'
 // Simulated Google OAuth accounts
 const googleAccounts = [
   { email: 'admin@luminar.ai', name: 'Admin User', role: 'admin' as const, avatar: 'https://ui-avatars.com/api/?name=Admin+User&background=4F46E5&color=fff' },
@@ -46,9 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const storedUser = localStorage.getItem('lumina_r_user');
     if (storedUser) {
       try {
-        const parsed = JSON.parse(storedUser);
-        // Ensure role exists for backward compatibility
-        if (!parsed.role) parsed.role = 'user';
+        const parsed = z.object({email:z.string(),name:z.string(),role:z.enum(['admin','user','viewer']).default('user'),avatar:z.string().optional(),provider:z.enum(['email','google','github']).optional(),createdAt:z.string().optional(),lastLogin:z.string().optional()}).parse(JSON.parse(storedUser));
         setUser(parsed);
       } catch {
         localStorage.removeItem('lumina_r_user');
@@ -162,10 +137,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-}

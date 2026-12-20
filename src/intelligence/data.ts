@@ -9,8 +9,8 @@ export type Entities={entities:Entity[];url:string;retrievedAt:string}
 export async function request<T>(params:Record<string,string>,signal?:AbortSignal):Promise<T>{
  const res=await fetch('/api/intelligence?'+new URLSearchParams(params).toString(),{signal})
  if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Data connection not available.')
- const body=await res.json()
- if(!res.ok)throw Error(body.error||'Data connection unavailable')
+ const body:unknown=await res.json()
+ if(!res.ok)throw Error(typeof body==='object'&&body&&'error' in body&&typeof body.error==='string'?body.error:'Data connection unavailable')
  return body as T
 }
 export const marketName=(code:string)=>markets.find(x=>x[0]===code)?.[1]||code

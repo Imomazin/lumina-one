@@ -21,7 +21,6 @@ export interface NavigationHelper {
 export function getModulePath(moduleId: string, subPath?: string): string {
   const module = moduleRegistry.find((m) => m.id === moduleId)
   if (!module) {
-    console.warn(`Module '${moduleId}' not found in registry`)
     return '/'
   }
 

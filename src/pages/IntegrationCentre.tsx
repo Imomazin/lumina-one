@@ -1,6 +1,6 @@
 import SeriesReview from './SeriesReview'
 import Opportunities from './Opportunities'
-import {useState,useEffect,useRef} from 'react'
+import {useState,useEffect,useRef,useMemo,useCallback} from 'react'
 import {Link} from 'react-router-dom'
 import {Activity,ArrowUpRight,Database,Globe,Landmark,Shield,RefreshCw,CheckCircle2,AlertTriangle,Plug,Download} from 'lucide-react'
 import {z} from 'zod'
@@ -61,8 +61,8 @@ export default function IntegrationCentre(props:Props){
  return <Connections key={scope+props.pillar} {...props}/>
 }
 function Connections({pillar,pin}:Props){
- const connectors=sourcesFor(pillar)
- const automatic=connectors.filter(c=>!limited.has(c.id))
+ const connectors=useMemo(()=>sourcesFor(pillar),[pillar])
+ const automatic=useMemo(()=>connectors.filter(c=>!limited.has(c.id)),[connectors])
  const [filter,setFilter]=useState('')
  const [watch,setWatch]=useState(false)
  const [changes,setChanges]=useState<string[]>([])
@@ -78,12 +78,7 @@ function Connections({pillar,pin}:Props){
  const checking=Object.values(outcomes).some(x=>x.state==='checking')
  const tested=Object.values(outcomes).filter(x=>x.state==='ready').length
  const failed=Object.values(outcomes).filter(x=>x.state==='error').length
- useEffect(()=>{
-  if(!watch||checking)return
-  const timer=window.setTimeout(()=>{if(document.visibilityState==='visible')void Promise.allSettled(automatic.map(check));else setWatch(false)},3600000)
-  return ()=>window.clearTimeout(timer)
- },[watch,checking,values])
- async function check(c:Connector){
+ const check=useCallback(async(c:Connector)=>{
    setOutcomes(p=>({...p,[c.id]:{state:'checking'}}));setMessage('')
    try{
     const params:Record<string,string>={provider:c.id}
@@ -100,7 +95,12 @@ function Connections({pillar,pin}:Props){
     previous.current.set(key,content)
     setOutcomes(p=>({...p,[c.id]:{state:'ready',data,rows,at:new Date().toISOString()}}))
    }catch(e){setOutcomes(p=>({...p,[c.id]:{state:'error',message:e instanceof Error?e.message:'Connection failed.',at:new Date().toISOString()}}))}
- }
+ },[values])
+ useEffect(()=>{
+  if(!watch||checking)return
+  const timer=window.setTimeout(()=>{if(document.visibilityState==='visible')void Promise.allSettled(automatic.map(check));else setWatch(false)},3600000)
+  return ()=>window.clearTimeout(timer)
+ },[watch,checking,automatic,check])
  async function saveSnapshot(){
    if(outcome?.state!=='ready'||!ready||!canWrite)return
    const current=records.find(x=>x.id===dossier)
