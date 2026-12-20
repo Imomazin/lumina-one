@@ -10,30 +10,35 @@ export default async function handler(req,res){
   const q=req.query || {}; const provider=String(q.provider||'')
   const retrievedAt=new Date().toISOString()
   try {
-    if(['fred','oecd','ons','openalex','semantic','gdelt'].includes(provider)){
+    if(['bls','ecb','datacite','fred','oecd','ons','openalex','semantic','gdelt'].includes(provider)){
       const term=String(q.name||'').trim()
-      const research=['openalex','semantic','gdelt'].includes(provider)
+      const research=['datacite','openalex','semantic','gdelt'].includes(provider)
       if(research&&(term.length<3||term.length>80||!/[a-zA-Z]/.test(term)))return res.status(400).json({error:'Enter a public search term of 3 to 80 characters.'})
       const query=encodeURIComponent(term)
       const url={
+       bls:'https://api.bls.gov/publicAPI/v1/timeseries/data/LNS14000000',
+       ecb:'https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?lastNObservations=20&format=csvdata',
+       datacite:'https://api.datacite.org/dois?query='+query+'&page%5Bsize%5D=12',
        ons:'https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data',
        fred:'https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE',
-       oecd:'https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/GBR..._Z.Y._T.Y_GE15..M?lastNObservations=24&format=csvfile',
+       oecd:'https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/GBR..._Z.Y._T.Y_GE15..M?startPeriod=2023-01&dimensionAtObservation=AllDimensions&format=csvfile',
        openalex:'https://api.openalex.org/works?search='+query+'&per_page=12&select=id,title,publication_year,doi',
        semantic:'https://api.semanticscholar.org/graph/v1/paper/search/bulk?query='+query+'&fields=title,year,url',
        gdelt:'https://api.gdeltproject.org/api/v2/doc/doc?query='+query+'&mode=artlist&maxrecords=15&format=json&timespan=7d'
       }[provider]
-      const csv=['fred','oecd'].includes(provider)
-      const resp=await fetch(url,{headers:{Accept:csv?'text/csv':'application/json','User-Agent':'Lumina ONE (https://lumina.ambidexters.com)'},signal:AbortSignal.timeout(16000)})
-      if(!resp.ok)throw Error('Publisher HTTP '+resp.status)
+      const csv=['fred','oecd','ecb'].includes(provider)
+      const resp=await fetch(url,{headers:{Accept:csv?'*/*':'application/json','User-Agent':'Lumina ONE (https://lumina.ambidexters.com)'},signal:AbortSignal.timeout(16000)})
+      if(!resp.ok)return res.status(502).json({error:'Publisher HTTP '+resp.status+(resp.status===429?' · rate limited':resp.status===403?' · access denied':' · source unavailable')})
       let entries=[]
       if(csv){
        const lines=(await resp.text()).trim().split(/\r?\n/).map(l=>l.replaceAll('"','').split(','))
        const cols=lines.shift()
        const t=provider==='fred'?0:cols.indexOf('TIME_PERIOD'),v=cols.indexOf(provider==='fred'?'UNRATE':'OBS_VALUE')
-       entries=lines.filter(r=>/^\d{4}-\d{2}/.test(r[t])&&r[v]?.trim()&&Number.isFinite(Number(r[v]))).map(r=>({title:provider==='fred'?'US unemployment rate':'UK unemployment rate, age 15+',date:r[t],ref:r[v]+'%'})).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,24)
+       entries=lines.filter(r=>/^\d{4}-\d{2}/.test(r[t])&&r[v]?.trim()&&Number.isFinite(Number(r[v]))).map(r=>({title:provider==='ecb'?'USD per EUR':provider==='fred'?'US unemployment rate':'UK unemployment rate, age 15+',date:r[t],ref:r[v]+(provider==='ecb'?' USD':'%')})).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,24)
       }else{
        const d=await resp.json()
+       if(provider==='bls')entries=(d.Results?.series?.[0]?.data||[]).filter(x=>/^M(0[1-9]|1[0-2])$/.test(x.period)&&Number.isFinite(Number(x.value))).slice(0,24).map(x=>({title:'US unemployment rate',date:x.year+'-'+x.period.slice(1),ref:x.value+'%'}))
+       if(provider==='datacite')entries=(d.data||[]).map(x=>({title:x.attributes?.titles?.[0]?.title,date:x.attributes?.publicationYear,ref:'https://doi.org/'+x.id}))
        if(provider==='ons')entries=(d.months||[]).filter(x=>x.date&&String(x.value).trim()&&Number.isFinite(Number(x.value))).slice(-24).reverse().map(x=>({title:'UK CPI annual change',date:x.date,ref:x.value+'%'}))
        if(provider==='openalex')entries=(d.results||[]).map(x=>({title:x.title,date:x.publication_year,ref:x.doi||x.id}))
        if(provider==='semantic')entries=(d.data||[]).slice(0,12).map(x=>({title:x.title,date:x.year,ref:x.url}))

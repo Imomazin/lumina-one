@@ -25,7 +25,10 @@ const connectors=[
 {"id":"oecd","name":"OECD","area":"Strategy · UK labour market","description":"Monthly unemployment, age 15 and over.","source":"https://data-explorer.oecd.org","param":"",icon:Globe,colour:'#64cdbb'},
 {"id":"openalex","name":"OpenAlex","area":"Strategy · research","description":"Scholarly works and DOI references.","source":"https://openalex.org","param":"name",icon:Globe,colour:'#64cdbb'},
 {"id":"semantic","name":"Semantic Scholar","area":"Strategy · research","description":"Find published work by topic.","source":"https://www.semanticscholar.org","param":"name",icon:Globe,colour:'#64cdbb'},
-{"id":"gdelt","name":"GDELT","area":"Risk · media coverage","description":"News articles from the past seven days. Verify reports independently.","source":"https://www.gdeltproject.org","param":"name",icon:Globe,colour:'#64cdbb'}
+{"id":"gdelt","name":"GDELT","area":"Risk · media coverage","description":"News articles from the past seven days. Verify reports independently.","source":"https://www.gdeltproject.org","param":"name",icon:Globe,colour:'#64cdbb'},
+{"id":"bls","name":"US Bureau of Labor Statistics","area":"Finance · US labour market","description":"Unemployment rate by month.","source":"https://www.bls.gov","param":"",icon:Globe,colour:'#64cdbb'},
+{"id":"ecb","name":"European Central Bank","area":"Finance · reference rates","description":"Daily US dollars per euro.","source":"https://data.ecb.europa.eu","param":"",icon:Globe,colour:'#64cdbb'},
+{"id":"datacite","name":"DataCite","area":"Strategy · research","description":"Research datasets and citable resources.","source":"https://datacite.org","param":"name",icon:Globe,colour:'#64cdbb'}
 ] as const
 type Connector=typeof connectors[number]
 const snapshot=z.object({provider:z.string(),url:z.string().url(),retrievedAt:z.string().datetime()}).passthrough()
@@ -39,7 +42,7 @@ const payloadRows=(data:Snapshot):Record<string,unknown>[]=>{
 function value(row:Record<string,unknown>,key:string){const x=row[key];return typeof x==='number'||typeof x==='string'?String(x):''}
 function describe(id:string,r:Record<string,unknown>){
  if(id==='worldbank'||id==='imf'||id==='eurostat')return [value(r,'period')||value(r,'year'),value(r,'value')+(value(r,'status')?' ('+value(r,'status')+')':'')]
- if(['fred','ons','oecd','semantic','openalex','gdelt','crossref','edgar','epmc'].includes(id))return [value(r,'title'),value(r,'date')+' · '+value(r,'ref')]
+ if(['bls','ecb','datacite','fred','ons','oecd','semantic','openalex','gdelt','crossref','edgar','epmc'].includes(id))return [value(r,'title'),value(r,'date')+' · '+value(r,'ref')]
  if(id==='fx')return [value(r,'currency'),value(r,'rate')+' · '+value(r,'date')]
  if(id==='entities') return [value(r,'name'),value(r,'lei')+' · '+value(r,'country')+' · '+value(r,'status')]
  if(id==='hazards')return [value(r,'place'),'Magnitude '+value(r,'magnitude')]
@@ -53,7 +56,7 @@ function Connections(){
  const [watch,setWatch]=useState(false)
  const [changes,setChanges]=useState<string[]>([])
  const previous=useRef(new Map<string,string>())
- const [values,setValues]=useState<Record<string,string>>({worldbank:'GBR',imf:'GBR',eurostat:'DE',fx:'GBP',entities:'Barclays',edgar:'0000320193',crossref:'organisational ambidexterity',epmc:'supply chain resilience',semantic:'strategic intelligence',openalex:'strategic intelligence',gdelt:'supply chain'})
+ const [values,setValues]=useState<Record<string,string>>({worldbank:'GBR',imf:'GBR',eurostat:'DE',fx:'GBP',entities:'Barclays',edgar:'0000320193',crossref:'organisational ambidexterity',epmc:'supply chain resilience',semantic:'strategic intelligence',openalex:'strategic intelligence',gdelt:'supply chain',datacite:'supply chain resilience'})
  const [outcomes,setOutcomes]=useState<Record<string,Outcome>>({})
  const [selected,setSelected]=useState('worldbank'),[dossier,setDossier]=useState(''),[newName,setNewName]=useState(''),[message,setMessage]=useState('')
  const scenario=useStrategyStore(s=>s.scenario)
