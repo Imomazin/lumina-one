@@ -29,3 +29,9 @@ Main chunk 812 KB raw / 240 KB gzip after zod 4, 824 KB / 244 KB after `150ba55`
 After route-level splitting (every page, the app layout and the sign-in page load on demand): main chunk 410 KB raw / 121 KB gzip. What remains is React, React Router and the Supabase client, which the authentication provider needs at start-up. Framer Motion left the main chunk with the sign-in page.
 
 Route check on the production build: all 25 top-level routes in ROUTE_INVENTORY.md render with no page errors, and the footer shows the build commit. Blocked requests during the check: images.unsplash.com, assets.science.nasa.gov and upload.wikimedia.org (hotlinked images, W1-009).
+
+## Risk register
+- TypeScript, ESLint (0 warnings): pass
+- Vitest: 104 tests pass, including 12 new register tests (assurance rule, appetite and summary, heat map, reference numbering, assessment warnings, CSV round trip with formula escaping, template import, whole-file rejection with row numbers, missing columns, duplicate references, older saved versions read as an empty register, ONE output listing risks above appetite)
+- Browser journey (Chromium, production build, guest): imported the CSV template, created a risk, added a control and recorded it as assured, saved and approved a Risk version. ONE showed "2 of 2 risks above appetite · 1 of 1 controls assured · 0 reviews overdue · Approved". The board report listed R-002 and R-001 above appetite and did not show bowtie defaults that were never filled in. Mobile width 375 px with no horizontal overflow. No page errors.
+- Scores are ordinal ratings, not loss estimates, and the page says so.

@@ -12,6 +12,7 @@ import type { Project } from '../pages/EnterpriseWorkspaceData'
 import { parseVersion } from '../pages/checkpoints'
 import { runFinanceModel, financeInputsFromArray, type FinanceInputs, type FinanceResult } from './calc/finance'
 import { rankOpportunities, rankReversals, type Opportunity } from './calc/strategy'
+import { summarise, aboveAppetite, score, limitFor, type Register, type RegisterSummary } from './calc/risk'
 
 export type Pillar = 'strategy' | 'risk' | 'finance'
 export type VersionState = 'Approved' | 'Awaiting approval' | 'Superseded'
@@ -38,11 +39,15 @@ export interface StrategyOutput {
 export interface RiskOutput {
   pillar: 'risk'
   event: string
+  /** False when the single-event bowtie still holds its untouched defaults. */
+  bowtieUsed: boolean
   inherent: number
   residual: number
   limit: number
   withinAppetite: boolean
   controls: { total: number; verified: number; failed: number; unowned: number }
+  /** Enterprise register held in the same version. Review dates are judged against `asOf`. */
+  register: RegisterSummary & { asOf: string; aboveAppetiteRisks: { ref: string; title: string; residual: number; limit: number; owner: string }[] }
 }
 
 export interface FinanceOutput {
@@ -63,7 +68,7 @@ export interface PillarVersion {
 const stateOf = (status: Project['status']): VersionState =>
   status === 'Active' ? 'Approved' : status === 'Closed' ? 'Superseded' : 'Awaiting approval'
 
-export function deriveOutput(pillar: Pillar, values: Record<string, unknown>): PillarOutput {
+export function deriveOutput(pillar: Pillar, values: Record<string, unknown>, asOf: Date = new Date()): PillarOutput {
   if (pillar === 'strategy') {
     const items = values['1'] as Opportunity[]
     const marketWeight = values['7'] as number
@@ -75,13 +80,21 @@ export function deriveOutput(pillar: Pillar, values: Record<string, unknown>): P
     const inherent = (values['8'] as number) * (values['9'] as number)
     const residual = (values['10'] as number) * (values['11'] as number)
     const limit = values.limit as number
+    const register = values.register as Register
     return {
-      pillar, event: values['1'] as string, inherent, residual, limit, withinAppetite: residual <= limit,
+      pillar, event: values['1'] as string, bowtieUsed: (values['1'] as string).trim() !== '' || barriers.length > 0, inherent, residual, limit, withinAppetite: residual <= limit,
       controls: {
         total: barriers.length,
         verified: barriers.filter(b => b.status === 'Verified').length,
         failed: barriers.filter(b => b.status === 'Failed').length,
         unowned: barriers.filter(b => !b.owner.trim()).length,
+      },
+      register: {
+        ...summarise(register, asOf),
+        asOf: asOf.toISOString(),
+        aboveAppetiteRisks: register.risks.filter(r => aboveAppetite(register, r))
+          .sort((a, b) => score(b.residual) - score(a.residual) || a.ref.localeCompare(b.ref))
+          .map(r => ({ ref: r.ref, title: r.title, residual: score(r.residual), limit: limitFor(register, r.category), owner: r.owner })),
       },
     }
   }
