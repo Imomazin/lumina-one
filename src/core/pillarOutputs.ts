@@ -14,6 +14,7 @@ import { summariseExecution, type Execution, type ExecutionSummary } from './cal
 import { summarisePortfolio, type Portfolio, type PortfolioSummary } from './calc/options'
 import { summariseStatements, type StatementsModel, type StatementsSummary } from './calc/statements'
 import { summariseAppraisal, type Appraisal, type AppraisalSummary } from './calc/appraisal'
+import { summariseLedger, type Ledger, type LedgerSummary } from './calc/ledger'
 import { runFinanceModel, financeInputsFromArray, financeDefaults, type FinanceInputs, type FinanceResult } from './calc/finance'
 import { rankOpportunities, rankReversals, type Opportunity } from './calc/strategy'
 import { summarise, aboveAppetite, score, limitFor, type Register, type RegisterSummary } from './calc/risk'
@@ -68,6 +69,8 @@ export interface FinanceOutput {
   statements: StatementsSummary | null
   /** Investment appraisal in the same version, or null when it holds no projects. */
   appraisal: AppraisalSummary | null
+  /** Imported actuals in the same version, or null when none were imported. */
+  actuals: LedgerSummary | null
 }
 
 export type PillarOutput = StrategyOutput | RiskOutput | FinanceOutput
@@ -118,11 +121,13 @@ export function deriveOutput(pillar: Pillar, values: Record<string, unknown>, as
   const inputs = financeInputsFromArray(raw)
   const statements = values.statements as StatementsModel | null
   const appraisal = values.appraisal as Appraisal
+  const ledger = values.ledger as Ledger | null
   return {
     pillar, inputs, result: runFinanceModel(inputs),
     dcfUsed: raw.some((v, i) => v !== financeDefaults[i]),
     statements: statements ? summariseStatements(statements) : null,
     appraisal: appraisal.projects.length ? summariseAppraisal(appraisal) : null,
+    actuals: ledger && ledger.balances.length ? summariseLedger(ledger) : null,
   }
 }
 
