@@ -25,6 +25,7 @@ import { LandingPageNew } from './landing/LandingPageNew'
 import { LoginPage } from './auth/LoginPage'
 
 // Research edition is code-split so the approved landing bundle is unchanged
+const FrameworkLibrary = lazy(() => import('./pages/FrameworkLibrary'))
 const ResearchRoutes = lazy(() => import('./research/ResearchRoutes'))
 
 export default function App() {
@@ -70,6 +71,8 @@ export default function App() {
 <Route path="/enterprise-workspace" element={<EnterpriseWorkspace />} />
 <Route path="/workflow" element={<WorkflowStudio />} />
 <Route path="/collaboration" element={<CloudOperations />} />
+<Route path="/frameworks" element={<Navigate to="/app/frameworks/strategy" replace />} />
+<Route path="/frameworks/:pillar" element={<FrameworkLibrary />} />
 
                         {/* Dynamically generate routes from module registry */}
                         {moduleRegistry.map((module) => {

@@ -7,9 +7,9 @@ import { useOrganisation } from '../auth/OrganisationContext'
 import { useWorkspaceRecords, type WorkspaceAdapter } from '../auth/useWorkspaceRecords'
 
 type Evidence = { id: string; title: string; url: string; notes: string; added: string; filePath?: string; filename?: string }
-type Project = { id: string; name: string; organization: string; scenarioId: string | null; status: 'Draft'|'Active'|'Closed'; evidence: Evidence[]; history: { date: string; event: string }[]; revision?: number }
+export type Project = { id: string; name: string; organization: string; scenarioId: string | null; status: 'Draft'|'Active'|'Closed'; evidence: Evidence[]; history: { date: string; event: string }[]; revision?: number }
 const statuses: Project['status'][] = ['Draft','Active','Closed']
-const adapter: WorkspaceAdapter<Project> = {
+export const dossierAdapter: WorkspaceAdapter<Project> = {
   table: 'lumina_dossiers', localKey: 'lumina-project-dossiers-v1',
   validate: (raw): raw is Project => {
     if (!raw || typeof raw !== 'object') return false
@@ -32,7 +32,7 @@ function download(blob: Blob, name: string) {
 
 export default function EnterpriseWorkspace() {
   const scenario = useStrategyStore(s=>s.scenario)
-  const {records:projects, cloud, accountId, ready, loading, busy, error, setError, save, refresh, canWrite} = useWorkspaceRecords(adapter)
+  const {records:projects, cloud, accountId, ready, loading, busy, error, setError, save, refresh, canWrite} = useWorkspaceRecords(dossierAdapter)
   const {organisation,organisationId,activeCloud}=useOrganisation()
   const [selected,setSelected] = useState('')
   const [name,setName] = useState('')
