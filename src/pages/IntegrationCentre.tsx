@@ -43,7 +43,7 @@ type Outcome={state:'checking'}|{state:'error';message:string;at:string}|{state:
 const payloadRows=(data:Snapshot):Record<string,unknown>[]=>{
  const value=data.points??data.rates??data.entities??data.events??data.entries
  if(!Array.isArray(value)||!value.length)throw Error('The provider returned no usable records.')
- return z.array(z.record(z.unknown())).parse(value)
+ return z.array(z.record(z.string(), z.unknown())).parse(value)
 }
 function value(row:Record<string,unknown>,key:string){const x=row[key];return typeof x==='number'||typeof x==='string'?String(x):''}
 function describe(id:string,r:Record<string,unknown>){

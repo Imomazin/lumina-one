@@ -9,7 +9,7 @@ const schemas:Record<string,Record<string,z.ZodTypeAny>>={
  risk:{1:text,2:z.array(z.object({id:text,side:z.enum(['Threat','Consequence']),description:text,control:text,owner:text,status:state})),3:z.enum(['Threat','Consequence']),4:text,5:text,6:text,7:state,8:score,9:score,10:score,11:score,12:text,limit:num(1,25)},
  finance:{...Object.fromEntries(finance.map((schema,i)=>[i+1,schema])),base:z.object({values:z.array(z.number()).length(11).refine(v=>finance.every((schema,i)=>schema.safeParse(v[i]).success)),npv:z.number().finite().nullable()}).nullable()}
 }
-const packet=z.object({version:z.literal(1),pillar:z.enum(['strategy','finance','risk']),scenario:z.string().nullable(),values:z.record(z.unknown())})
+const packet=z.object({version:z.literal(1),pillar:z.enum(['strategy','finance','risk']),scenario:z.string().nullable(),values:z.record(z.string(), z.unknown())})
 export type Scope={pillar:string;workspace:string;scenario:string|null}
 function entries(s:Scope){
  const shapes={...schemas[s.pillar],memo:text,sources:z.array(text)}
