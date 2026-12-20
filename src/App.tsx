@@ -1,25 +1,25 @@
 import { Suspense, lazy, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { Layout } from './core/layout'
-import Overview from './pages/Overview'
-import ExternalIntelligence from './pages/ExternalIntelligence'
-import CorporateIntelligence from './pages/CorporateIntelligence'
-import GlobalRiskIntelligence from './pages/GlobalRiskIntelligence'
-import SimulationLab from './pages/SimulationLab'
-import RecommendationStudio from './pages/RecommendationStudio'
-import ReportingStudio from './pages/ReportingStudio'
-import EnterpriseWorkspace from './pages/EnterpriseWorkspace'
-import WorkflowStudio from './pages/WorkflowStudio'
-import IntelligenceExchange from './pages/IntelligenceExchange'
-import ControlPlane from './pages/ControlPlane'
+const Layout = lazy(() => import('./core/layout').then(m => ({ default: m.Layout })))
+const Overview = lazy(() => import('./pages/Overview'))
+const ExternalIntelligence = lazy(() => import('./pages/ExternalIntelligence'))
+const CorporateIntelligence = lazy(() => import('./pages/CorporateIntelligence'))
+const GlobalRiskIntelligence = lazy(() => import('./pages/GlobalRiskIntelligence'))
+const SimulationLab = lazy(() => import('./pages/SimulationLab'))
+const RecommendationStudio = lazy(() => import('./pages/RecommendationStudio'))
+const ReportingStudio = lazy(() => import('./pages/ReportingStudio'))
+const EnterpriseWorkspace = lazy(() => import('./pages/EnterpriseWorkspace'))
+const WorkflowStudio = lazy(() => import('./pages/WorkflowStudio'))
+const IntelligenceExchange = lazy(() => import('./pages/IntelligenceExchange'))
+const ControlPlane = lazy(() => import('./pages/ControlPlane'))
 import { moduleRegistry } from './modules'
 import { LuminaProvider } from './context/LuminaContext'
 import { AuthProvider } from './auth/AuthContext'
 import { OrganisationProvider,useOrganisation } from './auth/OrganisationContext'
-import CloudOperations from './pages/CloudOperations'
+const CloudOperations = lazy(() => import('./pages/CloudOperations'))
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { LandingPageNew } from './landing/LandingPageNew'
-import { LoginPage } from './auth/LoginPage'
+const LoginPage = lazy(() => import('./auth/LoginPage').then(m => ({ default: m.LoginPage })))
 
 // Research edition is code-split so the approved landing bundle is unchanged
 const Business = lazy(() => import('./pages/Business'))
@@ -37,7 +37,7 @@ export default function App() {
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<LandingPageNew />} />
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login" element={<Suspense fallback={<ModuleLoadingFallback />}><LoginPage /></Suspense>} />
             <Route
               path="/research/*"
               element={
@@ -113,6 +113,6 @@ function ModuleLoadingFallback() {
   )
 }
 
-function ScopedLayout({children}:{children:ReactNode}){const {scope}=useOrganisation();return <Layout key={scope}>{children}</Layout>}
+function ScopedLayout({children}:{children:ReactNode}){const {scope}=useOrganisation();return <Suspense fallback={<ModuleLoadingFallback />}><Layout key={scope}>{children}</Layout></Suspense>}
 
 function ScopedLuminaProvider({children}:{children:ReactNode}){const {scope}=useOrganisation();return <LuminaProvider key={scope}>{children}</LuminaProvider>}
