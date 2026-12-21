@@ -44,8 +44,8 @@ export interface PeriodRow {
   revenue: number; costOfSales: number; grossProfit: number; opex: number; ebitda: number; depreciation: number; ebit: number
   interestExpense: number; interestIncome: number; profitBeforeTax: number; tax: number; netIncome: number
   changeWorkingCapital: number; operatingCashFlow: number; capex: number; debtRepayment: number; revolverDraw: number; dividends: number; netCashFlow: number
-  cash: number; receivables: number; inventory: number; ppe: number; totalAssets: number
-  payables: number; debt: number; retainedEarnings: number; totalLiabilitiesAndEquity: number; balanceCheck: number
+  cash: number; receivables: number; inventory: number; ppe: number; translationAdjustment: number; totalAssets: number
+  payables: number; debt: number; retainedEarnings: number; translationReserve: number; totalLiabilitiesAndEquity: number; balanceCheck: number
 }
 
 export interface PhasedForecast {
@@ -60,7 +60,7 @@ export interface PhasedForecast {
 }
 
 const flowKeys = ['revenue', 'costOfSales', 'grossProfit', 'opex', 'ebitda', 'depreciation', 'ebit', 'interestExpense', 'interestIncome', 'profitBeforeTax', 'tax', 'netIncome', 'operatingCashFlow', 'capex', 'debtRepayment', 'revolverDraw', 'dividends', 'netCashFlow'] as const
-const balanceKeys = ['cash', 'receivables', 'inventory', 'ppe', 'payables', 'debt', 'retainedEarnings'] as const
+const balanceKeys = ['cash', 'receivables', 'inventory', 'ppe', 'payables', 'debt', 'retainedEarnings', 'translationReserve'] as const
 
 export function phase(model: StatementsModel, r: StatementsResult, p: Periods, view: PeriodView = p.view): PhasedForecast {
   const s = shares(p.seasonality)
@@ -71,7 +71,7 @@ export function phase(model: StatementsModel, r: StatementsResult, p: Periods, v
   let prev = first ? {
     cash: first.openingCash, receivables: first.receivables - first.changeReceivables, inventory: first.inventory - first.changeInventory,
     payables: first.payables - first.changePayables, ppe: first.ppe - first.capex + first.depreciation, debt: first.debt + first.debtRepayment - first.revolverDraw,
-    retainedEarnings: first.retainedEarnings - first.netIncome + first.dividends,
+    retainedEarnings: first.retainedEarnings - first.netIncome + first.dividends, translationReserve: 0,
   } : null
   for (const y of r.years) {
     if (!prev) break
@@ -100,16 +100,18 @@ export function phase(model: StatementsModel, r: StatementsResult, p: Periods, v
       re += netIncome - dividends
       const ppe = prev.ppe + (y.capex - y.depreciation) * (i + 1) / 12
       const debt = last ? y.debt : prev.debt
-      const totalAssets = cash + receivables + inventory + ppe
-      const totalLiabilitiesAndEquity = payables + debt + y.shareCapital + re
+      // Translation differences are recognised at the year end, when closing rates apply
+      const reserve = last ? y.translationReserve : prev.translationReserve
+      const totalAssets = cash + receivables + inventory + ppe + reserve
+      const totalLiabilitiesAndEquity = payables + debt + y.shareCapital + re + reserve
       monthly.push({
         label: monthLabel(y.year, i + 1, p.yearStart), year: y.year, index: i + 1,
         revenue, costOfSales, grossProfit, opex, ebitda, depreciation, ebit, interestExpense, interestIncome, profitBeforeTax, tax, netIncome,
         changeWorkingCapital, operatingCashFlow, capex, debtRepayment, revolverDraw, dividends, netCashFlow,
-        cash, receivables, inventory, ppe, totalAssets, payables, debt, retainedEarnings: re, totalLiabilitiesAndEquity, balanceCheck: totalAssets - totalLiabilitiesAndEquity,
+        cash, receivables, inventory, ppe, translationAdjustment: reserve, totalAssets, payables, debt, retainedEarnings: re, translationReserve: reserve, totalLiabilitiesAndEquity, balanceCheck: totalAssets - totalLiabilitiesAndEquity,
       })
     }
-    prev = { cash: y.closingCash, receivables: y.receivables, inventory: y.inventory, payables: y.payables, ppe: y.ppe, debt: y.debt, retainedEarnings: y.retainedEarnings }
+    prev = { cash: y.closingCash, receivables: y.receivables, inventory: y.inventory, payables: y.payables, ppe: y.ppe, debt: y.debt, retainedEarnings: y.retainedEarnings, translationReserve: y.translationReserve }
   }
 
   // Compatibility with the annual model, computed rather than assumed
@@ -141,7 +143,7 @@ export function phase(model: StatementsModel, r: StatementsResult, p: Periods, v
 function sumFlows(ms: PeriodRow[]) {
   return Object.fromEntries([...flowKeys, 'changeWorkingCapital'].map(k => [k, ms.reduce((a, m) => a + (m as unknown as Record<string, number>)[k], 0)])) as Pick<PeriodRow, typeof flowKeys[number] | 'changeWorkingCapital'>
 }
-const balancesOf = (m: PeriodRow) => ({ cash: m.cash, receivables: m.receivables, inventory: m.inventory, ppe: m.ppe, totalAssets: m.totalAssets, payables: m.payables, debt: m.debt, retainedEarnings: m.retainedEarnings, totalLiabilitiesAndEquity: m.totalLiabilitiesAndEquity, balanceCheck: m.balanceCheck })
+const balancesOf = (m: PeriodRow) => ({ cash: m.cash, receivables: m.receivables, inventory: m.inventory, ppe: m.ppe, translationAdjustment: m.translationAdjustment, totalAssets: m.totalAssets, payables: m.payables, debt: m.debt, retainedEarnings: m.retainedEarnings, translationReserve: m.translationReserve, totalLiabilitiesAndEquity: m.totalLiabilitiesAndEquity, balanceCheck: m.balanceCheck })
 
 function quarters(monthly: PeriodRow[], yearStart: number): PeriodRow[] {
   const out: PeriodRow[] = []

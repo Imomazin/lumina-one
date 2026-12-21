@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { type ZodTypeAny } from 'zod'
 import { NumberField } from './NumberField'
 import {
-  runStatements, unitSchema, fxSchema, trancheSchema, revolverSchema, covenantsSchema, currencyMix, openingTermDebt,
-  type StatementsModel, type StatementsResult, type BusinessUnit, type Tranche, type Revolver,
+  runStatements, unitSchema, fxSchema, trancheSchema, revolverSchema, covenantsSchema, currencyMix, openingTermDebt, netInvestment,
+  type StatementsModel, type StatementsResult, type BusinessUnit, type Tranche, type Revolver, type FxRate,
 } from '../core/calc/statements'
 
 const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
@@ -49,32 +49,33 @@ function OptionalNumber({ label, value, schema, onCommit, placeholder, hideLabel
     {error && <span className="text-xs text-rose-300">{error}</span>}</label>
 }
 
-const unitNumbers: [keyof BusinessUnit, string][] = [['revenue', 'Last actual revenue (m, unit currency)'], ['growth', 'Growth %'], ['grossMargin', 'Gross margin %'], ['opexPct', 'Variable costs % of revenue']]
+const unitNumbers: [keyof BusinessUnit, string][] = [['revenue', 'Last actual revenue (m, unit currency)'], ['growth', 'Growth %'], ['grossMargin', 'Gross margin %'], ['opexPct', 'Variable costs % of revenue'], ['netAssets', 'Net assets at opening (m, unit currency)'], ['retained', 'Profit kept each year (m, unit currency)']]
 
 function UnitsEditor({ model, update }: { model: StatementsModel; update: Update }) {
   const units = model.units
   const setUnit = (i: number, patch: Partial<BusinessUnit>) => update({ units: units.map((u, j) => j === i ? { ...u, ...patch } : u) })
   const add = () => update({
     units: [...units, units.length
-      ? { name: 'Unit ' + (units.length + 1), currency: model.currency, revenue: 0, growth: 0, grossMargin: model.drivers.grossMargin, opexPct: model.drivers.opexPct }
-      : { name: 'Main business', currency: model.currency, revenue: model.drivers.revenue, growth: model.drivers.growth, grossMargin: model.drivers.grossMargin, opexPct: model.drivers.opexPct }],
+      ? { name: 'Unit ' + (units.length + 1), currency: model.currency, revenue: 0, growth: 0, grossMargin: model.drivers.grossMargin, opexPct: model.drivers.opexPct, netAssets: 0, retained: 0 }
+      : { name: 'Main business', currency: model.currency, revenue: model.drivers.revenue, growth: model.drivers.growth, grossMargin: model.drivers.grossMargin, opexPct: model.drivers.opexPct, netAssets: 0, retained: 0 }],
   })
   const foreign = [...new Set(units.map(u => u.currency).filter(c => c !== model.currency))]
   const unused = model.fx.filter(f => !foreign.includes(f.currency))
-  const setRate = (currency: string, t: number, v: number | null) => {
-    const entry = model.fx.find(f => f.currency === currency) ?? { currency, rates: [] }
-    const rates = [...entry.rates]
-    if (v === null) rates.splice(t) // clearing a year clears the years after it
-    else rates[t] = v
-    const next = { currency, rates }
-    update({ fx: model.fx.some(f => f.currency === currency) ? model.fx.map(f => f.currency === currency ? next : f) : [...model.fx, next] })
+  const entryOf = (currency: string): FxRate => model.fx.find(f => f.currency === currency) ?? { currency, rates: [], opening: null, closing: [] }
+  const putFx = (next: FxRate) => update({ fx: model.fx.some(f => f.currency === next.currency) ? model.fx.map(f => f.currency === next.currency ? next : f) : [...model.fx, next] })
+  const setRate = (currency: string, series: 'rates' | 'closing', t: number, v: number | null) => {
+    const entry = entryOf(currency)
+    const list = [...entry[series]]
+    if (v === null) list.splice(t) // clearing a year clears the years after it
+    else list[t] = v
+    putFx({ ...entry, [series]: list })
   }
   const yearsShown = Array.from({ length: model.horizon }, (_, t) => t)
 
   return <details className={card + ' mt-4'} open={units.length > 0}>
     <summary className="cursor-pointer text-lg">Business units and exchange rates · {units.length ? units.length + ' unit' + (units.length > 1 ? 's' : '') : 'single business'}</summary>
-    <p className="text-slate-300 mt-2">Each unit forecasts revenue, gross margin and variable costs in its own currency. Fixed costs, capital expenditure, working capital days, tax and financing stay at group level. With units in place they replace the revenue, growth, gross margin and variable cost drivers. Adding the first unit copies those drivers, so the forecast does not change until you edit it.</p>
-    {units.length > 0 && <div className="relative overflow-x-auto mt-3"><table className="min-w-[52rem] w-full">
+    <p className="text-slate-300 mt-2">Each unit forecasts revenue, gross margin and variable costs in its own currency. Net assets at opening are the part of the opening balance sheet the unit holds in its currency, and profit kept is the amount it retains each year rather than remitting; together they are retranslated at closing rates. Fixed costs, capital expenditure, working capital days, tax and financing stay at group level. With units in place they replace the revenue, growth, gross margin and variable cost drivers. Adding the first unit copies those drivers, so the forecast does not change until you edit it.</p>
+    {units.length > 0 && <div className="relative overflow-x-auto mt-3"><table className="min-w-[68rem] w-full">
       <thead><tr className="text-left text-slate-300"><th className="p-1">Unit</th><th className="p-1 w-24">Currency</th>{unitNumbers.map(([, n]) => <th key={n} className="p-1 font-normal">{n}</th>)}<th /></tr></thead>
       <tbody>{units.map((u, i) => <tr key={i} className="border-t border-[#3b4c52] align-top">
         <td className="p-1"><TextField label={'Unit ' + (i + 1) + ' name'} value={u.name} schema={unitSchema.shape.name} onCommit={v => setUnit(i, { name: v })} /></td>
@@ -87,15 +88,16 @@ function UnitsEditor({ model, update }: { model: StatementsModel; update: Update
 
     {foreign.length > 0 && <div className="mt-5">
       <h4 className="font-semibold">Exchange rates · {model.currency} per one unit of each currency</h4>
-      <p className="text-xs text-slate-400">One rate a year, applied to that year's flows. A year left blank carries forward the last rate entered, and the status panel lists every carried rate. Rates are your assumptions; no market source is connected.</p>
-      <div className="relative overflow-x-auto"><table className="mt-2 min-w-[36rem]">
-        <thead><tr className="text-left text-slate-300"><th className="p-1">Currency</th>{yearsShown.map(t => <th key={t} className="p-1 font-normal">{model.firstYear + t}</th>)}</tr></thead>
-        <tbody>{foreign.map(c => { const rates = model.fx.find(f => f.currency === c)?.rates ?? []; return <tr key={c} className="border-t border-[#3b4c52]">
-          <th scope="row" className="text-left p-1">{c}</th>
-          {yearsShown.map(t => <td key={t} className="p-1 w-28">{t <= rates.length
-            ? <OptionalNumber hideLabel label={c + ' rate ' + (model.firstYear + t)} value={rates[t] ?? null} schema={unitRate} onCommit={v => setRate(c, t, v)} placeholder={t === 0 ? 'Required' : 'Carried'} />
-            : <span className="block p-2 mt-1 text-slate-500 tabular-nums" title="Carried forward">{rates.length ? rates[rates.length - 1] : '–'}</span>}</td>)}
-        </tr> })}</tbody></table></div>
+      <p className="text-xs text-slate-400">Average rates translate each year's flows. Closing rates translate the net assets held in each unit at the opening date and each year end; the difference goes to a translation reserve in equity, not profit. A year left blank carries forward the last rate entered. With no closing rates, average rates stand in for them and the status panel says so. Rates are your assumptions; no market source is connected.</p>
+      <div className="relative overflow-x-auto"><table className="mt-2 min-w-[40rem]">
+        <thead><tr className="text-left text-slate-300 whitespace-nowrap"><th className="p-1">Currency</th><th className="p-1 font-normal">Opening</th>{yearsShown.map(t => <th key={t} className="p-1 font-normal">{model.firstYear + t}</th>)}</tr></thead>
+        <tbody>{foreign.flatMap(c => { const e = entryOf(c); return (['rates', 'closing'] as const).map(series => { const list = e[series]; return <tr key={c + series} className={'align-top ' + (series === 'rates' ? 'border-t border-[#3b4c52]' : '')}>
+          <th scope="row" className="text-left p-1 whitespace-nowrap">{c} <span className="font-normal text-slate-400">{series === 'rates' ? 'average' : 'closing'}</span></th>
+          <td className="p-1 w-28">{series === 'closing' && <OptionalNumber hideLabel label={c + ' opening rate'} value={e.opening} schema={unitRate} onCommit={v => putFx({ ...e, opening: v })} placeholder="Optional" />}</td>
+          {yearsShown.map(t => <td key={t} className="p-1 w-28">{t <= list.length
+            ? <OptionalNumber hideLabel label={c + (series === 'rates' ? ' rate ' : ' closing rate ') + (model.firstYear + t)} value={list[t] ?? null} schema={unitRate} onCommit={v => setRate(c, series, t, v)} placeholder={series === 'closing' ? (t === 0 ? 'Optional' : 'Carried') : t === 0 ? 'Required' : 'Carried'} />
+            : <span className="block p-2 mt-1 text-slate-500 tabular-nums" title="Carried forward">{list.length ? list[list.length - 1] : '–'}</span>}</td>)}
+        </tr> }) })}</tbody></table></div>
     </div>}
     {unused.length > 0 && <p className="text-xs text-slate-400 mt-2">Rates kept for currencies no unit uses: {unused.map(f => <button key={f.currency} className="underline ml-2" onClick={() => update({ fx: model.fx.filter(x => x !== f) })}>Remove {f.currency}</button>)}</p>}
   </details>
@@ -163,6 +165,7 @@ function CurrencyExposure({ model, r, unit }: { model: StatementsModel; r: State
   const mixLast = currencyMix(last)
   const contribution = (c: string) => last.segments.filter(s => s.currency === c).reduce((a, s) => a + (s.contribution ?? 0), 0)
   const delta = (a: number | null, b: number | null) => a === null || b === null ? null : a - b
+  const invest = netInvestment(model, last)
 
   return <div className={card + ' mt-4'}>
     <h3 className="text-lg">Business units and currency exposure · {unit}</h3>
@@ -199,9 +202,24 @@ function CurrencyExposure({ model, r, unit }: { model: StatementsModel; r: State
             <tr className="border-t border-[#3b4c52]"><th scope="row" className="text-left p-1 font-normal">Final-year EBITDA</th>{shocks.map(x => <td key={x.s} className="text-right p-1">{fmt(x.r.years[x.r.years.length - 1].ebitda - last.ebitda)}</td>)}</tr>
             <tr className="border-t border-[#3b4c52]"><th scope="row" className="text-left p-1 font-normal">Enterprise value</th>{shocks.map(x => <td key={x.s} className="text-right p-1">{fmt(delta(x.r.valuation.enterpriseValue, r.valuation.enterpriseValue))}</td>)}</tr>
           </tbody></table>}
-        {foreign && <p className="text-xs text-slate-400 mt-1">A positive move means each foreign currency buys 10% more {model.currency}. Group fixed costs, debt and the balance sheet are in {model.currency}, so translation of foreign net assets is not modelled.</p>}
+        {foreign && <p className="text-xs text-slate-400 mt-1">A positive move means each foreign currency buys 10% more {model.currency}. Group fixed costs and debt are in {model.currency}.</p>}
       </div>
     </div>
+    {invest.length > 0 && <div className="mt-4">
+      <h4 className="font-semibold">Foreign net assets and translation reserve</h4>
+      <div className="relative overflow-x-auto"><table className="w-full min-w-[40rem] tabular-nums text-sm mt-1">
+        <thead><tr className="text-slate-300 whitespace-nowrap"><th className="text-left p-1">{model.currency} m · {r.scenario}</th>{r.years.map(y => <th key={y.year} className="text-right p-1">{y.year}</th>)}</tr></thead>
+        <tbody>
+          {model.units.map((u, i) => u.currency !== model.currency && (u.netAssets !== 0 || u.retained !== 0) ? <tr key={i} className="border-t border-[#3b4c52]"><th scope="row" className="text-left p-1 font-normal">{u.name} net assets <span className="text-slate-400">({u.currency} {fmt(last.segments[i].netAssetsLocal)} by {last.year})</span></th>
+            {r.years.map(y => <td key={y.year} className="text-right p-1">{fmt(y.segments[i].netAssets)}</td>)}</tr> : null)}
+          <tr className="border-t border-[#3b4c52]"><th scope="row" className="text-left p-1 font-normal">Translation difference for the year</th>{r.years.map(y => <td key={y.year} className={'text-right p-1 ' + (y.translationDifference < -0.005 ? 'text-rose-300' : '')}>{fmt(y.translationDifference, 2)}</td>)}</tr>
+          <tr className="border-t border-[#3b4c52] font-semibold"><th scope="row" className="text-left p-1">Translation reserve</th>{r.years.map(y => <td key={y.year} className="text-right p-1">{fmt(y.translationReserve, 2)}</td>)}</tr>
+        </tbody></table></div>
+      <table className="w-full max-w-xl tabular-nums text-sm mt-3"><caption className="text-left font-semibold">Equity effect of a 10% move in the closing rate at the end of {last.year}</caption>
+        <thead><tr className="text-slate-300 whitespace-nowrap"><th className="text-left p-1">Currency</th><th className="text-right p-1">Net assets</th><th className="text-right p-1">−10%</th><th className="text-right p-1">+10%</th></tr></thead>
+        <tbody>{invest.map(x => <tr key={x.currency} className="border-t border-[#3b4c52]"><th scope="row" className="text-left p-1 font-normal">{x.currency} <span className="text-slate-400">({x.currency} {fmt(x.local)})</span></th><td className="text-right p-1">{fmt(x.translated)}</td><td className="text-right p-1">{fmt(-x.translated * 0.1)}</td><td className="text-right p-1">{fmt(x.translated * 0.1)}</td></tr>)}</tbody></table>
+      <p className="text-xs text-slate-400 mt-1">Closing rate method: each year the opening net assets are retranslated from the previous closing rate to the new one, and the profit kept moves from the average rate to the closing rate. The difference goes to equity and leaves profit, cash and enterprise value unchanged. Net assets of a unit in {model.currency} carry no translation. The reserve shown is the movement since the opening balance sheet; any reserve already in opening equity is not separated.</p>
+    </div>}
   </div>
 }
 
