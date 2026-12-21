@@ -11,6 +11,7 @@
  * rather than reporting one of them as the answer.
  */
 import { z } from 'zod'
+import { optionSchema, appraiseOption, decisionText, type OptionKind } from './realOptions'
 
 export const projectSchema = z.object({
   id: z.string().min(1),
@@ -24,13 +25,16 @@ export const appraisalSchema = z.object({
   reinvestRate: z.number().finite().min(0).max(100),
   budget: z.number().finite().min(0),
   projects: z.array(projectSchema).max(15),
+  options: z.array(optionSchema).max(15).default([]),
+}).superRefine((a, ctx) => {
+  a.options.forEach((o, i) => { if (!a.projects.some(p => p.id === o.projectId)) ctx.addIssue({ code: 'custom', path: ['options', i, 'projectId'], message: 'Option on a project that no longer exists' }) })
 })
 
 export type Project = z.infer<typeof projectSchema>
 export type Appraisal = z.infer<typeof appraisalSchema>
 
 export function emptyAppraisal(): Appraisal {
-  return { discountRate: 9, financeRate: 7, reinvestRate: 9, budget: 0, projects: [] }
+  return { discountRate: 9, financeRate: 7, reinvestRate: 9, budget: 0, projects: [], options: [] }
 }
 
 export function npv(flows: number[], ratePct: number): number {
@@ -203,6 +207,8 @@ export interface AppraisalSummary {
   chosen: string[]
   spend: number
   totalNpv: number
+  /** Real options valued on their projects. Absent in versions saved before real options. */
+  options?: { project: string; kind: OptionKind; staticNpv: number; option: number | null; expandedNpv: number | null; decision: string; reason: string | null; volatility: number; life: number }[]
 }
 
 export const irrLabel = (r: IrrResult) => r.status === 'unique' ? r.rates[0].toFixed(2) + '%' : r.status === 'multiple' ? 'Multiple: ' + r.rates.map(x => x.toFixed(1) + '%').join(', ') : 'None'
@@ -217,5 +223,11 @@ export function summariseAppraisal(a: Appraisal): AppraisalSummary {
     chosen: ration.chosen.map(id => results.find(r => r.id === id)!.name),
     spend: ration.spend,
     totalNpv: ration.totalNpv,
+    options: (a.options ?? []).flatMap(o => {
+      const p = a.projects.find(x => x.id === o.projectId)
+      if (!p) return []
+      const r = appraiseOption(o, p, a.discountRate)
+      return [{ project: p.name, kind: o.kind, staticNpv: r.staticNpv, option: r.option, expandedNpv: r.expandedNpv, decision: decisionText(r), reason: r.reason, volatility: o.volatility, life: o.life }]
+    }),
   }
 }

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { useDraft } from './useDraft'
 import { NumberField } from './FinanceStatements'
 import { appraise, rationCapital, emptyAppraisal, npv, irrLabel, type Appraisal, type Project, type ProjectResult } from '../core/calc/appraisal'
+import { optionKinds, optionSchema, amountLabel, appraiseOption, decisionText, type RealOption, type OptionKind } from '../core/calc/realOptions'
 
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const rate = z.number().finite().min(0).max(100)
@@ -36,6 +37,49 @@ function Flows({ project }: { project: Project }) {
     {project.flows.map((v, t) => <g key={t}><rect x={40 + t * w + w * 0.2} width={w * 0.6} y={Math.min(y(0), y(v))} height={Math.max(1, Math.abs(y(v) - y(0)))} fill={v < 0 ? '#ff978c' : '#65cdbe'} /><text x={40 + t * w + w / 2} y="170" textAnchor="middle" fill="#cbd5e1" fontSize="11">{t}</text></g>)}
     <polyline fill="none" stroke="#f1c57b" strokeWidth="2" points={pts.map((v, t) => (40 + t * w + w / 2) + ',' + y(v)).join(' ')} />
   </svg>
+}
+
+const optionNumbers: [keyof RealOption, string, string][] = [['life', 'Life', 'periods'], ['volatility', 'Volatility', '% a period'], ['riskFree', 'Risk-free rate', '% a period'], ['yield', 'Value lost or paid out', '% a period']]
+const kindNote: Record<OptionKind, string> = {
+  Defer: 'The right to invest the cost at any time within the life instead of now. Cash flow foregone while waiting is the value lost each period.',
+  Expand: 'The right to pay a cost to scale up the remaining project by a percentage.',
+  Contract: 'The right to scale down the remaining project by a percentage and save an amount.',
+  Abandon: 'The right to give up the remaining project for its salvage value.',
+}
+
+function RealOptions({ a, setA, project }: { a: Appraisal; setA: (a: Appraisal) => void; project: Project }) {
+  const all = a.options ?? []
+  const mine = all.filter(o => o.projectId === project.id)
+  const put = (o: RealOption) => setA({ ...a, options: all.map(x => x.id === o.id ? o : x) })
+  const add = () => setA({ ...a, options: [...all, { id: id(), projectId: project.id, kind: 'Defer', life: 2, volatility: 30, riskFree: 4, yield: 0, amount: Math.max(0, -project.flows[0]), scale: 0 }] })
+  return <div className={card + ' mt-4'}>
+    <div className="flex flex-wrap items-end gap-3"><h3 className="text-lg mr-auto">Real options · {project.name}</h3>
+      <button className="border rounded px-3 py-2 disabled:opacity-40" disabled={all.length >= 15} onClick={add}>Add real option</button></div>
+    <p className="text-slate-300 mt-1">Values the right to defer, expand, contract or abandon this project on a binomial lattice. Use it where management can act on new information within a stated period and the project's value is uncertain. Volatility, the risk-free rate and the value lost each period are your assumptions; Lumina does not estimate them.</p>
+    {!mine.length && <p className="mt-2 text-slate-400">No options on this project.</p>}
+    {mine.map(o => { const r = appraiseOption(o, project, a.discountRate); return <div key={o.id} className="border-t border-[#3b4c52] mt-3 pt-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="text-sm">Option<select className="block bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1" value={o.kind} onChange={e => { const kind = e.target.value as OptionKind; put({ ...o, kind, amount: kind === 'Defer' ? Math.max(0, -project.flows[0]) : o.amount, scale: kind === 'Expand' || kind === 'Contract' ? o.scale || 20 : 0 }) }}>{optionKinds.map(k => <option key={k}>{k}</option>)}</select></label>
+        {optionNumbers.map(([k, n, sfx]) => <div key={k} className="w-36"><NumberField label={n} suffix={sfx} value={o[k] as number} schema={optionSchema.shape[k]} onCommit={v => put({ ...o, [k]: v })} /></div>)}
+        <div className="w-36"><NumberField label={amountLabel[o.kind]} suffix="m" value={o.amount} schema={optionSchema.shape.amount} onCommit={v => put({ ...o, amount: v })} /></div>
+        {(o.kind === 'Expand' || o.kind === 'Contract') && <div className="w-36"><NumberField label={o.kind === 'Expand' ? 'Expand by' : 'Contract by'} suffix="%" value={o.scale} schema={optionSchema.shape.scale} onCommit={v => put({ ...o, scale: v })} /></div>}
+        <button className="text-rose-300 pb-2" onClick={() => setA({ ...a, options: all.filter(x => x.id !== o.id) })}>Remove</button>
+      </div>
+      <p className="text-xs text-slate-400 mt-1">{kindNote[o.kind]}</p>
+      {r.reason ? <p role="alert" className="text-amber-300 mt-2">{r.reason}</p> : <>
+        <dl className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-3">{[
+          ['Project value (PV after period 0)', money(r.value) + 'm'], ['Static NPV', money(r.staticNpv) + 'm'], [o.kind === 'Defer' ? 'Option to defer' : 'Option value', money(r.option) + 'm'],
+          ['Expanded NPV', money(r.expandedNpv) + 'm'], ['Lattice convergence', '±' + money(r.convergence, 3) + 'm'],
+        ].map(([n, v]) => <div key={n}><dt className="text-xs uppercase tracking-wider text-slate-400">{n}</dt><dd className="text-lg tabular-nums">{v}</dd></div>)}</dl>
+        <p className="mt-2">{decisionText(r)}</p>
+        <div className="relative overflow-x-auto mt-2"><table className="tabular-nums text-sm"><caption className="text-left text-slate-300">Option value by volatility</caption>
+          <thead><tr className="text-slate-300 whitespace-nowrap"><th className="text-left p-1">Volatility</th>{r.sensitivity.map(x => <th key={x.volatility} className="text-right p-1">{x.volatility}%</th>)}</tr></thead>
+          <tbody><tr className="border-t border-[#3b4c52]"><th scope="row" className="text-left p-1 font-normal">Option value (m)</th>{r.sensitivity.map(x => <td key={x.volatility} className="text-right p-1">{money(x.option)}</td>)}</tr></tbody></table></div>
+        {r.european !== null && <p className="text-xs text-slate-400 mt-1">Black–Scholes value if investment were allowed only at the end of the life: {money(r.european)}m. The lattice value is at least this, less rounding, because it also allows investing earlier.</p>}
+      </>}
+    </div> })}
+    <p className="text-xs text-slate-400 mt-3">Method: the underlying is the present value of the project's flows after period 0 at the {a.discountRate}% discount rate. A Cox–Ross–Rubinstein lattice of 200 steps with up move e^(σ√Δt) and risk-neutral probability (e^((r−q)Δt) − d) ÷ (u − d) is rolled back, taking the better of exercising and holding at every node. Convergence is the change with 400 steps. Expand, contract and abandon receive the project's payouts while held; defer does not. Expanded NPV is the option value for defer and static NPV plus the option for the others. One option is valued at a time; options on the same project interact and their values do not simply add.</p>
+  </div>
 }
 
 export default function FinanceAppraisal() {
@@ -93,7 +137,7 @@ export default function FinanceAppraisal() {
           <label className="text-sm grow">Project name<input className="block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1" value={current.name} maxLength={120} onChange={e => setProject({ ...current, name: e.target.value })} onBlur={() => { if (!current.name.trim()) setProject({ ...current, name: 'Untitled project' }) }} /></label>
           <button className="border rounded px-3 py-2 disabled:opacity-40" disabled={current.flows.length >= 31} onClick={() => setProject({ ...current, flows: [...current.flows, 0] })}>Add period</button>
           <button className="border rounded px-3 py-2 disabled:opacity-40" disabled={current.flows.length <= 2} onClick={() => setProject({ ...current, flows: current.flows.slice(0, -1) })}>Remove last period</button>
-          <button className="border rounded px-3 py-2 text-rose-300" onClick={() => { if (window.confirm('Delete ' + current.name + '?')) { setA({ ...a, projects: a.projects.filter(p => p.id !== current.id) }); setSelected(null) } }}>Delete project</button>
+          <button className="border rounded px-3 py-2 text-rose-300" onClick={() => { if (window.confirm('Delete ' + current.name + '?')) { setA({ ...a, projects: a.projects.filter(p => p.id !== current.id), options: (a.options ?? []).filter(o => o.projectId !== current.id) }); setSelected(null) } }}>Delete project</button>
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-11 gap-2 mt-3">{current.flows.map((v, t) => <NumberField key={current.id + t} label={'Period ' + t} value={v} schema={z.number().finite().min(-1e9).max(1e9)} onCommit={x => setProject({ ...current, flows: current.flows.map((f, j) => j === t ? x : f) })} />)}</div>
         {result.warnings.map(w => <p key={w} className="text-amber-300 mt-2">{w}</p>)}
@@ -107,6 +151,7 @@ export default function FinanceAppraisal() {
           <figure><figcaption className="text-sm mb-1">NPV profile: NPV against discount rate</figcaption><Profile project={current} result={result} discountRate={a.discountRate} />{result.irr.rates.some(r => r < 0 || r >= 200) && <p className="text-xs text-slate-400">NPV is also zero at {result.irr.rates.filter(r => r < 0 || r >= 200).map(r => r.toFixed(1) + '%').join(', ')}, outside the charted range.</p>}</figure>
         </div>
       </div>}
+      {current && <RealOptions a={a} setA={setA} project={current} />}
     </>}
     <details className="mt-4 text-xs text-slate-400"><summary className="cursor-pointer">Formulas and conventions</summary>
       <ul className="list-disc ml-5 mt-2 space-y-1">
