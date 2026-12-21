@@ -132,6 +132,21 @@ export type Periods = z.infer<typeof periodsSchema>
 
 export const defaultPeriods = (): Periods => ({ view: 'Annual', yearStart: 1, seasonality: Array<number>(12).fill(1), dividendMonth: 12, source: null })
 
+export const rangeKeys = ['growth', 'grossMargin', 'opexPct', 'capexPct'] as const
+export type RangeKey = typeof rangeKeys[number]
+const rangeSchema = z.object({ low: z.number().finite().min(-50).max(0), high: z.number().finite().min(0).max(50) }).nullable()
+export const analysisSchema = z.object({
+  metric: z.enum(['Enterprise value', 'Final-year cash']),
+  flexPoints: z.number().finite().min(0.1).max(20),
+  flexAmount: z.number().finite().min(1).max(50),
+  flexDays: z.number().finite().min(1).max(90),
+  runs: z.number().int().min(100).max(2000),
+  seed: z.number().int().min(1).max(1e9),
+  ranges: z.object({ growth: rangeSchema, grossMargin: rangeSchema, opexPct: rangeSchema, capexPct: rangeSchema }),
+})
+export type Analysis = z.infer<typeof analysisSchema>
+export const defaultAnalysis = (): Analysis => ({ metric: 'Enterprise value', flexPoints: 2, flexAmount: 10, flexDays: 10, runs: 500, seed: 1, ranges: { growth: null, grossMargin: null, opexPct: null, capexPct: null } })
+
 export const statementsSchema = z.object({
   currency: z.enum(currencies),
   firstYear: z.number().int().min(1990).max(2100),
@@ -146,6 +161,7 @@ export const statementsSchema = z.object({
   revolver: revolverSchema.nullable().default(null),
   covenants: covenantsSchema.default({ maxLeverage: null, minInterestCover: null }),
   periods: periodsSchema.default(defaultPeriods()),
+  analysis: analysisSchema.default(defaultAnalysis()),
 }).superRefine((m, ctx) => {
   const seen = new Set<string>()
   m.fx.forEach((f, i) => {
@@ -183,13 +199,13 @@ export function sampleStatements(firstYear = new Date().getFullYear() + 1): Stat
       Upside: { growth: 3, grossMargin: 2, opexPct: 0, capexPct: 0 },
       Custom: { growth: 0, grossMargin: 0, opexPct: 0, capexPct: 0 },
     },
-    units: [], fx: [], tranches: [], revolver: null, covenants: { maxLeverage: null, minInterestCover: null }, periods: defaultPeriods(),
+    units: [], fx: [], tranches: [], revolver: null, covenants: { maxLeverage: null, minInterestCover: null }, periods: defaultPeriods(), analysis: defaultAnalysis(),
   }
 }
 
 /** Fields added after the first release, filled for drafts saved before them. */
 export function withStructure(m: StatementsModel): StatementsModel {
-  return { ...m, units: m.units ?? [], fx: m.fx ?? [], tranches: m.tranches ?? [], revolver: m.revolver ?? null, covenants: m.covenants ?? { maxLeverage: null, minInterestCover: null }, periods: m.periods ?? defaultPeriods() }
+  return { ...m, units: m.units ?? [], fx: m.fx ?? [], tranches: m.tranches ?? [], revolver: m.revolver ?? null, covenants: m.covenants ?? { maxLeverage: null, minInterestCover: null }, periods: m.periods ?? defaultPeriods(), analysis: m.analysis ?? defaultAnalysis() }
 }
 
 /** True when term debt comes from tranches rather than the single opening debt figure. */
@@ -277,6 +293,11 @@ export interface StatementYear {
   currentRatio: number | null
   cashConversionDays: number
   interestCover: number | null
+  /** EBIT after tax at the stated rate (losses untaxed), as used for free cash flow. */
+  nopat: number
+  /** Opening receivables and inventory less payables, plus opening PP&E. */
+  investedCapital: number
+  variableOpex: number
   // Business units, translated into the reporting currency
   segments: SegmentYear[]
   /** Revenue less revenue at first-year exchange rates. */
@@ -349,7 +370,17 @@ export interface StatementsResult {
 export interface RunOptions {
   /** Percent change applied to every foreign exchange rate, for sensitivity. */
   fxShock?: number
+  /** Amounts added to drivers after the scenario, for sensitivity; growth, margin and variable costs also move every business unit. */
+  flex?: Partial<Record<keyof Drivers, number>>
 }
+
+/** Valid range of each driver, used to keep flexed drivers meaningful. */
+export const driverBounds: Record<keyof Drivers, [number, number]> = {
+  revenue: [0, Infinity], growth: [-100, Infinity], grossMargin: [-Infinity, 100], opexPct: [0, Infinity], fixedOpex: [0, Infinity],
+  depreciationPct: [0, 100], capexPct: [0, Infinity], receivableDays: [0, 365], inventoryDays: [0, 365], payableDays: [0, 365],
+  taxRate: [0, 100], interestRate: [0, Infinity], cashRate: [0, Infinity], repayment: [0, Infinity], payout: [0, 100], wacc: [0.1, Infinity], terminalGrowth: [-Infinity, Infinity],
+}
+const clamp = (k: keyof Drivers, v: number) => Math.min(driverBounds[k][1], Math.max(driverBounds[k][0], v))
 
 export const TOLERANCE = 1e-6
 
@@ -393,7 +424,10 @@ const ratio = (n: number, d: number) => (Math.abs(d) < TOLERANCE ? null : n / d)
 
 export function runStatements(input: StatementsModel, scenario: ScenarioName = input.scenario, opts: RunOptions = {}): StatementsResult {
   const model = withStructure(input)
-  const d = driversFor(model, scenario)
+  const flex = opts.flex ?? {}
+  const d0 = driversFor(model, scenario)
+  const d: Drivers = { ...d0 }
+  for (const [k, v] of Object.entries(flex) as [keyof Drivers, number][]) d[k] = clamp(k, d0[k] + v)
   const a = scenario === 'Base' ? null : model.adjustments[scenario]
   const o = modelOpening(model)
   const openDiff = openingDifference(o)
@@ -413,7 +447,11 @@ export function runStatements(input: StatementsModel, scenario: ScenarioName = i
   if (rv && rv.opening > rv.limit + TOLERANCE) warnings.push(`The revolving facility opens ${rv.opening.toFixed(2)}m drawn, above its ${rv.limit.toFixed(2)}m limit.`)
 
   // Business units
-  const units = model.units.map(u => a ? { ...u, growth: u.growth + a.growth, grossMargin: u.grossMargin + a.grossMargin, opexPct: Math.max(0, u.opexPct + a.opexPct) } : u)
+  const fg = flex.growth ?? 0, fm = flex.grossMargin ?? 0, fo = flex.opexPct ?? 0
+  const units = model.units.map(u => ({ ...u,
+    growth: clamp('growth', u.growth + (a?.growth ?? 0) + fg),
+    grossMargin: clamp('grossMargin', u.grossMargin + (a?.grossMargin ?? 0) + fm),
+    opexPct: Math.max(0, u.opexPct + (a?.opexPct ?? 0) + fo) }))
   const localRev = units.map(u => u.revenue)
   const missingRate = new Set<string>(), carriedRate = new Set<string>()
 
@@ -519,6 +557,7 @@ export function runStatements(input: StatementsModel, scenario: ScenarioName = i
       currentRatio: ratio(closingCash + receivables + inventory, payables),
       cashConversionDays: d.receivableDays + d.inventoryDays - d.payableDays,
       interestCover: interestExpense > TOLERANCE ? ebitda / interestExpense : null,
+      nopat, investedCapital, variableOpex,
       segments, currencyEffect,
       covenants: covenantTests(model.covenants, ebitda, debt - closingCash, interestExpense),
     })
@@ -585,6 +624,7 @@ export interface StatementsSummary {
   maturities: { name: string; maturity: number | null; afterHorizon: number }[]
   /** Set when the forecast is phased into quarters or months. */
   periods?: PeriodSummary | null
+  analysis?: import('./sensitivity').AnalysisSummary
 }
 
 export interface PeriodSummary {

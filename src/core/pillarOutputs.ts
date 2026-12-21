@@ -15,6 +15,7 @@ import { summariseDiagnosis, diagnosisUsed, type Diagnosis, type DiagnosisSummar
 import { summarisePortfolio, type Portfolio, type PortfolioSummary } from './calc/options'
 import { summariseStatements, type StatementsModel, type StatementsSummary } from './calc/statements'
 import { summarisePeriods } from './calc/periods'
+import { summariseAnalysis } from './calc/sensitivity'
 import { summariseAppraisal, type Appraisal, type AppraisalSummary } from './calc/appraisal'
 import { summariseLedger, type Ledger, type LedgerSummary } from './calc/ledger'
 import { runFinanceModel, financeInputsFromArray, financeDefaults, type FinanceInputs, type FinanceResult } from './calc/finance'
@@ -130,7 +131,7 @@ export function deriveOutput(pillar: Pillar, values: Record<string, unknown>, as
   return {
     pillar, inputs, result: runFinanceModel(inputs),
     dcfUsed: raw.some((v, i) => v !== financeDefaults[i]),
-    statements: statements ? { ...summariseStatements(statements), periods: summarisePeriods(statements) } : null,
+    statements: statements ? { ...summariseStatements(statements), periods: summarisePeriods(statements), analysis: summariseAnalysis(statements) } : null,
     appraisal: appraisal.projects.length ? summariseAppraisal(appraisal) : null,
     actuals: ledger && ledger.balances.length ? summariseLedger(ledger) : null,
   }
