@@ -12,8 +12,17 @@
  * - Tax is charged on profit before tax after using losses carried forward.
  * - Dividends are a payout percentage of positive net income.
  * - Receivables are measured on revenue; inventory and payables on cost of sales.
- * - No revolving facility: a negative closing cash balance is reported as a
- *   funding shortfall rather than silently financed.
+ * - Debt is either one amortising balance (the original drivers) or a set of
+ *   tranches, each amortising or bullet, repaid in full in its maturity year.
+ * - An optional revolving facility draws to hold cash at its minimum and is
+ *   repaid from any surplus, within its limit. Without one, or once its limit
+ *   is used, a negative closing cash balance is reported as a funding shortfall.
+ * - Business units forecast revenue, gross margin and variable costs in their
+ *   own currency. Each year's flows are translated at that year's rate into
+ *   the reporting currency. The balance sheet is held in the reporting
+ *   currency, so translation differences on foreign net assets are not modelled.
+ * - Covenants are tested at each year end on the definitions stated here:
+ *   net debt to EBITDA and EBITDA to interest expense.
  *
  * Checks are computed, not assumed: the balance check compares total assets
  * with total liabilities and equity, and the cash reconciliation compares the
@@ -69,6 +78,46 @@ export const adjustmentSchema = z.object({
   capexPct: pct(-100, 100),
 })
 
+const currencyCode = z.string().regex(/^[A-Z]{3}$/, 'Use a three-letter currency code')
+const label = z.string().trim().min(1).max(60)
+const year = z.number().int().min(1990).max(2150)
+
+export const unitSchema = z.object({
+  name: label,
+  currency: currencyCode,
+  revenue: nonNegative,
+  growth: pct(-50, 100),
+  grossMargin: pct(-100, 100),
+  opexPct: pct(0, 200),
+})
+
+/** Units of reporting currency per one unit of the named currency, one rate per forecast year. */
+export const fxSchema = z.object({
+  currency: currencyCode,
+  rates: z.array(z.number().finite().positive().max(1e6)).max(10),
+})
+
+export const trancheSchema = z.object({
+  name: label,
+  opening: nonNegative,
+  rate: pct(0, 50),
+  profile: z.enum(['Amortising', 'Bullet']),
+  annual: nonNegative,
+  maturity: year,
+})
+
+export const revolverSchema = z.object({
+  limit: nonNegative,
+  opening: nonNegative,
+  rate: pct(0, 50),
+  minCash: nonNegative,
+})
+
+export const covenantsSchema = z.object({
+  maxLeverage: z.number().finite().positive().max(50).nullable(),
+  minInterestCover: z.number().finite().positive().max(50).nullable(),
+})
+
 export const statementsSchema = z.object({
   currency: z.enum(currencies),
   firstYear: z.number().int().min(1990).max(2100),
@@ -77,12 +126,29 @@ export const statementsSchema = z.object({
   opening: openingSchema,
   drivers: driversSchema,
   adjustments: z.object({ Downside: adjustmentSchema, Upside: adjustmentSchema, Custom: adjustmentSchema }),
+  units: z.array(unitSchema).max(8).default([]),
+  fx: z.array(fxSchema).max(8).default([]),
+  tranches: z.array(trancheSchema).max(8).default([]),
+  revolver: revolverSchema.nullable().default(null),
+  covenants: covenantsSchema.default({ maxLeverage: null, minInterestCover: null }),
+}).superRefine((m, ctx) => {
+  const seen = new Set<string>()
+  m.fx.forEach((f, i) => {
+    if (f.currency === m.currency) ctx.addIssue({ code: 'custom', path: ['fx', i, 'currency'], message: 'The reporting currency needs no exchange rate' })
+    if (seen.has(f.currency)) ctx.addIssue({ code: 'custom', path: ['fx', i, 'currency'], message: 'Duplicate currency' })
+    seen.add(f.currency)
+  })
 })
 
 export type Opening = z.infer<typeof openingSchema>
 export type Drivers = z.infer<typeof driversSchema>
 export type Adjustment = z.infer<typeof adjustmentSchema>
 export type StatementsModel = z.infer<typeof statementsSchema>
+export type BusinessUnit = z.infer<typeof unitSchema>
+export type FxRate = z.infer<typeof fxSchema>
+export type Tranche = z.infer<typeof trancheSchema>
+export type Revolver = z.infer<typeof revolverSchema>
+export type Covenants = z.infer<typeof covenantsSchema>
 
 /** Illustrative starting values. The page labels them as such until the user changes them. */
 export function sampleStatements(firstYear = new Date().getFullYear() + 1): StatementsModel {
@@ -102,7 +168,42 @@ export function sampleStatements(firstYear = new Date().getFullYear() + 1): Stat
       Upside: { growth: 3, grossMargin: 2, opexPct: 0, capexPct: 0 },
       Custom: { growth: 0, grossMargin: 0, opexPct: 0, capexPct: 0 },
     },
+    units: [], fx: [], tranches: [], revolver: null, covenants: { maxLeverage: null, minInterestCover: null },
   }
+}
+
+/** Fields added after the first release, filled for drafts saved before them. */
+export function withStructure(m: StatementsModel): StatementsModel {
+  return { ...m, units: m.units ?? [], fx: m.fx ?? [], tranches: m.tranches ?? [], revolver: m.revolver ?? null, covenants: m.covenants ?? { maxLeverage: null, minInterestCover: null } }
+}
+
+/** True when term debt comes from tranches rather than the single opening debt figure. */
+export function scheduledDebt(m: StatementsModel): boolean {
+  return withStructure(m).tranches.length > 0
+}
+
+/** Opening term debt: the tranches' total, or the single opening figure when there are none. */
+export function openingTermDebt(m: StatementsModel): number {
+  const s = withStructure(m)
+  return s.tranches.length ? s.tranches.reduce((a, t) => a + t.opening, 0) : s.opening.debt
+}
+
+/** The opening balance sheet the model runs from: debt is term debt plus any revolver drawn at the start. */
+export function modelOpening(m: StatementsModel): Opening {
+  const s = withStructure(m)
+  if (!s.tranches.length && !s.revolver) return s.opening
+  return { ...s.opening, debt: openingTermDebt(s) + (s.revolver?.opening ?? 0) }
+}
+
+export interface RateLookup { rate: number | null; carried: boolean }
+
+/** The rate for a currency in forecast year index t; years beyond the last rate entered carry it forward. */
+export function rateFor(m: StatementsModel, currency: string, t: number, shock = 0): RateLookup {
+  if (currency === m.currency) return { rate: 1, carried: false }
+  const f = withStructure(m).fx.find(x => x.currency === currency)
+  if (!f || !f.rates.length) return { rate: null, carried: false }
+  const carried = t >= f.rates.length
+  return { rate: f.rates[Math.min(t, f.rates.length - 1)] * (1 + shock / 100), carried }
 }
 
 export interface StatementYear {
@@ -130,6 +231,8 @@ export interface StatementYear {
   totalAssets: number
   payables: number
   debt: number
+  termDebt: number
+  revolver: number
   shareCapital: number
   retainedEarnings: number
   totalLiabilitiesAndEquity: number
@@ -141,6 +244,7 @@ export interface StatementYear {
   capex: number
   investingCashFlow: number
   debtRepayment: number
+  revolverDraw: number
   financingCashFlow: number
   netCashFlow: number
   openingCash: number
@@ -157,6 +261,46 @@ export interface StatementYear {
   netDebtToEbitda: number | null
   currentRatio: number | null
   cashConversionDays: number
+  interestCover: number | null
+  // Business units, translated into the reporting currency
+  segments: SegmentYear[]
+  /** Revenue less revenue at first-year exchange rates. */
+  currencyEffect: number
+  covenants: CovenantTest[]
+}
+
+export interface SegmentYear {
+  name: string
+  currency: string
+  rate: number | null
+  rateCarried: boolean
+  localRevenue: number
+  revenue: number | null
+  grossProfit: number | null
+  contribution: number | null
+}
+
+export type CovenantStatus = 'Pass' | 'Breach' | 'Not tested'
+export interface CovenantTest {
+  test: 'Net debt to EBITDA' | 'Interest cover'
+  limit: number
+  actual: number | null
+  status: CovenantStatus
+  /** Fall in EBITDA, in percent, that would bring the test to its limit. Null when not meaningful. */
+  headroom: number | null
+}
+
+export interface DebtLine {
+  name: string
+  kind: 'Amortising' | 'Bullet' | 'Revolving'
+  rate: number
+  maturity: number | null
+  opening: number
+  repayments: number[]
+  closing: number[]
+  interest: number[]
+  /** Balance still outstanding at the end of the horizon. */
+  afterHorizon: number
 }
 
 export interface Valuation {
@@ -181,7 +325,15 @@ export interface StatementsResult {
   reconciles: boolean
   shortfallYears: number[]
   valuation: Valuation
+  debt: DebtLine[]
+  breaches: { test: CovenantTest['test']; years: number[] }[]
+  revolverPeak: number
   warnings: string[]
+}
+
+export interface RunOptions {
+  /** Percent change applied to every foreign exchange rate, for sensitivity. */
+  fxShock?: number
 }
 
 export const TOLERANCE = 1e-6
@@ -198,28 +350,99 @@ export function driversFor(model: StatementsModel, scenario: ScenarioName = mode
   }
 }
 
+export function covenantTests(c: Covenants, ebitda: number, netDebt: number, interest: number): CovenantTest[] {
+  const out: CovenantTest[] = []
+  if (c.maxLeverage !== null) {
+    const limit = c.maxLeverage
+    if (ebitda > TOLERANCE) {
+      const actual = netDebt / ebitda
+      out.push({ test: 'Net debt to EBITDA', limit, actual, status: actual <= limit + TOLERANCE ? 'Pass' : 'Breach', headroom: netDebt > 0 ? (1 - netDebt / limit / ebitda) * 100 : null })
+    } else out.push({ test: 'Net debt to EBITDA', limit, actual: null, status: netDebt > TOLERANCE ? 'Breach' : 'Pass', headroom: null })
+  }
+  if (c.minInterestCover !== null) {
+    const limit = c.minInterestCover
+    if (interest <= TOLERANCE) out.push({ test: 'Interest cover', limit, actual: null, status: 'Not tested', headroom: null })
+    else {
+      const actual = ebitda / interest
+      out.push({ test: 'Interest cover', limit, actual, status: actual >= limit - TOLERANCE ? 'Pass' : 'Breach', headroom: ebitda > TOLERANCE ? (1 - limit * interest / ebitda) * 100 : null })
+    }
+  }
+  return out
+}
+
 export function openingDifference(o: Opening): number {
   return o.cash + o.receivables + o.inventory + o.ppe - (o.payables + o.debt + o.shareCapital + o.retainedEarnings)
 }
 
 const ratio = (n: number, d: number) => (Math.abs(d) < TOLERANCE ? null : n / d)
 
-export function runStatements(model: StatementsModel, scenario: ScenarioName = model.scenario): StatementsResult {
+export function runStatements(input: StatementsModel, scenario: ScenarioName = input.scenario, opts: RunOptions = {}): StatementsResult {
+  const model = withStructure(input)
   const d = driversFor(model, scenario)
-  const o = model.opening
+  const a = scenario === 'Base' ? null : model.adjustments[scenario]
+  const o = modelOpening(model)
   const openDiff = openingDifference(o)
+  const warnings: string[] = []
   const years: StatementYear[] = []
+  const shock = opts.fxShock ?? 0
+
+  // Debt: tranches, or the original single amortising balance
+  const scheduled = scheduledDebt(model)
+  const tranches: Tranche[] = scheduled ? model.tranches
+    : [{ name: 'Debt', opening: openingTermDebt(model), rate: d.interestRate, profile: 'Amortising', annual: d.repayment, maturity: 9999 }]
+  const debtLines: DebtLine[] = tranches.map(t => ({ name: t.name, kind: t.profile, rate: t.rate, maturity: scheduled ? t.maturity : null, opening: t.opening, repayments: [], closing: [], interest: [], afterHorizon: 0 }))
+  const rv = model.revolver
+  const rvLine: DebtLine | null = rv ? { name: 'Revolving facility', kind: 'Revolving', rate: rv.rate, maturity: null, opening: rv.opening, repayments: [], closing: [], interest: [], afterHorizon: 0 } : null
+  let trancheBal = tranches.map(t => t.opening)
+  let rvBal = rv?.opening ?? 0
+  if (rv && rv.opening > rv.limit + TOLERANCE) warnings.push(`The revolving facility opens ${rv.opening.toFixed(2)}m drawn, above its ${rv.limit.toFixed(2)}m limit.`)
+
+  // Business units
+  const units = model.units.map(u => a ? { ...u, growth: u.growth + a.growth, grossMargin: u.grossMargin + a.grossMargin, opexPct: Math.max(0, u.opexPct + a.opexPct) } : u)
+  const localRev = units.map(u => u.revenue)
+  const missingRate = new Set<string>(), carriedRate = new Set<string>()
+
   let prev = { cash: o.cash, receivables: o.receivables, inventory: o.inventory, ppe: o.ppe, payables: o.payables, debt: o.debt, retainedEarnings: o.retainedEarnings, revenue: d.revenue }
   let losses = 0
   for (let t = 0; t < model.horizon; t++) {
-    const revenue = prev.revenue * (1 + d.growth / 100)
-    const costOfSales = revenue * (1 - d.grossMargin / 100)
+    const year = model.firstYear + t
+    let revenue: number, costOfSales: number, variableOpex: number, currencyEffect = 0
+    const segments: SegmentYear[] = []
+    if (units.length) {
+      revenue = 0; costOfSales = 0; variableOpex = 0
+      units.forEach((u, i) => {
+        localRev[i] = localRev[i] * (1 + u.growth / 100)
+        const { rate, carried } = rateFor(model, u.currency, t, shock)
+        if (rate === null) { missingRate.add(u.currency); segments.push({ name: u.name, currency: u.currency, rate: null, rateCarried: false, localRevenue: localRev[i], revenue: null, grossProfit: null, contribution: null }); return }
+        if (carried) carriedRate.add(u.currency + ' ' + year)
+        const rev = localRev[i] * rate, gp = rev * u.grossMargin / 100, vo = rev * u.opexPct / 100
+        revenue += rev; costOfSales += rev - gp; variableOpex += vo
+        currencyEffect += localRev[i] * (rate - (rateFor(model, u.currency, 0, shock).rate as number))
+        segments.push({ name: u.name, currency: u.currency, rate, rateCarried: carried, localRevenue: localRev[i], revenue: rev, grossProfit: gp, contribution: gp - vo })
+      })
+    } else {
+      revenue = prev.revenue * (1 + d.growth / 100)
+      costOfSales = revenue * (1 - d.grossMargin / 100)
+      variableOpex = revenue * d.opexPct / 100
+    }
     const grossProfit = revenue - costOfSales
-    const opex = revenue * d.opexPct / 100 + d.fixedOpex
+    const opex = variableOpex + d.fixedOpex
     const ebitda = grossProfit - opex
     const depreciation = prev.ppe * d.depreciationPct / 100
     const ebit = ebitda - depreciation
-    const interestExpense = prev.debt * d.interestRate / 100
+
+    // Interest on opening balances; scheduled repayments
+    let interestExpense = 0, debtRepayment = 0
+    trancheBal = trancheBal.map((bal, i) => {
+      const tr = tranches[i]
+      const interest = bal * tr.rate / 100
+      const due = year >= tr.maturity ? bal : tr.profile === 'Amortising' ? Math.min(tr.annual, bal) : 0
+      interestExpense += interest; debtRepayment += due
+      debtLines[i].interest.push(interest); debtLines[i].repayments.push(due); debtLines[i].closing.push(bal - due)
+      return bal - due
+    })
+    const rvInterest = rv ? rvBal * rv.rate / 100 : 0
+    interestExpense += rvInterest
     const interestIncome = Math.max(0, prev.cash) * d.cashRate / 100
     const profitBeforeTax = ebit - interestExpense + interestIncome
     const used = profitBeforeTax > 0 ? Math.min(losses, profitBeforeTax) : 0
@@ -233,8 +456,6 @@ export function runStatements(model: StatementsModel, scenario: ScenarioName = m
     const payables = costOfSales * d.payableDays / 365
     const capex = revenue * d.capexPct / 100
     const ppe = prev.ppe + capex - depreciation
-    const debtRepayment = Math.min(d.repayment, prev.debt)
-    const debt = prev.debt - debtRepayment
     const retainedEarnings = prev.retainedEarnings + netIncome - dividends
 
     const changeReceivables = receivables - prev.receivables
@@ -242,7 +463,19 @@ export function runStatements(model: StatementsModel, scenario: ScenarioName = m
     const changePayables = payables - prev.payables
     const operatingCashFlow = netIncome + depreciation - changeReceivables - changeInventory + changePayables
     const investingCashFlow = -capex
-    const financingCashFlow = -debtRepayment - dividends
+    const beforeRevolver = prev.cash + operatingCashFlow + investingCashFlow - debtRepayment - dividends
+
+    // Revolver draws to hold minimum cash and is repaid from surplus, within its limit
+    let revolverDraw = 0
+    if (rv) {
+      const need = rv.minCash - beforeRevolver
+      revolverDraw = need > 0 ? Math.max(0, Math.min(need, rv.limit - rvBal)) : rvBal > 0 ? Math.max(need, -rvBal) : 0
+      rvBal += revolverDraw
+      rvLine?.interest.push(rvInterest); rvLine?.repayments.push(Math.max(0, -revolverDraw)); rvLine?.closing.push(rvBal)
+    }
+    const termDebt = trancheBal.reduce((x, v) => x + v, 0)
+    const debt = termDebt + rvBal
+    const financingCashFlow = -debtRepayment + revolverDraw - dividends
     const netCashFlow = operatingCashFlow + investingCashFlow + financingCashFlow
     const closingCash = prev.cash + netCashFlow
 
@@ -255,13 +488,13 @@ export function runStatements(model: StatementsModel, scenario: ScenarioName = m
     const investedCapital = prev.receivables + prev.inventory - prev.payables + prev.ppe
 
     years.push({
-      year: model.firstYear + t,
+      year,
       revenue, costOfSales, grossProfit, opex, ebitda, depreciation, ebit, interestExpense, interestIncome,
       profitBeforeTax, tax, netIncome, dividends, lossesCarriedForward: losses,
       cash: closingCash, receivables, inventory, ppe, totalAssets,
-      payables, debt, shareCapital: o.shareCapital, retainedEarnings, totalLiabilitiesAndEquity,
+      payables, debt, termDebt, revolver: rvBal, shareCapital: o.shareCapital, retainedEarnings, totalLiabilitiesAndEquity,
       changeReceivables, changeInventory, changePayables, operatingCashFlow, capex, investingCashFlow,
-      debtRepayment, financingCashFlow, netCashFlow, openingCash: prev.cash, closingCash, freeCashFlow,
+      debtRepayment, revolverDraw, financingCashFlow, netCashFlow, openingCash: prev.cash, closingCash, freeCashFlow,
       balanceCheck: totalAssets - totalLiabilitiesAndEquity,
       cashReconciliation: impliedCash - closingCash,
       grossMarginPct: ratio(grossProfit * 100, revenue),
@@ -270,10 +503,17 @@ export function runStatements(model: StatementsModel, scenario: ScenarioName = m
       netDebtToEbitda: ebitda > TOLERANCE ? (debt - closingCash) / ebitda : null,
       currentRatio: ratio(closingCash + receivables + inventory, payables),
       cashConversionDays: d.receivableDays + d.inventoryDays - d.payableDays,
+      interestCover: interestExpense > TOLERANCE ? ebitda / interestExpense : null,
+      segments, currencyEffect,
+      covenants: covenantTests(model.covenants, ebitda, debt - closingCash, interestExpense),
     })
     prev = { cash: closingCash, receivables, inventory, ppe, payables, debt, retainedEarnings, revenue }
   }
-
+  debtLines.forEach((l, i) => { l.afterHorizon = trancheBal[i] })
+  if (rvLine) rvLine.afterHorizon = rvBal
+  const debt = rvLine ? [...debtLines, rvLine] : debtLines
+  if (missingRate.size) warnings.push(`No exchange rate entered for ${[...missingRate].join(', ')}, so ${units.filter(u => missingRate.has(u.currency)).map(u => u.name).join(', ')} ${units.filter(u => missingRate.has(u.currency)).length > 1 ? 'are' : 'is'} left out of the forecast.`)
+  if (carriedRate.size) warnings.push(`Exchange rates carried forward from the last year entered: ${[...carriedRate].join(', ')}.`)
   const q = d.wacc / 100
   const explicitValue = years.reduce((a, y, j) => a + y.freeCashFlow / (1 + q) ** (j + 1), 0)
   const last = years[years.length - 1]
@@ -290,15 +530,17 @@ export function runStatements(model: StatementsModel, scenario: ScenarioName = m
   const shortfallYears = years.filter(y => y.closingCash < -TOLERANCE).map(y => y.year)
   const balances = Math.abs(openDiff) < 0.005 && years.every(y => Math.abs(y.balanceCheck) < TOLERANCE)
   const reconciles = years.every(y => Math.abs(y.cashReconciliation) < TOLERANCE)
-  const warnings: string[] = []
-  if (Math.abs(openDiff) >= 0.005) warnings.push(`Opening balance sheet is out by ${openDiff.toFixed(2)}m (assets less liabilities and equity). Correct the opening position before relying on the forecast.`)
-  if (shortfallYears.length) warnings.push(`Cash falls below zero in ${shortfallYears.join(', ')}. The model has no revolving facility, so this is a funding shortfall to be financed.`)
+  const breaches = (['Net debt to EBITDA', 'Interest cover'] as const).map(test => ({ test, years: years.filter(y => y.covenants.some(c => c.test === test && c.status === 'Breach')).map(y => y.year) })).filter(b => b.years.length)
+  const revolverPeak = years.reduce((x, y) => Math.max(x, y.revolver), rv?.opening ?? 0)
+  if (Math.abs(openDiff) >= 0.005) warnings.push(`Opening balance sheet is out by ${openDiff.toFixed(2)}m (assets less liabilities and equity)${scheduled ? ', with opening debt taken from the debt schedule' : model.revolver ? ', including the revolver drawn at the start' : ''}. Correct the opening position before relying on the forecast.`)
+  if (shortfallYears.length) warnings.push(`Cash falls below zero in ${shortfallYears.join(', ')}. ${rv ? 'The revolving facility is fully drawn' : 'The model has no revolving facility'}, so this is a funding shortfall to be financed.`)
+  for (const b of breaches) warnings.push(`${b.test} covenant breached in ${b.years.join(', ')}.`)
   if (terminalValue === null) warnings.push('Terminal value is undefined because the cost of capital does not exceed terminal growth.')
   else if (last && last.freeCashFlow < 0) warnings.push('Final-year free cash flow is negative, so the terminal value is negative.')
   if (valuation.terminalShare !== null && valuation.terminalShare > 75) warnings.push(`Terminal value is ${valuation.terminalShare.toFixed(0)}% of enterprise value, so the valuation rests mainly on the terminal assumptions.`)
   if (d.grossMargin < 0) warnings.push('Gross margin is negative in this scenario.')
 
-  return { scenario, drivers: d, years, openingDifference: openDiff, balances, reconciles, shortfallYears, valuation, warnings }
+  return { scenario, drivers: d, years, openingDifference: openDiff, balances, reconciles, shortfallYears, valuation, debt, breaches, revolverPeak, warnings }
 }
 
 export interface StatementsSummary {
@@ -319,6 +561,13 @@ export interface StatementsSummary {
   shortfallYears: number[]
   warnings: string[]
   freeCashFlow: { year: number; value: number }[]
+  units: number
+  /** Final-year revenue by currency, in the reporting currency, largest first. */
+  revenueByCurrency: { currency: string; revenue: number }[]
+  breaches: { test: string; years: number[] }[]
+  revolverPeak: number | null
+  /** Scheduled term debt repaid within the horizon, and still outstanding after it. */
+  maturities: { name: string; maturity: number | null; afterHorizon: number }[]
 }
 
 export function summariseStatements(model: StatementsModel): StatementsSummary {
@@ -332,5 +581,17 @@ export function summariseStatements(model: StatementsModel): StatementsSummary {
     balances: r.balances, reconciles: r.reconciles, openingDifference: r.openingDifference,
     shortfallYears: r.shortfallYears, warnings: r.warnings,
     freeCashFlow: r.years.map(y => ({ year: y.year, value: y.freeCashFlow })),
+    units: withStructure(model).units.length,
+    revenueByCurrency: currencyMix(last),
+    breaches: r.breaches,
+    revolverPeak: withStructure(model).revolver ? r.revolverPeak : null,
+    maturities: scheduledDebt(model) ? r.debt.filter(l => l.kind !== 'Revolving').map(l => ({ name: l.name, maturity: l.maturity, afterHorizon: l.afterHorizon })) : [],
   }
+}
+
+/** Revenue in one forecast year grouped by the currency it is earned in. */
+export function currencyMix(y: StatementYear): { currency: string; revenue: number }[] {
+  const m = new Map<string, number>()
+  for (const s of y.segments) if (s.revenue !== null) m.set(s.currency, (m.get(s.currency) ?? 0) + s.revenue)
+  return [...m].map(([currency, revenue]) => ({ currency, revenue })).sort((a, b) => b.revenue - a.revenue)
 }

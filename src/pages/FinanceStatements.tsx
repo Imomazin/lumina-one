@@ -1,34 +1,18 @@
 import { useState } from 'react'
+import { NumberField } from './NumberField'
+import { StructureInputs, StructureOutputs } from './FinanceStructure'
 import { useDraft } from './useDraft'
 import {
-  runStatements, sampleStatements, openingDifference, scenarioNames, currencies, driversSchema, openingSchema, adjustmentSchema,
+  runStatements, sampleStatements, openingDifference, withStructure, modelOpening, scheduledDebt, scenarioNames, currencies, driversSchema, openingSchema, adjustmentSchema,
   type StatementsModel, type StatementYear, type ScenarioName, type Drivers, type Opening, type Adjustment,
 } from '../core/calc/statements'
-import { z, type ZodTypeAny } from 'zod'
+import { z } from 'zod'
 
 const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1 tabular-nums'
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const fmt = (v: number | null, dp = 1) => v === null ? 'n/a' : Math.abs(v) < 0.05 && dp === 1 ? '0.0' : v < 0 ? '(' + Math.abs(v).toFixed(dp) + ')' : v.toFixed(dp)
 
-/** Text-backed number input that only commits values its schema accepts. */
-export function NumberField({ label, value, schema, onCommit, suffix, hideLabel }: { label: string; value: number; schema: ZodTypeAny; onCommit: (v: number) => void; suffix?: string; hideLabel?: boolean }) {
-  const [text, setText] = useState(String(value))
-  const [error, setError] = useState('')
-  const [last, setLast] = useState(value)
-  if (value !== last) { setLast(value); setText(String(value)); setError('') }
-  return <label className="text-sm block"><span className={hideLabel ? 'sr-only' : ''}>{label}</span>{suffix && <span className="text-slate-400"> ({suffix})</span>}
-    <input inputMode="decimal" className={input + (error ? ' border-rose-400' : '')} value={text} aria-invalid={!!error}
-      onChange={e => {
-        setText(e.target.value)
-        const n = Number(e.target.value)
-        if (e.target.value.trim() === '' || !Number.isFinite(n)) { setError('Enter a number'); return }
-        const ok = schema.safeParse(n)
-        if (ok.success) { setError(''); setLast(n); onCommit(n); return }
-        const issue = ok.error.issues[0] as { code?: string; minimum?: number | bigint; maximum?: number | bigint } | undefined
-        setError(issue?.code === 'too_small' ? 'Must be at least ' + String(issue.minimum) : issue?.code === 'too_big' ? 'Must be at most ' + String(issue.maximum) : issue?.code === 'invalid_type' ? 'Enter a whole number' : 'Invalid value')
-      }} />
-    {error && <span className="text-xs text-rose-300">{error}</span>}</label>
-}
+export { NumberField }
 
 const driverFields: [keyof Drivers, string, string][] = [
   ['revenue', 'Last actual revenue', 'm'], ['growth', 'Revenue growth', '% a year'], ['grossMargin', 'Gross margin', '%'],
@@ -55,19 +39,19 @@ const views: Record<string, Line[]> = {
   ],
   'Balance sheet': [
     ['Cash', y => y.cash], ['Receivables', y => y.receivables], ['Inventory', y => y.inventory], ['Property, plant and equipment', y => y.ppe], ['Total assets', y => y.totalAssets, 'bold'],
-    ['Payables', y => y.payables], ['Debt', y => y.debt], ['Share capital', y => y.shareCapital], ['Retained earnings', y => y.retainedEarnings],
+    ['Payables', y => y.payables], ['Debt', y => y.debt], ['of which revolving facility', y => y.revolver, 'sub'], ['Share capital', y => y.shareCapital], ['Retained earnings', y => y.retainedEarnings],
     ['Total liabilities and equity', y => y.totalLiabilitiesAndEquity, 'bold'], ['Balance check', y => y.balanceCheck, 'sub'],
   ],
   'Cash flow': [
     ['Net income', y => y.netIncome], ['Depreciation', y => y.depreciation], ['(Increase) in receivables', y => -y.changeReceivables], ['(Increase) in inventory', y => -y.changeInventory],
     ['Increase in payables', y => y.changePayables], ['Operating cash flow', y => y.operatingCashFlow, 'bold'], ['Capital expenditure', y => -y.capex], ['Investing cash flow', y => y.investingCashFlow, 'bold'],
-    ['Debt repayment', y => -y.debtRepayment], ['Dividends paid', y => -y.dividends], ['Financing cash flow', y => y.financingCashFlow, 'bold'],
+    ['Debt repayment', y => -y.debtRepayment], ['Revolving facility drawn (repaid)', y => y.revolverDraw], ['Dividends paid', y => -y.dividends], ['Financing cash flow', y => y.financingCashFlow, 'bold'],
     ['Net cash flow', y => y.netCashFlow, 'bold'], ['Opening cash', y => y.openingCash], ['Closing cash', y => y.closingCash, 'bold'], ['Cash reconciliation difference', y => y.cashReconciliation, 'sub'],
     ['Unlevered free cash flow', y => y.freeCashFlow, 'bold'],
   ],
   Ratios: [
     ['Gross margin %', y => y.grossMarginPct], ['EBITDA margin %', y => y.ebitdaMarginPct], ['Return on invested capital %', y => y.roicPct],
-    ['Net debt / EBITDA (x)', y => y.netDebtToEbitda], ['Current ratio (x)', y => y.currentRatio], ['Cash conversion cycle (days)', y => y.cashConversionDays],
+    ['Net debt / EBITDA (x)', y => y.netDebtToEbitda], ['Interest cover, EBITDA / interest (x)', y => y.interestCover], ['Current ratio (x)', y => y.currentRatio], ['Cash conversion cycle (days)', y => y.cashConversionDays],
   ],
 }
 
@@ -111,7 +95,8 @@ function Trajectories({ model }: { model: StatementsModel }) {
 }
 
 export default function FinanceStatements() {
-  const [model, setModel] = useDraft<StatementsModel | null>('finance.statements', null)
+  const [draft, setModel] = useDraft<StatementsModel | null>('finance.statements', null)
+  const model = draft ? withStructure(draft) : null
   const [view, setView] = useState('Income statement')
   const [sample, setSample] = useState(false)
 
@@ -127,7 +112,11 @@ export default function FinanceStatements() {
   const r = runStatements(model)
   const update = (patch: Partial<StatementsModel>) => { setSample(false); setModel({ ...model, ...patch }) }
   const unit = model.currency + ' m'
-  const diff = openingDifference(model.opening)
+  const opening = modelOpening(model)
+  const diff = openingDifference(opening)
+  const byUnits = model.units.length > 0, byTranches = scheduledDebt(model)
+  const unitDriven: (keyof Drivers)[] = ['revenue', 'growth', 'grossMargin', 'opexPct']
+  const trancheDriven: (keyof Drivers)[] = ['interestRate', 'repayment']
   const v = r.valuation
 
   const exportCsv = () => {
@@ -168,9 +157,11 @@ export default function FinanceStatements() {
         <p className="text-xs text-slate-400">Each line is a full run of the model. Scenario adjustments are added to the base drivers in percentage points.</p></div>
     </div>
 
+    <StructureOutputs model={model} r={r} unit={unit} />
+
     <div className={card + ' mt-4'}>
       <div role="tablist" aria-label="Statements" className="flex flex-wrap gap-1">{Object.keys(views).map(k => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={'rounded px-3 py-2 ' + (view === k ? 'bg-[#26343a]' : '')}>{k}</button>)}</div>
-      <div className="overflow-x-auto mt-2"><table className="w-full min-w-[40rem] tabular-nums">
+      <div className="relative overflow-x-auto mt-2"><table className="w-full min-w-[40rem] tabular-nums">
         <thead><tr className="text-slate-300"><th className="text-left p-1">{unit} · {r.scenario}</th>{r.years.map(y => <th key={y.year} className="text-right p-1">{y.year}</th>)}</tr></thead>
         <tbody>{views[view].map(([name, get, kind]) => <tr key={name} className={'border-t border-[#3b4c52] ' + (kind === 'bold' ? 'font-semibold' : kind === 'sub' ? 'text-slate-400' : '')}>
           <th scope="row" className={"text-left p-1 " + (kind === "bold" ? "font-semibold" : "font-normal")}>{name}</th>
@@ -179,19 +170,24 @@ export default function FinanceStatements() {
     </div>
 
     <details className={card + ' mt-4'} open={Math.abs(diff) >= 0.005}><summary className="cursor-pointer text-lg">Opening balance sheet · {Math.abs(diff) < 0.005 ? 'balances' : 'out by ' + diff.toFixed(2)}</summary>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">{openingFields.map(([k, n]) => <NumberField key={k} label={n} suffix={unit} value={model.opening[k]} schema={openingSchema.shape[k]} onCommit={x => update({ opening: { ...model.opening, [k]: x } })} />)}</div>
-      <p className="text-xs text-slate-400 mt-2">Assets {fmt(model.opening.cash + model.opening.receivables + model.opening.inventory + model.opening.ppe)} · liabilities and equity {fmt(model.opening.payables + model.opening.debt + model.opening.shareCapital + model.opening.retainedEarnings)}</p>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">{openingFields.map(([k, n]) => k === 'debt' && (byTranches || model.revolver)
+        ? <div key={k} className="text-sm"><span>{n}</span><span className="text-slate-400"> ({unit})</span><p className="p-2 mt-1 border border-dashed border-[#3b4c52] rounded tabular-nums">{fmt(opening.debt, 2)}</p><span className="text-xs text-slate-400">{byTranches ? 'Total of the debt tranches' : 'Debt of ' + fmt(model.opening.debt, 2) + ' plus the revolver drawn'}{byTranches && model.revolver ? ' plus the revolver drawn' : ''}</span>{!byTranches && <NumberField label="Term debt" suffix={unit} value={model.opening.debt} schema={openingSchema.shape.debt} onCommit={x => update({ opening: { ...model.opening, debt: x } })} />}</div>
+        : <NumberField key={k} label={n} suffix={unit} value={model.opening[k]} schema={openingSchema.shape[k]} onCommit={x => update({ opening: { ...model.opening, [k]: x } })} />)}</div>
+      <p className="text-xs text-slate-400 mt-2">Assets {fmt(opening.cash + opening.receivables + opening.inventory + opening.ppe)} · liabilities and equity {fmt(opening.payables + opening.debt + opening.shareCapital + opening.retainedEarnings)}</p>
     </details>
 
     <details className={card + ' mt-4'} open><summary className="cursor-pointer text-lg">Base drivers</summary>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">{driverFields.map(([k, n, s]) => <NumberField key={k} label={n} suffix={s} value={model.drivers[k]} schema={driversSchema.shape[k]} onCommit={x => update({ drivers: { ...model.drivers, [k]: x } })} />)}</div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">{driverFields.map(([k, n, s]) => { const off = byUnits && unitDriven.includes(k) ? 'Set by business units' : byTranches && trancheDriven.includes(k) ? 'Set by debt tranches' : undefined
+        return <NumberField key={k} label={n} suffix={s} value={model.drivers[k]} schema={driversSchema.shape[k]} disabled={!!off} note={off} onCommit={x => update({ drivers: { ...model.drivers, [k]: x } })} /> })}</div>
     </details>
 
-    <details className={card + ' mt-4'}><summary className="cursor-pointer text-lg">Scenario adjustments (percentage points added to base)</summary>
-      <div className="overflow-x-auto"><table className="mt-3 min-w-[36rem]"><thead><tr><th className="text-left p-1">Scenario</th>{adjustFields.map(([, n]) => <th key={n} className="text-left p-1">{n}</th>)}</tr></thead>
+    <StructureInputs model={model} update={update} />
+
+    <details className={card + ' mt-4'}><summary className="cursor-pointer text-lg">Scenario adjustments (percentage points added to base{byUnits ? ' and to every business unit' : ''})</summary>
+      <div className="relative overflow-x-auto"><table className="mt-3 min-w-[36rem]"><thead><tr><th className="text-left p-1">Scenario</th>{adjustFields.map(([, n]) => <th key={n} className="text-left p-1">{n}</th>)}</tr></thead>
         <tbody>{(['Downside', 'Upside', 'Custom'] as const).map(s => <tr key={s}><th scope="row" className="text-left p-1">{s}</th>{adjustFields.map(([k, n]) => <td key={k} className="p-1"><NumberField hideLabel label={s + ' ' + n} value={model.adjustments[s][k]} schema={adjustmentSchema.shape[k]} onCommit={x => update({ adjustments: { ...model.adjustments, [s]: { ...model.adjustments[s], [k]: x } } })} /></td>)}</tr>)}</tbody></table></div>
     </details>
 
-    <p className="text-xs text-slate-400 mt-4">Conventions: interest on opening balances, depreciation on opening PP&E, tax after losses carried forward, no revolving facility. Annual periods only; monthly and quarterly periods, multiple business units and currency translation are not modelled yet. The forecast is part of this scenario's Finance draft: save a version to keep it and approve it to use it in Lumina ONE.</p>
+    <p className="text-xs text-slate-400 mt-4">Conventions: interest on opening balances, depreciation on opening PP&E, tax after losses carried forward, business unit flows translated at each year's rate, revolver drawn only when one is set up. Annual periods only; monthly and quarterly periods and translation of foreign net assets are not modelled yet. The forecast is part of this scenario's Finance draft: save a version to keep it and approve it to use it in Lumina ONE.</p>
   </section>
 }
