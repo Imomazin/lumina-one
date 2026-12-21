@@ -56,6 +56,8 @@ export interface PhasedForecast {
   compatible: boolean
   /** Lowest period-end cash in each year. */
   lows: { year: number; label: string; cash: number; yearEnd: number }[]
+  /** Revolving facility within each year, when it draws within the year: highest balance, when, and interest on drawings above the opening balance at the facility rate. */
+  revolver: { year: number; peak: number; label: string; interest: number }[]
   warnings: string[]
 }
 
@@ -67,6 +69,7 @@ export function phase(model: StatementsModel, r: StatementsResult, p: Periods, v
   const cum = s.map((_, i) => s.slice(0, i + 1).reduce((a, v) => a + v, 0))
   cum[11] = 1
   const monthly: PeriodRow[] = []
+  const revolver: PhasedForecast['revolver'] = []
   const first = r.years[0]
   let prev = first ? {
     cash: first.openingCash, receivables: first.receivables - first.changeReceivables, inventory: first.inventory - first.changeInventory,
@@ -78,6 +81,10 @@ export function phase(model: StatementsModel, r: StatementsResult, p: Periods, v
     const fixed = r.drivers.fixedOpex
     const variable = y.opex - fixed
     let cash = prev.cash, re = prev.retainedEarnings
+    // Revolving facility within the year: drawings above the opening balance that hold minimum cash, within the limit
+    const rv = p.revolverWithinYear ? model.revolver : null
+    const rvOpen = y.revolver - y.revolverDraw
+    let extra = 0, rvPeak = rvOpen, rvPeakLabel = '', rvInterest = 0
     for (let i = 0; i < 12; i++) {
       const w = s[i], last = i === 11
       const revenue = y.revenue * w, costOfSales = y.costOfSales * w
@@ -95,11 +102,20 @@ export function phase(model: StatementsModel, r: StatementsResult, p: Periods, v
       const capex = y.capex / 12
       const debtRepayment = last ? y.debtRepayment : 0, revolverDraw = last ? y.revolverDraw : 0
       const dividends = i + 1 === p.dividendMonth ? y.dividends : 0
-      const netCashFlow = operatingCashFlow - capex - debtRepayment + revolverDraw - dividends
+      let netCashFlow = operatingCashFlow - capex - debtRepayment + revolverDraw - dividends
+      let withinDraw = 0
+      if (rv) {
+        const target = last ? 0 : Math.min(Math.max(0, rv.minCash - (cash + netCashFlow - extra)), Math.max(0, rv.limit - rvOpen))
+        withinDraw = target - extra
+        extra = target
+        netCashFlow += withinDraw
+        rvInterest += target * rv.rate / 100 / 12
+      }
       cash += netCashFlow
       re += netIncome - dividends
       const ppe = prev.ppe + (y.capex - y.depreciation) * (i + 1) / 12
-      const debt = last ? y.debt : prev.debt
+      const debt = last ? y.debt : prev.debt + extra
+      if (rv && (last ? y.revolver : rvOpen + extra) > rvPeak + 1e-9) { rvPeak = last ? y.revolver : rvOpen + extra; rvPeakLabel = monthLabel(y.year, i + 1, p.yearStart) }
       // Translation differences are recognised at the year end, when closing rates apply
       const reserve = last ? y.translationReserve : prev.translationReserve
       const totalAssets = cash + receivables + inventory + ppe + reserve
@@ -107,10 +123,11 @@ export function phase(model: StatementsModel, r: StatementsResult, p: Periods, v
       monthly.push({
         label: monthLabel(y.year, i + 1, p.yearStart), year: y.year, index: i + 1,
         revenue, costOfSales, grossProfit, opex, ebitda, depreciation, ebit, interestExpense, interestIncome, profitBeforeTax, tax, netIncome,
-        changeWorkingCapital, operatingCashFlow, capex, debtRepayment, revolverDraw, dividends, netCashFlow,
+        changeWorkingCapital, operatingCashFlow, capex, debtRepayment, revolverDraw: revolverDraw + withinDraw, dividends, netCashFlow,
         cash, receivables, inventory, ppe, translationAdjustment: reserve, totalAssets, payables, debt, retainedEarnings: re, translationReserve: reserve, totalLiabilitiesAndEquity, balanceCheck: totalAssets - totalLiabilitiesAndEquity,
       })
     }
+    if (rv) revolver.push({ year: y.year, peak: rvPeak, label: rvPeakLabel || 'opening', interest: rvInterest })
     prev = { cash: y.closingCash, receivables: y.receivables, inventory: y.inventory, payables: y.payables, ppe: y.ppe, debt: y.debt, retainedEarnings: y.retainedEarnings, translationReserve: y.translationReserve }
   }
 
@@ -135,9 +152,11 @@ export function phase(model: StatementsModel, r: StatementsResult, p: Periods, v
   const warnings: string[] = []
   if (view !== 'Annual') {
     const hidden = lows.filter(l => l.cash < -1e-6 && l.yearEnd >= -1e-6)
-    if (hidden.length) warnings.push(`Cash falls below zero within the year although the year end is positive: ${hidden.map(l => `${l.cash.toFixed(2)}m at the end of ${l.label}`).join(', ')}. ${model.revolver ? 'The revolving facility only moves at the year end in this phasing, so check' : 'Check'} whether intra-year funding is needed.`)
+    if (hidden.length) warnings.push(`Cash falls below zero within the year although the year end is positive: ${hidden.map(l => `${l.cash.toFixed(2)}m at the end of ${l.label}`).join(', ')}. ${!model.revolver ? 'Check' : p.revolverWithinYear ? 'The revolving facility is drawn to its limit at these points, so check' : 'The revolving facility only moves at the year end in this phasing, so check'} whether more intra-year funding is needed.`)
+    const interest = revolver.reduce((a, x) => a + x.interest, 0)
+    if (interest > 0.005) warnings.push(`Drawings on the revolving facility within the year would cost about ${interest.toFixed(2)}m of interest over the forecast. The statements charge interest on the opening balance only, so this is not in profit or cash.`)
   }
-  return { view, rows, maxDifference, compatible: maxDifference < 1e-6, lows, warnings }
+  return { view, rows, maxDifference, compatible: maxDifference < 1e-6, lows, revolver: view === 'Annual' ? [] : revolver, warnings }
 }
 
 function sumFlows(ms: PeriodRow[]) {
@@ -185,5 +204,7 @@ export function summarisePeriods(model: StatementsModel): PeriodSummary | null {
   if (m.periods.view === 'Annual') return null
   const ph = phase(m, runStatements(m), m.periods)
   const low = ph.lows.reduce<PeriodSummary['low']>((a, l) => !a || l.cash < a.cash ? { label: l.label, cash: l.cash } : a, null)
-  return { view: m.periods.view, source: m.periods.source, low, compatible: ph.compatible, warnings: ph.warnings }
+  const top = ph.revolver.reduce<{ peak: number; label: string } | null>((a, x) => !a || x.peak > a.peak + 1e-9 ? { peak: x.peak, label: x.label } : a, null)
+  const revolver = top && top.peak > 1e-9 ? { ...top, interest: ph.revolver.reduce((a, x) => a + x.interest, 0) } : null
+  return { view: m.periods.view, source: m.periods.source, low, revolver, compatible: ph.compatible, warnings: ph.warnings }
 }

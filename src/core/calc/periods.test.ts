@@ -137,3 +137,57 @@ describe('seasonality from imported actuals', () => {
     expect('reason' in seasonalityFromLedger(ledger(['2025-01', '2025-02'], () => 10))).toBe(true)
   })
 })
+
+describe('revolving facility within the year', () => {
+  // Revenue heavy at the year end and dividends early, so cash dips within each year
+  const m = (patch: Partial<Periods> = {}, limit = 40) => model({
+    revolver: { limit, opening: 0, rate: 6, minCash: 25 },
+    periods: periods({ seasonality: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 6], dividendMonth: 2, ...patch }),
+  })
+
+  it('draws to hold minimum cash and keeps the year-end figures', () => {
+    const x = m()
+    const r = runStatements(x)
+    const ph = phase(x, r, x.periods)
+    expect(ph.compatible).toBe(true)
+    for (const row of ph.rows) {
+      expect(Math.abs(row.balanceCheck)).toBeLessThan(1e-9)
+      expect(row.cash).toBeGreaterThanOrEqual(25 - 1e-9)
+    }
+    const y1 = ph.rows.slice(0, 12)
+    expect(Math.max(...y1.map(row => row.debt))).toBeGreaterThan(30)
+    expect(y1[11].debt).toBeCloseTo(r.years[0].debt, 9)
+    expect(y1.reduce((a, row) => a + row.revolverDraw, 0)).toBeCloseTo(r.years[0].revolverDraw, 9)
+    // interest at 6% a year on drawings above the opening balance, month by month
+    const est = y1.slice(0, 11).reduce((a, row) => a + (row.debt - 30) * 0.06 / 12, 0)
+    expect(ph.revolver[0].interest).toBeCloseTo(est, 9)
+    expect(ph.revolver[0].peak).toBeCloseTo(Math.max(...y1.slice(0, 11).map(row => row.debt - 30)), 9)
+    expect(ph.warnings.join(' ')).toMatch(/not in profit or cash/)
+  })
+
+  it('stays at the year end when switched off', () => {
+    const x = m({ revolverWithinYear: false })
+    const ph = phase(x, runStatements(x), x.periods)
+    expect(ph.rows.slice(0, 11).every(row => row.debt === 30)).toBe(true)
+    expect(Math.min(...ph.rows.slice(0, 12).map(row => row.cash))).toBeLessThan(25)
+    expect(ph.revolver).toEqual([])
+  })
+
+  it('stops at the facility limit and says the cash dip remains', () => {
+    const x = m({ dividendMonth: 1, seasonality: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] }, 2)
+    const ph = phase(x, runStatements(x), x.periods)
+    expect(Math.max(...ph.rows.slice(0, 11).map(row => row.debt))).toBeCloseTo(32, 9)
+    expect(ph.compatible).toBe(true)
+    expect(ph.lows.find(l => l.year === 2030)?.cash).toBeLessThan(0)
+    expect(ph.warnings.join(' ')).toMatch(/end of Nov 2030.*The revolving facility is drawn to its limit at these points/)
+  })
+
+  it('reports the peak for ONE and reads drafts saved before the setting', () => {
+    const s = summarisePeriods(m())
+    expect(s?.revolver?.peak).toBeGreaterThan(0)
+    expect(s?.revolver?.label).toMatch(/^[A-Z][a-z]{2} 20\d\d$/)
+    const old = { ...model(), periods: { view: 'Monthly', yearStart: 1, seasonality: Array<number>(12).fill(1), dividendMonth: 12, source: null } }
+    expect(statementsSchema.parse(old).periods.revolverWithinYear).toBe(false)
+    expect(defaultPeriods().revolverWithinYear).toBe(true)
+  })
+})

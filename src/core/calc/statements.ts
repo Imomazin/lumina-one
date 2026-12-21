@@ -135,10 +135,12 @@ export const periodsSchema = z.object({
   seasonality: z.array(z.number().finite().min(0).max(1e9)).length(12).refine(w => w.some(v => v > 0), 'At least one month needs a weight above zero'),
   dividendMonth: z.number().int().min(1).max(12),
   source: z.string().max(160).nullable(),
+  /** In monthly and quarterly phasing, the revolving facility draws to hold minimum cash within the year and is repaid from later surplus. Off for drafts saved before this setting. */
+  revolverWithinYear: z.boolean().default(false),
 })
 export type Periods = z.infer<typeof periodsSchema>
 
-export const defaultPeriods = (): Periods => ({ view: 'Annual', yearStart: 1, seasonality: Array<number>(12).fill(1), dividendMonth: 12, source: null })
+export const defaultPeriods = (): Periods => ({ view: 'Annual', yearStart: 1, seasonality: Array<number>(12).fill(1), dividendMonth: 12, source: null, revolverWithinYear: true })
 
 export const rangeKeys = ['growth', 'grossMargin', 'opexPct', 'capexPct'] as const
 export type RangeKey = typeof rangeKeys[number]
@@ -213,7 +215,7 @@ export function sampleStatements(firstYear = new Date().getFullYear() + 1): Stat
 
 /** Fields added after the first release, filled for drafts saved before them. */
 export function withStructure(m: StatementsModel): StatementsModel {
-  return { ...m, units: (m.units ?? []).map(u => ({ ...u, netAssets: u.netAssets ?? 0, retained: u.retained ?? 0 })), fx: (m.fx ?? []).map(f => ({ ...f, opening: f.opening ?? null, closing: f.closing ?? [] })), tranches: m.tranches ?? [], revolver: m.revolver ?? null, covenants: m.covenants ?? { maxLeverage: null, minInterestCover: null }, periods: m.periods ?? defaultPeriods(), analysis: m.analysis ?? defaultAnalysis() }
+  return { ...m, units: (m.units ?? []).map(u => ({ ...u, netAssets: u.netAssets ?? 0, retained: u.retained ?? 0 })), fx: (m.fx ?? []).map(f => ({ ...f, opening: f.opening ?? null, closing: f.closing ?? [] })), tranches: m.tranches ?? [], revolver: m.revolver ?? null, covenants: m.covenants ?? { maxLeverage: null, minInterestCover: null }, periods: m.periods ? { ...m.periods, revolverWithinYear: m.periods.revolverWithinYear ?? false } : defaultPeriods(), analysis: m.analysis ?? defaultAnalysis() }
 }
 
 /** True when term debt comes from tranches rather than the single opening debt figure. */
@@ -691,6 +693,8 @@ export interface PeriodSummary {
   source: string | null
   /** Lowest period-end cash across the horizon. */
   low: { label: string; cash: number } | null
+  /** Highest revolving facility balance at any period end, and estimated interest on drawings made within years. Null without a facility drawing within the year. */
+  revolver: { peak: number; label: string; interest: number } | null
   compatible: boolean
   warnings: string[]
 }
