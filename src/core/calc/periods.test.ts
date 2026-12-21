@@ -71,8 +71,8 @@ describe('phasing the annual forecast', () => {
 
   it('stays compatible with business units, tranches, a revolver and every scenario', () => {
     const m = model({
-      units: [{ name: 'UK', currency: 'GBP', revenue: 70, growth: 5, grossMargin: 40, opexPct: 18 }, { name: 'US', currency: 'USD', revenue: 40, growth: 8, grossMargin: 45, opexPct: 20 }],
-      fx: [{ currency: 'USD', rates: [0.8] }],
+      units: [{ name: 'UK', currency: 'GBP', revenue: 70, growth: 5, grossMargin: 40, opexPct: 18, netAssets: 0, retained: 0 }, { name: 'US', currency: 'USD', revenue: 40, growth: 8, grossMargin: 45, opexPct: 20, netAssets: 0, retained: 0 }],
+      fx: [{ currency: 'USD', rates: [0.8], opening: null, closing: [] }],
       tranches: [{ name: 'Loan', opening: 30, rate: 6, profile: 'Amortising', annual: 5, maturity: 2029 }],
       revolver: { limit: 20, opening: 0, rate: 7, minCash: 5 },
       drivers: { ...sampleStatements(2027).drivers, fixedOpex: 20 },

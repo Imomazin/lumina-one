@@ -89,12 +89,20 @@ export const unitSchema = z.object({
   growth: pct(-50, 100),
   grossMargin: pct(-100, 100),
   opexPct: pct(0, 200),
+  /** Net assets the unit holds in its own currency at the opening balance sheet date, in millions. Part of the opening balance sheet, not added to it. */
+  netAssets: amount.default(0),
+  /** Profit kept in the unit each year rather than remitted, in its own currency, in millions. */
+  retained: amount.default(0),
 })
 
 /** Units of reporting currency per one unit of the named currency, one rate per forecast year. */
 export const fxSchema = z.object({
   currency: currencyCode,
   rates: z.array(z.number().finite().positive().max(1e6)).max(10),
+  /** Rate at the opening balance sheet date. */
+  opening: z.number().finite().positive().max(1e6).nullable().default(null),
+  /** Rate at each forecast year end. */
+  closing: z.array(z.number().finite().positive().max(1e6)).max(10).default([]),
 })
 
 export const trancheSchema = z.object({
@@ -205,7 +213,7 @@ export function sampleStatements(firstYear = new Date().getFullYear() + 1): Stat
 
 /** Fields added after the first release, filled for drafts saved before them. */
 export function withStructure(m: StatementsModel): StatementsModel {
-  return { ...m, units: m.units ?? [], fx: m.fx ?? [], tranches: m.tranches ?? [], revolver: m.revolver ?? null, covenants: m.covenants ?? { maxLeverage: null, minInterestCover: null }, periods: m.periods ?? defaultPeriods(), analysis: m.analysis ?? defaultAnalysis() }
+  return { ...m, units: (m.units ?? []).map(u => ({ ...u, netAssets: u.netAssets ?? 0, retained: u.retained ?? 0 })), fx: (m.fx ?? []).map(f => ({ ...f, opening: f.opening ?? null, closing: f.closing ?? [] })), tranches: m.tranches ?? [], revolver: m.revolver ?? null, covenants: m.covenants ?? { maxLeverage: null, minInterestCover: null }, periods: m.periods ?? defaultPeriods(), analysis: m.analysis ?? defaultAnalysis() }
 }
 
 /** True when term debt comes from tranches rather than the single opening debt figure. */
@@ -237,6 +245,28 @@ export function rateFor(m: StatementsModel, currency: string, t: number, shock =
   return { rate: f.rates[Math.min(t, f.rates.length - 1)] * (1 + shock / 100), carried }
 }
 
+export interface ClosingLookup extends RateLookup { fromAverage: boolean }
+
+/**
+ * Closing rate for a currency at the end of forecast year t, or at the opening
+ * balance sheet date when t is -1. A year with no closing rate carries the
+ * last closing rate entered; with none entered the year's average rate is used.
+ */
+export function closingRateFor(m: StatementsModel, currency: string, t: number, shock = 0): ClosingLookup {
+  if (currency === m.currency) return { rate: 1, carried: false, fromAverage: false }
+  const f = withStructure(m).fx.find(x => x.currency === currency)
+  if (!f) return { rate: null, carried: false, fromAverage: false }
+  const k = 1 + shock / 100
+  if (t < 0) {
+    if (f.opening !== null) return { rate: f.opening * k, carried: false, fromAverage: false }
+    const a = rateFor(m, currency, 0, shock)
+    return { ...a, fromAverage: a.rate !== null }
+  }
+  if (f.closing.length) return { rate: f.closing[Math.min(t, f.closing.length - 1)] * k, carried: t >= f.closing.length, fromAverage: false }
+  const a = rateFor(m, currency, t, shock)
+  return { ...a, fromAverage: a.rate !== null }
+}
+
 export interface StatementYear {
   year: number
   // Income statement
@@ -259,6 +289,8 @@ export interface StatementYear {
   receivables: number
   inventory: number
   ppe: number
+  /** Change since the opening balance sheet in the carrying amount of foreign units' net assets from retranslation at closing rates. */
+  translationAdjustment: number
   totalAssets: number
   payables: number
   debt: number
@@ -266,6 +298,8 @@ export interface StatementYear {
   revolver: number
   shareCapital: number
   retainedEarnings: number
+  /** Translation differences recognised in equity since the opening balance sheet. */
+  translationReserve: number
   totalLiabilitiesAndEquity: number
   // Cash flow statement
   changeReceivables: number
@@ -302,6 +336,10 @@ export interface StatementYear {
   segments: SegmentYear[]
   /** Revenue less revenue at first-year exchange rates. */
   currencyEffect: number
+  /** Translation difference for the year, recognised in equity, not profit. */
+  translationDifference: number
+  /** Foreign units' net assets translated at the closing rate. */
+  foreignNetAssets: number
   covenants: CovenantTest[]
 }
 
@@ -314,6 +352,12 @@ export interface SegmentYear {
   revenue: number | null
   grossProfit: number | null
   contribution: number | null
+  /** Net assets in the unit's currency at the year end. */
+  netAssetsLocal: number
+  /** Net assets at the closing rate, in the reporting currency. Null without a rate. */
+  netAssets: number | null
+  closingRate: number | null
+  translation: number
 }
 
 export type CovenantStatus = 'Pass' | 'Breach' | 'Not tested'
@@ -453,25 +497,36 @@ export function runStatements(input: StatementsModel, scenario: ScenarioName = i
     grossMargin: clamp('grossMargin', u.grossMargin + (a?.grossMargin ?? 0) + fm),
     opexPct: Math.max(0, u.opexPct + (a?.opexPct ?? 0) + fo) }))
   const localRev = units.map(u => u.revenue)
-  const missingRate = new Set<string>(), carriedRate = new Set<string>()
+  const localNa = units.map(u => u.netAssets)
+  const missingRate = new Set<string>(), carriedRate = new Set<string>(), averageAsClosing = new Set<string>()
+  let reserve = 0
 
   let prev = { cash: o.cash, receivables: o.receivables, inventory: o.inventory, ppe: o.ppe, payables: o.payables, debt: o.debt, retainedEarnings: o.retainedEarnings, revenue: d.revenue }
   let losses = 0
   for (let t = 0; t < model.horizon; t++) {
     const year = model.firstYear + t
-    let revenue: number, costOfSales: number, variableOpex: number, currencyEffect = 0
+    let revenue: number, costOfSales: number, variableOpex: number, currencyEffect = 0, translationDifference = 0, foreignNetAssets = 0
     const segments: SegmentYear[] = []
     if (units.length) {
       revenue = 0; costOfSales = 0; variableOpex = 0
       units.forEach((u, i) => {
         localRev[i] = localRev[i] * (1 + u.growth / 100)
         const { rate, carried } = rateFor(model, u.currency, t, shock)
-        if (rate === null) { missingRate.add(u.currency); segments.push({ name: u.name, currency: u.currency, rate: null, rateCarried: false, localRevenue: localRev[i], revenue: null, grossProfit: null, contribution: null }); return }
+        const openNa = localNa[i]
+        localNa[i] += u.retained
+        if (rate === null) { missingRate.add(u.currency); segments.push({ name: u.name, currency: u.currency, rate: null, rateCarried: false, localRevenue: localRev[i], revenue: null, grossProfit: null, contribution: null, netAssetsLocal: localNa[i], netAssets: null, closingRate: null, translation: 0 }); return }
+        // Closing rate method: opening net assets move with the closing rate, and profit kept in the year from the average rate to the closing rate
+        const c0 = closingRateFor(model, u.currency, t - 1, shock), c1 = closingRateFor(model, u.currency, t, shock)
+        const exposed = u.currency !== model.currency && (openNa !== 0 || u.retained !== 0)
+        if (exposed && (c0.fromAverage || c1.fromAverage)) averageAsClosing.add(u.currency)
+        const translation = u.currency === model.currency ? 0 : openNa * ((c1.rate as number) - (c0.rate as number)) + u.retained * ((c1.rate as number) - rate)
+        translationDifference += translation
+        if (u.currency !== model.currency) foreignNetAssets += localNa[i] * (c1.rate as number)
         if (carried) carriedRate.add(u.currency + ' ' + year)
         const rev = localRev[i] * rate, gp = rev * u.grossMargin / 100, vo = rev * u.opexPct / 100
         revenue += rev; costOfSales += rev - gp; variableOpex += vo
         currencyEffect += localRev[i] * (rate - (rateFor(model, u.currency, 0, shock).rate as number))
-        segments.push({ name: u.name, currency: u.currency, rate, rateCarried: carried, localRevenue: localRev[i], revenue: rev, grossProfit: gp, contribution: gp - vo })
+        segments.push({ name: u.name, currency: u.currency, rate, rateCarried: carried, localRevenue: localRev[i], revenue: rev, grossProfit: gp, contribution: gp - vo, netAssetsLocal: localNa[i], netAssets: localNa[i] * (c1.rate as number), closingRate: c1.rate, translation })
       })
     } else {
       revenue = prev.revenue * (1 + d.growth / 100)
@@ -532,10 +587,11 @@ export function runStatements(input: StatementsModel, scenario: ScenarioName = i
     const netCashFlow = operatingCashFlow + investingCashFlow + financingCashFlow
     const closingCash = prev.cash + netCashFlow
 
-    const totalAssets = closingCash + receivables + inventory + ppe
-    const totalLiabilitiesAndEquity = payables + debt + o.shareCapital + retainedEarnings
+    reserve += translationDifference
+    const totalAssets = closingCash + receivables + inventory + ppe + reserve
+    const totalLiabilitiesAndEquity = payables + debt + o.shareCapital + retainedEarnings + reserve
     // Cash implied by every other balance, adjusted for any imbalance already in the opening position
-    const impliedCash = totalLiabilitiesAndEquity - (receivables + inventory + ppe) + openDiff
+    const impliedCash = totalLiabilitiesAndEquity - (receivables + inventory + ppe + reserve) + openDiff
     const nopat = ebit > 0 ? ebit * (1 - d.taxRate / 100) : ebit
     const freeCashFlow = nopat + depreciation - capex - (changeReceivables + changeInventory - changePayables)
     const investedCapital = prev.receivables + prev.inventory - prev.payables + prev.ppe
@@ -544,8 +600,8 @@ export function runStatements(input: StatementsModel, scenario: ScenarioName = i
       year,
       revenue, costOfSales, grossProfit, opex, ebitda, depreciation, ebit, interestExpense, interestIncome,
       profitBeforeTax, tax, netIncome, dividends, lossesCarriedForward: losses,
-      cash: closingCash, receivables, inventory, ppe, totalAssets,
-      payables, debt, termDebt, revolver: rvBal, shareCapital: o.shareCapital, retainedEarnings, totalLiabilitiesAndEquity,
+      cash: closingCash, receivables, inventory, ppe, translationAdjustment: reserve, totalAssets,
+      payables, debt, termDebt, revolver: rvBal, shareCapital: o.shareCapital, retainedEarnings, translationReserve: reserve, totalLiabilitiesAndEquity,
       changeReceivables, changeInventory, changePayables, operatingCashFlow, capex, investingCashFlow,
       debtRepayment, revolverDraw, financingCashFlow, netCashFlow, openingCash: prev.cash, closingCash, freeCashFlow,
       balanceCheck: totalAssets - totalLiabilitiesAndEquity,
@@ -558,7 +614,7 @@ export function runStatements(input: StatementsModel, scenario: ScenarioName = i
       cashConversionDays: d.receivableDays + d.inventoryDays - d.payableDays,
       interestCover: interestExpense > TOLERANCE ? ebitda / interestExpense : null,
       nopat, investedCapital, variableOpex,
-      segments, currencyEffect,
+      segments, currencyEffect, translationDifference, foreignNetAssets,
       covenants: covenantTests(model.covenants, ebitda, debt - closingCash, interestExpense),
     })
     prev = { cash: closingCash, receivables, inventory, ppe, payables, debt, retainedEarnings, revenue }
@@ -568,6 +624,7 @@ export function runStatements(input: StatementsModel, scenario: ScenarioName = i
   const debt = rvLine ? [...debtLines, rvLine] : debtLines
   if (missingRate.size) warnings.push(`No exchange rate entered for ${[...missingRate].join(', ')}, so ${units.filter(u => missingRate.has(u.currency)).map(u => u.name).join(', ')} ${units.filter(u => missingRate.has(u.currency)).length > 1 ? 'are' : 'is'} left out of the forecast.`)
   if (carriedRate.size) warnings.push(`Exchange rates carried forward from the last year entered: ${[...carriedRate].join(', ')}.`)
+  if (averageAsClosing.size) warnings.push(`No opening or closing rate entered for ${[...averageAsClosing].join(', ')}, so average rates stand in for closing rates when translating net assets.`)
   const q = d.wacc / 100
   const explicitValue = years.reduce((a, y, j) => a + y.freeCashFlow / (1 + q) ** (j + 1), 0)
   const last = years[years.length - 1]
@@ -623,6 +680,8 @@ export interface StatementsSummary {
   /** Scheduled term debt repaid within the horizon, and still outstanding after it. */
   maturities: { name: string; maturity: number | null; afterHorizon: number }[]
   /** Set when the forecast is phased into quarters or months. */
+  /** Foreign units' net assets at the final year end and the translation reserve built over the horizon. */
+  translation?: { reserve: number; netInvestment: { currency: string; local: number; translated: number }[] }
   periods?: PeriodSummary | null
   analysis?: import('./sensitivity').AnalysisSummary
 }
@@ -651,6 +710,7 @@ export function summariseStatements(model: StatementsModel): StatementsSummary {
     revenueByCurrency: currencyMix(last),
     breaches: r.breaches,
     revolverPeak: withStructure(model).revolver ? r.revolverPeak : null,
+    translation: netInvestment(model, last).length ? { reserve: last.translationReserve, netInvestment: netInvestment(model, last) } : undefined,
     maturities: scheduledDebt(model) ? r.debt.filter(l => l.kind !== 'Revolving').map(l => ({ name: l.name, maturity: l.maturity, afterHorizon: l.afterHorizon })) : [],
   }
 }
@@ -660,4 +720,14 @@ export function currencyMix(y: StatementYear): { currency: string; revenue: numb
   const m = new Map<string, number>()
   for (const s of y.segments) if (s.revenue !== null) m.set(s.currency, (m.get(s.currency) ?? 0) + s.revenue)
   return [...m].map(([currency, revenue]) => ({ currency, revenue })).sort((a, b) => b.revenue - a.revenue)
+}
+
+/** Foreign units' net assets in one year grouped by currency, local and at the closing rate. Units with no rate are left out. */
+export function netInvestment(model: StatementsModel, y: StatementYear): { currency: string; local: number; translated: number }[] {
+  const m = new Map<string, { local: number; translated: number }>()
+  for (const s of y.segments) if (s.currency !== model.currency && s.netAssets !== null && (s.netAssetsLocal !== 0)) {
+    const e = m.get(s.currency) ?? { local: 0, translated: 0 }
+    m.set(s.currency, { local: e.local + s.netAssetsLocal, translated: e.translated + s.netAssets })
+  }
+  return [...m].map(([currency, v]) => ({ currency, ...v })).sort((a, b) => Math.abs(b.translated) - Math.abs(a.translated))
 }

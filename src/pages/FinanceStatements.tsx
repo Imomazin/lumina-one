@@ -30,7 +30,7 @@ const openingFields: [keyof Opening, string][] = [
 ]
 const adjustFields: [keyof Adjustment, string][] = [['growth', 'Growth'], ['grossMargin', 'Gross margin'], ['opexPct', 'Variable costs'], ['capexPct', 'Capex']]
 
-type Line = [string, (y: StatementYear) => number | null, ('bold' | 'sub')?]
+type Line = [string, (y: StatementYear) => number | null, ('bold' | 'sub' | 'fx')?]
 const views: Record<string, Line[]> = {
   'Income statement': [
     ['Revenue', y => y.revenue, 'bold'], ['Cost of sales', y => -y.costOfSales], ['Gross profit', y => y.grossProfit, 'bold'],
@@ -39,8 +39,8 @@ const views: Record<string, Line[]> = {
     ['Tax', y => -y.tax], ['Net income', y => y.netIncome, 'bold'], ['Dividends', y => -y.dividends, 'sub'], ['Tax losses carried forward', y => y.lossesCarriedForward, 'sub'],
   ],
   'Balance sheet': [
-    ['Cash', y => y.cash], ['Receivables', y => y.receivables], ['Inventory', y => y.inventory], ['Property, plant and equipment', y => y.ppe], ['Total assets', y => y.totalAssets, 'bold'],
-    ['Payables', y => y.payables], ['Debt', y => y.debt], ['of which revolving facility', y => y.revolver, 'sub'], ['Share capital', y => y.shareCapital], ['Retained earnings', y => y.retainedEarnings],
+    ['Cash', y => y.cash], ['Receivables', y => y.receivables], ['Inventory', y => y.inventory], ['Property, plant and equipment', y => y.ppe], ['Translation of foreign net assets', y => y.translationAdjustment, 'fx'], ['Total assets', y => y.totalAssets, 'bold'],
+    ['Payables', y => y.payables], ['Debt', y => y.debt], ['of which revolving facility', y => y.revolver, 'sub'], ['Share capital', y => y.shareCapital], ['Retained earnings', y => y.retainedEarnings], ['Translation reserve', y => y.translationReserve, 'fx'],
     ['Total liabilities and equity', y => y.totalLiabilitiesAndEquity, 'bold'], ['Balance check', y => y.balanceCheck, 'sub'],
   ],
   'Cash flow': [
@@ -166,7 +166,7 @@ export default function FinanceStatements() {
       <div role="tablist" aria-label="Statements" className="flex flex-wrap gap-1">{Object.keys(views).map(k => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={'rounded px-3 py-2 ' + (view === k ? 'bg-[#26343a]' : '')}>{k}</button>)}</div>
       <div className="relative overflow-x-auto mt-2"><table className="w-full min-w-[40rem] tabular-nums">
         <thead><tr className="text-slate-300"><th className="text-left p-1">{unit} · {r.scenario}</th>{r.years.map(y => <th key={y.year} className="text-right p-1">{y.year}</th>)}</tr></thead>
-        <tbody>{views[view].map(([name, get, kind]) => <tr key={name} className={'border-t border-[#3b4c52] ' + (kind === 'bold' ? 'font-semibold' : kind === 'sub' ? 'text-slate-400' : '')}>
+        <tbody>{views[view].filter(([, get, kind]) => kind !== 'fx' || r.years.some(y => Math.abs(get(y) ?? 0) > 1e-9)).map(([name, get, kind]) => <tr key={name} className={'border-t border-[#3b4c52] ' + (kind === 'bold' ? 'font-semibold' : kind === 'sub' ? 'text-slate-400' : '')}>
           <th scope="row" className={"text-left p-1 " + (kind === "bold" ? "font-semibold" : "font-normal")}>{name}</th>
           {r.years.map(y => { const x = get(y); return <td key={y.year} className={'text-right p-1 ' + (kind === 'sub' && name.includes('difference') || name === 'Balance check' ? (x !== null && Math.abs(x) > 1e-6 ? 'text-rose-300' : '') : '')}>{name === 'Balance check' || name.includes('difference') ? (x !== null && Math.abs(x) > 1e-6 ? fmt(x, 3) : '0') : fmt(x, view === 'Ratios' ? 2 : 1)}</td> })}</tr>)}</tbody>
       </table></div>

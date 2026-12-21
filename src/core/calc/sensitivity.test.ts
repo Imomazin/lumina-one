@@ -27,7 +27,7 @@ describe('tornado', () => {
   })
 
   it('moves every business unit and skips revenue set by units', () => {
-    const m = model({ units: [{ name: 'UK', currency: 'GBP', revenue: 100, growth: 6, grossMargin: 40, opexPct: 18 }] })
+    const m = model({ units: [{ name: 'UK', currency: 'GBP', revenue: 100, growth: 6, grossMargin: 40, opexPct: 18, netAssets: 0, retained: 0 }] })
     const t = tornado(m)
     expect(t.skipped).toContain('Last actual revenue (set by business units)')
     const legacy = tornado(model())
