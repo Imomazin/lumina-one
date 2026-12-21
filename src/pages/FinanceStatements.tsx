@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NumberField } from './NumberField'
 import { StructureInputs, StructureOutputs } from './FinanceStructure'
+import { PeriodsPanel } from './FinancePeriods'
 import { useDraft } from './useDraft'
 import {
   runStatements, sampleStatements, openingDifference, withStructure, modelOpening, scheduledDebt, scenarioNames, currencies, driversSchema, openingSchema, adjustmentSchema,
@@ -127,7 +128,7 @@ export default function FinanceStatements() {
 
   return <section className="lr-register px-4 py-6 md:px-8 text-[#eeeae2] text-sm">
     <div className="flex flex-wrap items-end gap-4">
-      <div><h2 className="text-2xl">Three-statement forecast</h2><p className="text-slate-400">Annual periods · {unit} · flows at year end</p></div>
+      <div><h2 className="text-2xl">Three-statement forecast</h2><p className="text-slate-400">Annual statements · {unit} · flows at year end{model.periods.view !== 'Annual' ? ' · ' + model.periods.view.toLowerCase() + ' phasing below' : ''}</p></div>
       <label className="text-sm">Currency<select className={input} value={model.currency} onChange={e => update({ currency: e.target.value as StatementsModel['currency'] })}>{currencies.map(c => <option key={c}>{c}</option>)}</select></label>
       <NumberField label="First forecast year" value={model.firstYear} schema={z.number().int().min(1990).max(2100)} onCommit={n => update({ firstYear: n })} />
       <label className="text-sm">Horizon<select className={input} value={model.horizon} onChange={e => update({ horizon: Number(e.target.value) })}>{Array.from({ length: 10 }, (_, j) => j + 1).map(n => <option key={n} value={n}>{n} year{n > 1 ? 's' : ''}</option>)}</select></label>
@@ -159,6 +160,8 @@ export default function FinanceStatements() {
 
     <StructureOutputs model={model} r={r} unit={unit} />
 
+    <PeriodsPanel model={model} r={r} update={update} unit={unit} />
+
     <div className={card + ' mt-4'}>
       <div role="tablist" aria-label="Statements" className="flex flex-wrap gap-1">{Object.keys(views).map(k => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={'rounded px-3 py-2 ' + (view === k ? 'bg-[#26343a]' : '')}>{k}</button>)}</div>
       <div className="relative overflow-x-auto mt-2"><table className="w-full min-w-[40rem] tabular-nums">
@@ -188,6 +191,6 @@ export default function FinanceStatements() {
         <tbody>{(['Downside', 'Upside', 'Custom'] as const).map(s => <tr key={s}><th scope="row" className="text-left p-1">{s}</th>{adjustFields.map(([k, n]) => <td key={k} className="p-1"><NumberField hideLabel label={s + ' ' + n} value={model.adjustments[s][k]} schema={adjustmentSchema.shape[k]} onCommit={x => update({ adjustments: { ...model.adjustments, [s]: { ...model.adjustments[s], [k]: x } } })} /></td>)}</tr>)}</tbody></table></div>
     </details>
 
-    <p className="text-xs text-slate-400 mt-4">Conventions: interest on opening balances, depreciation on opening PP&E, tax after losses carried forward, business unit flows translated at each year's rate, revolver drawn only when one is set up. Annual periods only; monthly and quarterly periods and translation of foreign net assets are not modelled yet. The forecast is part of this scenario's Finance draft: save a version to keep it and approve it to use it in Lumina ONE.</p>
+    <p className="text-xs text-slate-400 mt-4">Conventions: interest on opening balances, depreciation on opening PP&E, tax after losses carried forward, business unit flows translated at each year's rate, revolver drawn only when one is set up. Quarterly and monthly views phase the annual forecast and add back to it; translation of foreign net assets is not modelled yet. The forecast is part of this scenario's Finance draft: save a version to keep it and approve it to use it in Lumina ONE.</p>
   </section>
 }

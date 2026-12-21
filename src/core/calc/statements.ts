@@ -118,6 +118,20 @@ export const covenantsSchema = z.object({
   minInterestCover: z.number().finite().positive().max(50).nullable(),
 })
 
+export const periodViews = ['Annual', 'Quarterly', 'Monthly'] as const
+export type PeriodView = typeof periodViews[number]
+
+export const periodsSchema = z.object({
+  view: z.enum(periodViews),
+  yearStart: z.number().int().min(1).max(12),
+  seasonality: z.array(z.number().finite().min(0).max(1e9)).length(12).refine(w => w.some(v => v > 0), 'At least one month needs a weight above zero'),
+  dividendMonth: z.number().int().min(1).max(12),
+  source: z.string().max(160).nullable(),
+})
+export type Periods = z.infer<typeof periodsSchema>
+
+export const defaultPeriods = (): Periods => ({ view: 'Annual', yearStart: 1, seasonality: Array<number>(12).fill(1), dividendMonth: 12, source: null })
+
 export const statementsSchema = z.object({
   currency: z.enum(currencies),
   firstYear: z.number().int().min(1990).max(2100),
@@ -131,6 +145,7 @@ export const statementsSchema = z.object({
   tranches: z.array(trancheSchema).max(8).default([]),
   revolver: revolverSchema.nullable().default(null),
   covenants: covenantsSchema.default({ maxLeverage: null, minInterestCover: null }),
+  periods: periodsSchema.default(defaultPeriods()),
 }).superRefine((m, ctx) => {
   const seen = new Set<string>()
   m.fx.forEach((f, i) => {
@@ -168,13 +183,13 @@ export function sampleStatements(firstYear = new Date().getFullYear() + 1): Stat
       Upside: { growth: 3, grossMargin: 2, opexPct: 0, capexPct: 0 },
       Custom: { growth: 0, grossMargin: 0, opexPct: 0, capexPct: 0 },
     },
-    units: [], fx: [], tranches: [], revolver: null, covenants: { maxLeverage: null, minInterestCover: null },
+    units: [], fx: [], tranches: [], revolver: null, covenants: { maxLeverage: null, minInterestCover: null }, periods: defaultPeriods(),
   }
 }
 
 /** Fields added after the first release, filled for drafts saved before them. */
 export function withStructure(m: StatementsModel): StatementsModel {
-  return { ...m, units: m.units ?? [], fx: m.fx ?? [], tranches: m.tranches ?? [], revolver: m.revolver ?? null, covenants: m.covenants ?? { maxLeverage: null, minInterestCover: null } }
+  return { ...m, units: m.units ?? [], fx: m.fx ?? [], tranches: m.tranches ?? [], revolver: m.revolver ?? null, covenants: m.covenants ?? { maxLeverage: null, minInterestCover: null }, periods: m.periods ?? defaultPeriods() }
 }
 
 /** True when term debt comes from tranches rather than the single opening debt figure. */
@@ -568,6 +583,17 @@ export interface StatementsSummary {
   revolverPeak: number | null
   /** Scheduled term debt repaid within the horizon, and still outstanding after it. */
   maturities: { name: string; maturity: number | null; afterHorizon: number }[]
+  /** Set when the forecast is phased into quarters or months. */
+  periods?: PeriodSummary | null
+}
+
+export interface PeriodSummary {
+  view: PeriodView
+  source: string | null
+  /** Lowest period-end cash across the horizon. */
+  low: { label: string; cash: number } | null
+  compatible: boolean
+  warnings: string[]
 }
 
 export function summariseStatements(model: StatementsModel): StatementsSummary {
