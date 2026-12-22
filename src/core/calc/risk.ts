@@ -51,7 +51,8 @@ export const riskSchema = z.object({
   status: z.enum(statuses),
   reviewDate: isoDate,
   controls: z.array(controlSchema),
-  history: z.array(z.object({ date: z.string(), event: z.string() })),
+  /** `at` records the three positions when the entry was written, for movement and time comparison. Older entries have none. */
+  history: z.array(z.object({ date: z.string(), event: z.string(), at: z.object({ inherent: position, residual: position, target: position }).optional() })),
 })
 
 export const registerSchema = z.object({
@@ -211,8 +212,9 @@ export function importCsv(text: string, existing: Risk[], now: string, id: () =>
       residual: { l: num('residualLikelihood'), i: num('residualImpact') },
       target: { l: num('targetLikelihood'), i: num('targetImpact') },
       velocity: v.velocity, proximity: v.proximity, treatment: v.treatment, status: v.status || 'Open', reviewDate: v.reviewDate,
-      controls: [], history: [{ date: now, event: 'Imported from CSV' }],
+      controls: [], history: [{ date: now, event: 'Imported from CSV' }] as Risk['history'],
     }
+    if (Number.isInteger(candidate.inherent.l) && Number.isInteger(candidate.residual.l) && Number.isInteger(candidate.target.l)) candidate.history[0].at = { inherent: candidate.inherent, residual: candidate.residual, target: candidate.target }
     const parsed = riskSchema.safeParse(candidate)
     if (!parsed.success) {
       for (const issue of parsed.error.issues) errors.push(`Row ${line}: ${issue.path.join('.') || 'value'}: ${issue.message}`)

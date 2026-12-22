@@ -177,3 +177,20 @@ Route check on the production build: all 25 top-level routes in ROUTE_INVENTORY.
   - The risk review summary on the incidents page and on the risk in the register show the incident, the loss of 48,000, the control failure and the lesson.
   - A 375 px mobile width shows no overflow and the page has no errors.
 
+## Risk matrix
+- TypeScript, ESLint (0 warnings), production build: pass
+- Vitest: 283 tests pass, 6 of them new. They cover:
+  - 3 × 3 grouping and bands
+  - full and partial appetite overlay
+  - positions at a date from history
+  - movement
+  - filters and the overlay limit
+  - positions recorded on import
+  - the legacy redirects
+- Browser journey (Chromium, production build):
+  - `/app/risk/alerts` opens indicators and `/app/risk` opens the Risk studio.
+  - After importing six risks, the 5 × 5 cell at likelihood 3, impact 4 is labelled High and above appetite and drills down to its four risks.
+  - The 3 × 3 transitions view filtered to Retail draws arrows from inherent to residual to target.
+  - The movement table shows "not recorded" for risks with no position before the chosen date.
+  - A 375 px mobile width shows no overflow and the page has no errors.
+
