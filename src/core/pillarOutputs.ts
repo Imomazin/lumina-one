@@ -21,6 +21,8 @@ import { summariseAppraisal, type Appraisal, type AppraisalSummary } from './cal
 import { summariseLedger, type Ledger, type LedgerSummary } from './calc/ledger'
 import { runFinanceModel, financeInputsFromArray, financeDefaults, type FinanceInputs, type FinanceResult } from './calc/finance'
 import { rankOpportunities, rankReversals, type Opportunity } from './calc/strategy'
+import { summariseControls, emptyControls, type ControlRegister, type ControlSummary } from './calc/controls'
+import { summariseIndicators, emptyIndicators, type Indicators, type IndicatorSummary } from './calc/indicators'
 import { headline, emptyQuant, type QuantModel, type QuantHeadline } from './calc/quantRisk'
 import { summariseBowtie, emptyBowties, type Bowties, type BowtieSummary } from './calc/bowtie'
 import { summarise, aboveAppetite, score, limitFor, type Register, type RegisterSummary } from './calc/risk'
@@ -69,6 +71,9 @@ export interface RiskOutput {
   bowties?: (BowtieSummary & { windowMonths: number })[]
   /** Loss simulation re-run from the saved settings and seed; null when no scenarios. Absent in older versions. */
   quant?: QuantHeadline | null
+  /** Control assurance register and key risk indicators, judged against `register.asOf`. Absent in older versions. */
+  controlLibrary?: ControlSummary
+  indicators?: IndicatorSummary
 }
 
 export interface FinanceOutput {
@@ -118,6 +123,8 @@ export function deriveOutput(pillar: Pillar, values: Record<string, unknown>, as
     const bowties = (values.bowties ?? emptyBowties()) as Bowties
     return {
       quant: headline((values.quant ?? emptyQuant()) as QuantModel),
+      controlLibrary: summariseControls((values.controls ?? emptyControls()) as ControlRegister, asOf),
+      indicators: summariseIndicators((values.indicators ?? emptyIndicators()) as Indicators, asOf),
       bowties: bowties.items.map(b => ({ ...summariseBowtie(b, asOf, bowties.windowMonths), windowMonths: bowties.windowMonths })),
       pillar, event: values['1'] as string, bowtieUsed: (values['1'] as string).trim() !== '' || barriers.length > 0, inherent, residual, limit, withinAppetite: residual <= limit,
       controls: {
