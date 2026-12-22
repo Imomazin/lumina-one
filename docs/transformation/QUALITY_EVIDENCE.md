@@ -211,3 +211,19 @@ Route check on the production build: all 25 top-level routes in ROUTE_INVENTORY.
   - A 375 px mobile width shows no overflow and the page has no errors.
 - Live data could not be fetched from this environment because the network policy does not allow the World Bank and IMF hosts. The production proxy is unchanged apart from the added `published` field.
 
+## Proprietary framework registry
+- TypeScript, ESLint (0 warnings), production build: pass
+- Vitest: 290 tests pass, 3 of them new. They cover:
+  - an empty starting state
+  - the authorisation rules
+  - a required source for each construct
+  - reading the latest valid version per record and counting unreadable ones
+  - only authorised frameworks being listed, per library
+  - the rights-holder label on exports
+- Browser journey (Chromium, production build), using placeholder text only:
+  - The library shows none authorised and the registry shows none registered.
+  - Authorising without a prompt, an authoriser, a date and terms is refused with reasons, and a construct without a source is refused.
+  - Once complete, the framework saves with its authorisation shown.
+  - It appears in the strategy library with the rights-holder notice, and not in the risk library.
+  - A 375 px mobile width shows no overflow and the page has no errors.
+
