@@ -2,13 +2,14 @@ import {useState} from 'react'
 import {NavLink} from 'react-router-dom'
 import {LayoutGrid, Activity, FlaskConical, Landmark, Shield, Compass, ChartNoAxesCombined, Network, FolderKanban, FileText, Boxes, Route, Menu, X} from 'lucide-react'
 import {getAllModules} from '../../modules'
+import {frameworkCounts} from '../../frameworks/summary'
 export default function Sidebar({onNavigate}:{onNavigate?:()=>void}){
  const [open,setOpen]=useState(false)
  const groups=[
  {title:'Workspace',items:[{label:'Command centre',path:'/app/overview',icon:LayoutGrid},{label:'Decision to execution',path:'/app/decision-execution',icon:Route},{label:'Control plane',path:'/app/control-plane',icon:Activity},{label:'Cloud workspace',path:'/app/collaboration',icon:FolderKanban},{label:'Decision workflow',path:'/app/workflow',icon:Route},{label:'Enterprise workspace',path:'/app/enterprise-workspace',icon:Boxes}]},
  {title:'Evidence',items:[{label:'Evidence exchange',path:'/app/exchange',icon:Network},{label:'Business register',path:'/app/business',icon:Landmark}]},
  {title:'Pillars',items:[{label:'Strategy',path:'/app/strategic-studio',icon:Compass},{label:'Risk',path:'/app/risk-studio',icon:Shield},{label:'Finance',path:'/app/financial-studio',icon:ChartNoAxesCombined},{label:'Simulation lab',path:'/app/simulation-lab',icon:FlaskConical},{label:'Recommendations',path:'/app/recommendations',icon:Activity},{label:'Reporting',path:'/app/reporting-studio',icon:FileText}]},
- {title:'Framework libraries',items:[{label:'Strategy · 71',path:'/app/frameworks/strategy',icon:Compass},{label:'Risk · 66',path:'/app/frameworks/risk',icon:Shield},{label:'Finance · 79',path:'/app/frameworks/finance',icon:ChartNoAxesCombined}]},
+ {title:'Framework libraries',items:[{label:'Strategy · '+frameworkCounts.strategy,path:'/app/frameworks/strategy',icon:Compass},{label:'Risk · '+frameworkCounts.risk,path:'/app/frameworks/risk',icon:Shield},{label:'Finance · '+frameworkCounts.finance,path:'/app/frameworks/finance',icon:ChartNoAxesCombined}]},
  {title:'Scenarios',items:getAllModules().filter(m=>m.id==='scenario').map(m=>({label:m.label,path:'/app'+m.baseRoute,icon:m.icon}))},
  {title:'Research',items:[{label:'Decision workbench',path:'/research/workbench',icon:Network},{label:'Research workspace',path:'/research',icon:FlaskConical}]}
  ]
