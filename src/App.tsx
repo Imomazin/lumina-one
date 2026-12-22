@@ -26,6 +26,7 @@ const Business = lazy(() => import('./pages/Business'))
 const Pillar = lazy(() => import('./pages/Pillar'))
 const DecisionExecution = lazy(() => import('./pages/DecisionExecution'))
 const FrameworkLibrary = lazy(() => import('./pages/FrameworkLibrary'))
+const FrameworkRegistry = lazy(() => import('./pages/FrameworkRegistry'))
 const ResearchRoutes = lazy(() => import('./research/ResearchRoutes'))
 
 export default function App() {
@@ -76,6 +77,7 @@ export default function App() {
 <Route path="/collaboration" element={<CloudOperations />} />
 <Route path="/frameworks" element={<Navigate to="/app/frameworks/strategy" replace />} />
 <Route path="/frameworks/:pillar" element={<FrameworkLibrary />} />
+<Route path="/framework-registry" element={<FrameworkRegistry />} />
 
                         {/* Dynamically generate routes from module registry */}
                         {moduleRegistry.map((module) => {
