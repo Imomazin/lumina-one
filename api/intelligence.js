@@ -128,7 +128,7 @@ export default async function handler(req,res){
       const points=rows.filter(x=>/^[0-9]{4}$/.test(x.year)&&typeof x.value==='number'&&Number.isFinite(x.value)).sort((a,b)=>a.year.localeCompare(b.year)).slice(-35)
       if(!points.length)throw Error('No observations returned')
       res.setHeader('Cache-Control','public, s-maxage=86400, stale-while-revalidate=3600')
-      return res.status(200).json({provider,country,indicator,points,url,retrievedAt})
+      return res.status(200).json({provider,country,indicator,points,url,retrievedAt,published:provider==='worldbank'&&typeof d[0]?.lastupdated==='string'?d[0].lastupdated:null})
     }
     if(provider==='fx') {
       const base=String(q.base||'GBP')
