@@ -55,6 +55,20 @@ describe('strategy library', () => {
   })
 })
 
+describe('risk library', () => {
+  const risk = frameworks.filter(f => f.pillar === 'risk')
+  it('covers the methods named in the brief', () => {
+    const required = [/ISO 31000/, /COSO enterprise/, /IEC 31010/, /Bow-tie/, /\(FMEA\)$/, /Fault tree/, /Event tree/, /HAZOP/, /HAZID/, /Root cause/, /Business impact/, /scenario analysis/i, /^Stress testing/, /Delphi/, /breakdown structure/, /RCSA/, /Three Lines/, /Business continuity/, /NIST Cybersecurity/, /FAIR/, /Operational resilience/, /Supply-chain/, /Project risk/, /Strategic risk/, /Risk appetite framework/, /Monte Carlo/, /Expected shortfall/, /Risk-adjusted performance/, /Emerging risk/]
+    expect(required.filter(r => !risk.some(f => r.test(f.name))).map(String)).toEqual([])
+  })
+  it('gives every risk method its conditions for use, limitations and related methods that exist', () => {
+    for (const f of risk) {
+      expect(f.use, f.name).toBeTruthy(); expect(f.limits, f.name).toBeTruthy()
+      for (const r of f.related ?? []) expect(frameworks.some(x => x.id === r), f.name + ' → ' + r).toBe(true)
+    }
+  })
+})
+
 describe('new finance calculators', () => {
   it('computes Altman scores with the published weights and labels zones without a probability', () => {
     const z = run('Altman Z-score assessment', { x1: '0.2', x2: '0.3', x3: '0.1', x4: '1.5', x5: '1.2' })
