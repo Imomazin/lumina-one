@@ -194,3 +194,20 @@ Route check on the production build: all 25 top-level routes in ROUTE_INVENTORY.
   - The movement table shows "not recorded" for risks with no position before the chosen date.
   - A 375 px mobile width shows no overflow and the page has no errors.
 
+## Market observatory comparison
+- TypeScript, ESLint (0 warnings), production build: pass. The map data is a separate 38.6 KB gzip chunk loaded only by this page.
+- New dependencies: `world-atlas` 2.0.2 and `topojson-client` 3.1.0 (both ISC licence; the boundaries are Natural Earth public domain), plus `@types/topojson-client` for development.
+- Vitest: 287 tests pass, 4 of them new. They cover:
+  - coverage, change and map-year values with gaps left empty
+  - the quality notes
+  - class breaks
+  - the projection, including antimeridian unwrapping
+  - coordinates for every market
+- Browser journey (Chromium, production build): `vite preview` does not run the serverless proxy, so synthetic fixture responses stood in for it.
+  - A failed market (Brazil) is named and left out.
+  - Five markets show map-year values, first and last observations, change, coverage and "1 of 10 years missing" where a year is absent.
+  - The source, provider update date, period and retrieval time are shown.
+  - Selecting Singapore adds its point to the map.
+  - A 375 px mobile width shows no overflow and the page has no errors.
+- Live data could not be fetched from this environment because the network policy does not allow the World Bank and IMF hosts. The production proxy is unchanged apart from the added `published` field.
+
