@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useDraft } from './useDraft'
+import { emptyIncidentLog, feedbackForRisks, type IncidentLog } from '../core/calc/incidents'
 import {
   categories, velocities, proximities, treatments, statuses, controlTypes, effectiveness,
   emptyRegister, score, band, limitFor, aboveAppetite, assurance, reviewOverdue, summarise, nextRef, heat,
@@ -83,6 +84,7 @@ function ControlEditor({ risk, onChange }: { risk: Risk; onChange: (controls: Co
 
 export default function RiskRegister() {
   const [register, setRegister] = useDraft<Register>('risk.register', emptyRegister())
+  const [incidentLog] = useDraft<IncidentLog>('risk.incidents', emptyIncidentLog())
   const [which, setWhich] = useState<Which>('residual')
   const [cell, setCell] = useState('')
   const [query, setQuery] = useState('')
@@ -216,6 +218,9 @@ export default function RiskRegister() {
       <p className="text-sm mt-2">Owner {selected.owner || 'unassigned'} · treatment {selected.treatment.toLowerCase()} · velocity {selected.velocity.toLowerCase()} · {selected.proximity.toLowerCase()} · next review {selected.reviewDate || 'not set'}</p>
       {assessmentWarnings(selected).length > 0 && <ul className="text-sm text-amber-300 mt-2 list-disc pl-5">{assessmentWarnings(selected).map(w => <li key={w}>{w}</li>)}</ul>}
       <ControlEditor risk={selected} onChange={(controls, event) => upsert({ ...selected, controls }, event)} />
+      {(() => { const f = feedbackForRisks(incidentLog, now).get(selected.id); return f && <div className="mt-4 border border-[#3b4c52] rounded p-3 text-sm"><p className="text-xs uppercase tracking-widest text-slate-400">Incidents in the last 12 months</p>
+        <p className="mt-1">{f.incidents} {f.incidents === 1 ? 'incident' : 'incidents'}, {f.nearMisses} {f.nearMisses === 1 ? 'near miss' : 'near misses'}, {f.open} open, actual loss {f.actualLoss.toLocaleString('en-GB')}, latest {f.latest}{f.controlsFailed ? `, ${f.controlsFailed} control ${f.controlsFailed === 1 ? 'failure' : 'failures'} found` : ''}. Consider these when reassessing likelihood and residual exposure.</p>
+        {f.lessons.map(l => <p key={l.ref} className="text-xs text-slate-300 mt-1">{l.ref}: {l.text}</p>)}</div> })()}
       <details className="mt-4"><summary className="cursor-pointer text-sm">History · {selected.history.length} entries</summary>
         <ol className="text-sm mt-2">{[...selected.history].reverse().map((h, j) => <li key={j} className="border-b border-[#24343a] py-1"><span className="text-slate-400 tabular-nums">{new Date(h.date).toLocaleString('en-GB')}</span> · {h.event}</li>)}</ol></details>
     </article>}

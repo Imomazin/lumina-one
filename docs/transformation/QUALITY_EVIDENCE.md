@@ -163,3 +163,17 @@ Route check on the production build: all 25 top-level routes in ROUTE_INVENTORY.
   - Five readings classify correctly. The page shows 68 days beyond appetite since 2026-10-15, with escalation due to the risk committee, on a chart with threshold lines.
   - A 375 px mobile width shows no overflow and the page has no errors.
 
+## Incidents and actions
+- TypeScript, ESLint (0 warnings), production build: pass
+- Vitest: 277 tests pass, 4 of them new. They cover:
+  - the closure rules
+  - date and near-miss loss checks
+  - escalation rule choice and its due, overdue, escalated and late states
+  - feedback to linked risks over 12 months
+  - the summary
+- Browser journey (Chromium, production build):
+  - A severity 4 fraud incident linked to a register risk and a control shows escalation to the executive committee as overdue, and the Closed stage is unavailable.
+  - Once the root cause, a completed action with evidence, a failed control reassessment, lessons and closure evidence are recorded, it closes and the row shows it as escalated.
+  - The risk review summary on the incidents page and on the risk in the register show the incident, the loss of 48,000, the control failure and the lesson.
+  - A 375 px mobile width shows no overflow and the page has no errors.
+
