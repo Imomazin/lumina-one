@@ -1786,7 +1786,16 @@ export const frameworks:Framework[]=[
       "Monitoring and communication"
     ],
     "output": "Develop a decision-specific risk record. The worksheet is not the ISO standard.",
-    "url": "https://www.iso.org/standard/31000"
+    "url": "https://www.iso.org/standard/31000",
+    "use": "Setting up or reviewing an organisation-wide risk management process and its principles.",
+    "limits": "A principles-and-process standard with no method for scoring or quantifying risk; the full text is licensed by ISO. Pair with IEC 31010 for techniques and COSO ERM where strategy integration is the focus.",
+    "related": [
+      "r-coso-enterprise-risk-management",
+      "r-iec-31010-technique-selection",
+      "r-risk-register"
+    ],
+    "studio": "/app/risk-studio/register",
+    "studioLabel": "Risk register"
   },
   {
     "id": "r-coso-enterprise-risk-management",
@@ -1802,7 +1811,14 @@ export const frameworks:Framework[]=[
       "Review and change",
       "Information and reporting"
     ],
-    "output": "Identify governance gaps and risk-informed performance decisions."
+    "output": "Identify governance gaps and risk-informed performance decisions.",
+    "use": "Linking risk management to strategy setting and performance across the enterprise.",
+    "limits": "Broad and principle-based, so organisations must design their own practices; the full text is licensed by COSO. ISO 31000 is the main alternative.",
+    "related": [
+      "r-iso-31000-risk-management",
+      "r-strategic-risk-management",
+      "r-risk-appetite-statement"
+    ]
   },
   {
     "id": "r-coso-internal-control",
@@ -1818,7 +1834,14 @@ export const frameworks:Framework[]=[
       "Information and communication",
       "Monitoring responsibilities"
     ],
-    "output": "Document control design and evidence of operating effectiveness."
+    "output": "Document control design and evidence of operating effectiveness.",
+    "use": "Designing and evaluating internal control over operations, reporting and compliance.",
+    "limits": "Focused on control rather than the full range of risk decisions. Use with the three lines model and risk-control self-assessment.",
+    "related": [
+      "r-iia-three-lines-model",
+      "r-risk-control-self-assessment-rcsa",
+      "r-key-control-indicators-kci"
+    ]
   },
   {
     "id": "r-iia-three-lines-model",
@@ -1835,12 +1858,18 @@ export const frameworks:Framework[]=[
       "Reporting and coordination"
     ],
     "output": "Clarify accountabilities and assurance gaps.",
-    "url": "https://www.theiia.org/globalassets/documents/content/articles/gpi/2020/december/three-lines-model_english-final.pdf"
+    "url": "https://www.theiia.org/globalassets/documents/content/articles/gpi/2020/december/three-lines-model_english-final.pdf",
+    "use": "Clarifying the roles of management, risk and compliance functions and internal audit.",
+    "limits": "Describes roles, not how well they are performed; boundaries blur in smaller organisations. Use assurance mapping to find gaps and overlaps.",
+    "related": [
+      "r-risk-assurance-mapping",
+      "r-coso-internal-control"
+    ]
   },
   {
     "id": "r-risk-appetite-statement",
     "pillar": "risk",
-    "name": "Risk appetite statement",
+    "name": "Risk appetite framework",
     "category": "Governance",
     "source": "Financial Stability Board, Principles for an Effective Risk Appetite Framework (2013)",
     "question": "What risks is the organisation willing to take to achieve objectives?",
@@ -1851,7 +1880,14 @@ export const frameworks:Framework[]=[
       "Tolerance and escalation",
       "Governance and review"
     ],
-    "output": "Propose explicit thresholds for authorised decision-makers to approve."
+    "output": "Propose explicit thresholds for authorised decision-makers to approve.",
+    "use": "Setting how much risk the organisation will take in pursuit of its objectives, with limits and escalation.",
+    "limits": "Statements are often too general to guide decisions; appetite needs measurable limits and indicators. Link limits to the register and to key risk indicators.",
+    "related": [
+      "r-key-risk-indicators-kri",
+      "r-risk-register",
+      "r-coso-enterprise-risk-management"
+    ]
   },
   {
     "id": "r-risk-taxonomy",
@@ -1867,7 +1903,13 @@ export const frameworks:Framework[]=[
       "Ownership and reporting",
       "Mapping to objectives"
     ],
-    "output": "Create a consistent classification and identify overlaps."
+    "output": "Create a consistent classification and identify overlaps.",
+    "use": "Agreeing a shared classification of risks so that they can be aggregated and compared.",
+    "limits": "Categories overlap and can hide risks that cross them. Review the taxonomy when the business changes.",
+    "related": [
+      "r-risk-register",
+      "r-project-risk-breakdown-structure"
+    ]
   },
   {
     "id": "r-risk-register",
@@ -1883,7 +1925,16 @@ export const frameworks:Framework[]=[
       "Existing controls",
       "Owner and treatment"
     ],
-    "output": "Create an auditable risk record with proposed action."
+    "output": "Create an auditable risk record with proposed action.",
+    "use": "Recording identified risks with owners, assessments, controls and actions.",
+    "limits": "A register can become a static list; ordinal scores rank risks but do not measure loss. Review it regularly and quantify the material risks.",
+    "related": [
+      "r-risk-matrix",
+      "r-risk-taxonomy",
+      "r-monte-carlo-simulation"
+    ],
+    "studio": "/app/risk-studio/register",
+    "studioLabel": "Risk register"
   },
   {
     "id": "r-risk-control-self-assessment-rcsa",
@@ -1899,7 +1950,14 @@ export const frameworks:Framework[]=[
       "Operating evidence",
       "Residual exposure and actions"
     ],
-    "output": "Record assessed exposure and evidence gaps; do not infer assurance from self-assessment alone."
+    "output": "Record assessed exposure and evidence gaps; do not infer assurance from self-assessment alone.",
+    "use": "Having business owners assess their own risks and controls on a regular cycle.",
+    "limits": "Self-assessment tends to be optimistic and needs independent challenge. Combine with control testing and key control indicators.",
+    "related": [
+      "r-key-control-indicators-kci",
+      "r-iia-three-lines-model",
+      "r-coso-internal-control"
+    ]
   },
   {
     "id": "r-key-risk-indicators-kri",
@@ -1915,7 +1973,13 @@ export const frameworks:Framework[]=[
       "Threshold and escalation",
       "Owner and frequency"
     ],
-    "output": "Specify a monitored indicator with response rules."
+    "output": "Specify a monitored indicator with response rules.",
+    "use": "Monitoring measures that signal a change in exposure before losses occur.",
+    "limits": "Indicators are often lagging or loosely linked to the risk; thresholds need evidence. Tie each indicator to a risk and an appetite limit.",
+    "related": [
+      "r-risk-appetite-statement",
+      "r-key-control-indicators-kci"
+    ]
   },
   {
     "id": "r-key-control-indicators-kci",
@@ -1931,7 +1995,13 @@ export const frameworks:Framework[]=[
       "Threshold",
       "Escalation and owner"
     ],
-    "output": "Define monitoring linked to the control's actual purpose."
+    "output": "Define monitoring linked to the control's actual purpose.",
+    "use": "Tracking whether key controls are operating as designed.",
+    "limits": "An indicator can show activity without showing effectiveness. Back it with periodic control testing.",
+    "related": [
+      "r-key-risk-indicators-kri",
+      "r-risk-control-self-assessment-rcsa"
+    ]
   },
   {
     "id": "r-risk-assurance-mapping",
@@ -1947,7 +2017,13 @@ export const frameworks:Framework[]=[
       "Evidence frequency",
       "Gaps and overlap"
     ],
-    "output": "Create an assurance coverage map for prioritisation."
+    "output": "Create an assurance coverage map for prioritisation.",
+    "use": "Mapping which assurance providers cover which risks to find gaps and duplication.",
+    "limits": "Coverage on paper does not show the quality of assurance. Use with the three lines model.",
+    "related": [
+      "r-iia-three-lines-model",
+      "r-risk-control-self-assessment-rcsa"
+    ]
   },
   {
     "id": "r-risk-culture-assessment",
@@ -1963,7 +2039,59 @@ export const frameworks:Framework[]=[
       "Behavioural evidence",
       "Corrective actions"
     ],
-    "output": "Identify observable culture issues and actions without inferring hidden attitudes."
+    "output": "Identify observable culture issues and actions without inferring hidden attitudes.",
+    "use": "Assessing behaviours and attitudes that shape how risk is taken and reported.",
+    "limits": "Culture is hard to measure and surveys capture stated rather than actual behaviour. Triangulate with incidents and escalation data.",
+    "related": [
+      "r-root-cause-analysis",
+      "r-iia-three-lines-model"
+    ]
+  },
+  {
+    "id": "r-iec-31010-technique-selection",
+    "pillar": "risk",
+    "name": "IEC 31010 technique selection",
+    "category": "Governance",
+    "source": "IEC 31010:2019, Risk management — Risk assessment techniques",
+    "question": "Which assessment technique suits this decision?",
+    "fields": [
+      "Decision the assessment informs",
+      "Stage of the risk process (identify, analyse, evaluate)",
+      "Data and expertise available",
+      "Need for quantitative output",
+      "Technique chosen and reason"
+    ],
+    "output": "A documented choice of technique matched to the decision and data.",
+    "use": "Choosing risk assessment techniques suited to the decision, data and resources available.",
+    "limits": "A guide to techniques rather than a process; the full text is licensed by IEC and ISO. Use with ISO 31000 for the process.",
+    "related": [
+      "r-iso-31000-risk-management",
+      "r-risk-matrix",
+      "r-bow-tie-analysis"
+    ]
+  },
+  {
+    "id": "r-strategic-risk-management",
+    "pillar": "risk",
+    "name": "Strategic risk management",
+    "category": "Governance",
+    "source": "Slywotzky and Drzik, Countering the Biggest Risk of All, Harvard Business Review (2005); COSO ERM (2017)",
+    "question": "Which risks could undermine the strategy or arise from it?",
+    "fields": [
+      "Strategic objectives",
+      "Assumptions the strategy depends on",
+      "Risks to the strategy",
+      "Risks created by the strategy",
+      "Signals and responses"
+    ],
+    "output": "Strategic risks tied to objectives and assumptions, with monitoring signals.",
+    "use": "Managing risks to the strategy itself and risks arising from strategic choices.",
+    "limits": "Strategic risks are hard to quantify and often sit outside the register. Link to scenario planning and the risk appetite framework.",
+    "related": [
+      "r-coso-enterprise-risk-management",
+      "r-risk-scenario-analysis",
+      "r-emerging-risk-assessment"
+    ]
   },
   {
     "id": "r-risk-matrix",
@@ -1979,7 +2107,16 @@ export const frameworks:Framework[]=[
       "Uncertainty and limitations"
     ],
     "output": "Compare scores using documented scales; ordinal products are not expected losses.",
-    "url": "https://www.iso.org/standard/72140.html"
+    "url": "https://www.iso.org/standard/72140.html",
+    "use": "Ranking risks by ordinal likelihood and impact for prioritisation and reporting.",
+    "limits": "Ordinal scores are not probabilities or losses, multiplying them can mis-rank risks, and results depend on the scale design. Quantify material risks with expected loss or Monte Carlo.",
+    "related": [
+      "r-risk-register",
+      "r-expected-loss",
+      "r-monte-carlo-simulation"
+    ],
+    "studio": "/app/risk-studio/register",
+    "studioLabel": "Risk register"
   },
   {
     "id": "r-risk-prioritisation-number-fmea",
@@ -1995,7 +2132,13 @@ export const frameworks:Framework[]=[
       "Detection controls",
       "Recommended action"
     ],
-    "output": "Rank potential failure modes; do not treat RPN alone as safety acceptance."
+    "output": "Rank potential failure modes; do not treat RPN alone as safety acceptance.",
+    "use": "Ranking failure modes within an FMEA by severity, occurrence and detection.",
+    "limits": "Multiplying ordinal scores can rank a severe but rare failure below trivial ones; high-severity modes need attention regardless of the number. IEC 60812 also describes action priority approaches.",
+    "related": [
+      "r-failure-modes-and-effects-analysis-fmea",
+      "r-failure-modes-effects-and-criticality-analysis-fmeca"
+    ]
   },
   {
     "id": "r-failure-modes-and-effects-analysis-fmea",
@@ -2011,7 +2154,14 @@ export const frameworks:Framework[]=[
       "Current detection or prevention",
       "Proposed action"
     ],
-    "output": "Identify possible failures and control improvement."
+    "output": "Identify possible failures and control improvement.",
+    "use": "Working through how each component or process step can fail and what follows.",
+    "limits": "Considers single failures one at a time and is time-consuming; combinations need fault tree analysis.",
+    "related": [
+      "r-fault-tree-analysis",
+      "r-risk-prioritisation-number-fmea",
+      "r-root-cause-analysis"
+    ]
   },
   {
     "id": "r-failure-modes-effects-and-criticality-analysis-fmeca",
@@ -2027,7 +2177,13 @@ export const frameworks:Framework[]=[
       "Dependency and assumptions",
       "Review actions"
     ],
-    "output": "Prioritise criticality for specialist assessment."
+    "output": "Prioritise criticality for specialist assessment.",
+    "use": "Extending FMEA with a criticality ranking where failure data exist.",
+    "limits": "Needs reliable failure-rate data, which is often missing. Use FMEA alone where data are weak.",
+    "related": [
+      "r-failure-modes-and-effects-analysis-fmea",
+      "r-fault-tree-analysis"
+    ]
   },
   {
     "id": "r-bow-tie-analysis",
@@ -2044,7 +2200,16 @@ export const frameworks:Framework[]=[
       "Mitigating barriers and assurance"
     ],
     "output": "Map the exposure pathway and control ownership.",
-    "url": "https://www.iso.org/standard/72140.html"
+    "url": "https://www.iso.org/standard/72140.html",
+    "use": "Showing the threats, preventive controls, central event, mitigating controls and consequences of one major risk.",
+    "limits": "Qualitative and one event at a time; drawing a control does not show that it works. Use fault and event trees to quantify each side.",
+    "related": [
+      "r-fault-tree-analysis",
+      "r-event-tree-analysis",
+      "r-layers-of-protection-analysis-lopa"
+    ],
+    "studio": "/app/risk-studio",
+    "studioLabel": "Assess exposure"
   },
   {
     "id": "r-fault-tree-analysis",
@@ -2060,7 +2225,14 @@ export const frameworks:Framework[]=[
       "Evidence and common causes",
       "Mitigations"
     ],
-    "output": "Describe causal logic for expert validation; do not assume independence."
+    "output": "Describe causal logic for expert validation; do not assume independence.",
+    "use": "Working back from an undesired event to the combinations of failures that cause it.",
+    "limits": "Large trees are hard to build and quantification needs failure probabilities; common-cause failures are easy to miss.",
+    "related": [
+      "r-event-tree-analysis",
+      "r-bow-tie-analysis",
+      "r-failure-modes-and-effects-analysis-fmea"
+    ]
   },
   {
     "id": "r-event-tree-analysis",
@@ -2076,7 +2248,14 @@ export const frameworks:Framework[]=[
       "Outcome consequences",
       "Uncertainty"
     ],
-    "output": "Map possible consequences and dependencies."
+    "output": "Map possible consequences and dependencies.",
+    "use": "Working forward from an initiating event through the success or failure of safeguards to outcomes.",
+    "limits": "Branch probabilities are often judgements and dependencies between safeguards are easy to miss. Use with fault trees for the safeguards.",
+    "related": [
+      "r-fault-tree-analysis",
+      "r-bow-tie-analysis",
+      "r-layers-of-protection-analysis-lopa"
+    ]
   },
   {
     "id": "r-hazard-identification-hazid",
@@ -2092,7 +2271,13 @@ export const frameworks:Framework[]=[
       "Existing safeguards",
       "Evidence and action owner"
     ],
-    "output": "Record hazards for competent technical assessment."
+    "output": "Record hazards for competent technical assessment.",
+    "use": "Identifying hazards early in a project or for a facility or activity.",
+    "limits": "A structured brainstorm whose quality depends on the team; it does not assess risk in depth. Follow with HAZOP or bowtie.",
+    "related": [
+      "r-hazard-and-operability-study-hazop",
+      "r-bow-tie-analysis"
+    ]
   },
   {
     "id": "r-hazard-and-operability-study-hazop",
@@ -2108,7 +2293,13 @@ export const frameworks:Framework[]=[
       "Consequences and existing safeguards",
       "Specialist follow-up"
     ],
-    "output": "Record review questions; formal studies require qualified multidisciplinary teams."
+    "output": "Record review questions; formal studies require qualified multidisciplinary teams.",
+    "use": "Systematically examining deviations from design intent in a process using guide words.",
+    "limits": "Resource-intensive and needs detailed design information and an experienced facilitator. HAZID suits earlier stages.",
+    "related": [
+      "r-hazard-identification-hazid",
+      "r-layers-of-protection-analysis-lopa"
+    ]
   },
   {
     "id": "r-layers-of-protection-analysis-lopa",
@@ -2124,7 +2315,14 @@ export const frameworks:Framework[]=[
       "Reliability evidence",
       "Further assessment"
     ],
-    "output": "Record assumptions and request specialist validation, not a safety determination."
+    "output": "Record assumptions and request specialist validation, not a safety determination.",
+    "use": "Checking whether independent protection layers reduce a scenario's frequency to a tolerable level.",
+    "limits": "Order-of-magnitude only and depends on true independence of layers. Use fault tree analysis for complex scenarios.",
+    "related": [
+      "r-hazard-and-operability-study-hazop",
+      "r-bow-tie-analysis",
+      "r-fault-tree-analysis"
+    ]
   },
   {
     "id": "r-swiss-cheese-model",
@@ -2140,7 +2338,14 @@ export const frameworks:Framework[]=[
       "Active failures",
       "Assurance and improvements"
     ],
-    "output": "Identify system-level defences and avoid individual blame without evidence."
+    "output": "Identify system-level defences and avoid individual blame without evidence.",
+    "use": "Explaining how accidents pass through gaps in several defences.",
+    "limits": "A metaphor rather than a method, and it can oversimplify how failures interact. STPA and FRAM model interactions more fully.",
+    "related": [
+      "r-system-theoretic-process-analysis-stpa",
+      "r-bow-tie-analysis",
+      "r-root-cause-analysis"
+    ]
   },
   {
     "id": "r-system-theoretic-process-analysis-stpa",
@@ -2156,7 +2361,13 @@ export const frameworks:Framework[]=[
       "Causal scenarios",
       "Safety constraints for expert validation"
     ],
-    "output": "Document control-system hypotheses for qualified review."
+    "output": "Document control-system hypotheses for qualified review.",
+    "use": "Analysing hazards that arise from unsafe control actions in complex systems, including software and people.",
+    "limits": "Demanding to learn and apply. Use where component-failure methods such as FMEA miss interactions.",
+    "related": [
+      "r-functional-resonance-analysis-fram",
+      "r-swiss-cheese-model"
+    ]
   },
   {
     "id": "r-functional-resonance-analysis-fram",
@@ -2172,7 +2383,13 @@ export const frameworks:Framework[]=[
       "Potential coupling",
       "Monitoring and adjustments"
     ],
-    "output": "Map interactions and conditions that require further examination."
+    "output": "Map interactions and conditions that require further examination.",
+    "use": "Understanding how everyday variability in functions can combine into unexpected outcomes.",
+    "limits": "Qualitative and time-consuming, with few agreed conventions. Use with STPA.",
+    "related": [
+      "r-system-theoretic-process-analysis-stpa",
+      "r-root-cause-analysis"
+    ]
   },
   {
     "id": "r-alarp-assessment",
@@ -2188,7 +2405,13 @@ export const frameworks:Framework[]=[
       "Evidence of practicability",
       "Competent independent review"
     ],
-    "output": "Record questions for the dutyholder; this is not a legal or engineering determination."
+    "output": "Record questions for the dutyholder; this is not a legal or engineering determination.",
+    "use": "Showing that a safety risk has been reduced as low as reasonably practicable.",
+    "limits": "Requires judgement on gross disproportion between cost and benefit; regulators set expectations. Support with LOPA or quantified risk.",
+    "related": [
+      "r-layers-of-protection-analysis-lopa",
+      "f-cost-benefit-analysis"
+    ]
   },
   {
     "id": "r-haccp-hazard-analysis",
@@ -2204,7 +2427,36 @@ export const frameworks:Framework[]=[
       "Corrective action arrangements",
       "Verification by qualified specialists"
     ],
-    "output": "Record assessment evidence; use applicable food safety standards and competent experts."
+    "output": "Record assessment evidence; use applicable food safety standards and competent experts.",
+    "use": "Controlling food safety hazards at critical control points in a process.",
+    "limits": "Specific to food and similar process safety contexts. Use HAZOP for wider process hazards.",
+    "related": [
+      "r-hazard-and-operability-study-hazop",
+      "r-failure-modes-and-effects-analysis-fmea"
+    ]
+  },
+  {
+    "id": "r-root-cause-analysis",
+    "pillar": "risk",
+    "name": "Root cause analysis",
+    "category": "Assessment",
+    "source": "Root cause analysis practice, including Ishikawa cause-and-effect diagrams and five whys",
+    "question": "Why did this happen, and what would stop it happening again?",
+    "fields": [
+      "Event description and timeline",
+      "Immediate causes",
+      "Contributing factors (people, process, technology, environment)",
+      "Underlying root causes",
+      "Corrective and preventive actions"
+    ],
+    "output": "Root causes supported by evidence, with actions that address them.",
+    "use": "Finding the underlying causes of an incident or recurring problem so that actions prevent recurrence.",
+    "limits": "Can stop at the first plausible cause or blame individuals; complex events often have several interacting causes. Use STPA or FRAM for complex systems.",
+    "related": [
+      "r-swiss-cheese-model",
+      "r-failure-modes-and-effects-analysis-fmea",
+      "r-risk-culture-assessment"
+    ]
   },
   {
     "id": "r-risk-scenario-analysis",
@@ -2221,7 +2473,14 @@ export const frameworks:Framework[]=[
       "Response triggers"
     ],
     "output": "Assess exposure across coherent scenarios without claiming forecast accuracy.",
-    "url": "https://www.iso.org/standard/72140.html"
+    "url": "https://www.iso.org/standard/72140.html",
+    "use": "Exploring plausible adverse events and their consequences for planning and capital.",
+    "limits": "Scenarios depend on the imagination of those writing them and carry no probabilities unless estimated. Quantify with Monte Carlo where data allow.",
+    "related": [
+      "r-stress-testing",
+      "r-monte-carlo-simulation",
+      "r-delphi-method"
+    ]
   },
   {
     "id": "r-sensitivity-analysis",
@@ -2237,7 +2496,13 @@ export const frameworks:Framework[]=[
       "Output under changes",
       "Decision threshold"
     ],
-    "output": "Rank sensitivity while identifying nonlinear interactions."
+    "output": "Rank sensitivity while identifying nonlinear interactions.",
+    "use": "Finding which assumptions move a risk estimate most.",
+    "limits": "Changing one input at a time misses interactions. Use Monte Carlo for joint uncertainty.",
+    "related": [
+      "r-monte-carlo-simulation",
+      "r-risk-scenario-analysis"
+    ]
   },
   {
     "id": "r-expected-loss",
@@ -2252,7 +2517,14 @@ export const frameworks:Framework[]=[
       "Loss severity estimate",
       "Dependencies and time horizon"
     ],
-    "output": "Estimate mean loss; a mean does not describe tail risk."
+    "output": "Estimate mean loss; a mean does not describe tail risk.",
+    "use": "Estimating the probability-weighted loss of a single risk event.",
+    "limits": "A single number hides the spread; rare severe losses need the full distribution. Use Monte Carlo and expected shortfall for tails.",
+    "related": [
+      "r-monte-carlo-simulation",
+      "r-expected-shortfall",
+      "r-risk-matrix"
+    ]
   },
   {
     "id": "r-expected-monetary-value",
@@ -2267,7 +2539,14 @@ export const frameworks:Framework[]=[
       "Monetary consequences",
       "Risk tolerance and tails"
     ],
-    "output": "Compare weighted outcomes without assuming decision-maker risk neutrality."
+    "output": "Compare weighted outcomes without assuming decision-maker risk neutrality.",
+    "use": "Comparing decisions or risks by probability-weighted outcomes.",
+    "limits": "Assumes risk neutrality and reliable probabilities. Use decision trees for sequences and Monte Carlo for ranges.",
+    "related": [
+      "r-expected-loss",
+      "s-decision-tree",
+      "r-monte-carlo-simulation"
+    ]
   },
   {
     "id": "r-bayesian-updating",
@@ -2282,7 +2561,13 @@ export const frameworks:Framework[]=[
       "Likelihood under event and non-event",
       "Calibration assumptions"
     ],
-    "output": "Update an explicitly stated probability using conditional evidence."
+    "output": "Update an explicitly stated probability using conditional evidence.",
+    "use": "Revising a probability estimate as new evidence arrives.",
+    "limits": "Results depend on the prior and the likelihoods, which are often judgements. Record both and test sensitivity.",
+    "related": [
+      "r-delphi-method",
+      "r-expected-loss"
+    ]
   },
   {
     "id": "r-monte-carlo-simulation",
@@ -2298,7 +2583,14 @@ export const frameworks:Framework[]=[
       "Simulation design and validation",
       "Tail interpretation"
     ],
-    "output": "Use the simulation laboratory after documenting distribution assumptions."
+    "output": "Use the simulation laboratory after documenting distribution assumptions.",
+    "use": "Estimating the distribution of losses or outcomes when several uncertain inputs combine.",
+    "limits": "Output is only as good as the input distributions and dependencies; results vary with the random seed and run count. Disclose both and the independence assumptions.",
+    "related": [
+      "r-value-at-risk-var",
+      "r-expected-shortfall",
+      "r-sensitivity-analysis"
+    ]
   },
   {
     "id": "r-value-at-risk-var",
@@ -2314,7 +2606,14 @@ export const frameworks:Framework[]=[
       "Estimation method",
       "Backtesting and limitations"
     ],
-    "output": "Estimate a loss quantile; VaR is not a worst-case loss."
+    "output": "Estimate a loss quantile; VaR is not a worst-case loss.",
+    "use": "Stating a loss level not exceeded at a given confidence over a period.",
+    "limits": "Says nothing about losses beyond the threshold and is not subadditive in general. Report expected shortfall alongside.",
+    "related": [
+      "r-expected-shortfall",
+      "r-monte-carlo-simulation",
+      "r-stress-testing"
+    ]
   },
   {
     "id": "r-expected-shortfall",
@@ -2329,7 +2628,14 @@ export const frameworks:Framework[]=[
       "Tail observations or distribution",
       "Estimation and validation"
     ],
-    "output": "Describe tail severity and model sensitivity."
+    "output": "Describe tail severity and model sensitivity.",
+    "use": "Measuring the average loss in the tail beyond a confidence level.",
+    "limits": "Needs enough tail data or a credible model, and estimates are unstable for small samples. Complement with stress tests.",
+    "related": [
+      "r-value-at-risk-var",
+      "r-stress-testing",
+      "r-monte-carlo-simulation"
+    ]
   },
   {
     "id": "r-stress-testing",
@@ -2345,7 +2651,14 @@ export const frameworks:Framework[]=[
       "Liquidity or operational constraints",
       "Management responses"
     ],
-    "output": "Assess exposure and compare it with stated capacity."
+    "output": "Assess exposure and compare it with stated capacity.",
+    "use": "Testing how severe but plausible conditions affect capital, liquidity or operations.",
+    "limits": "Severity is chosen by the user and carries no probability. Use reverse stress testing to find breaking points.",
+    "related": [
+      "r-reverse-stress-testing",
+      "r-risk-scenario-analysis",
+      "r-expected-shortfall"
+    ]
   },
   {
     "id": "r-reverse-stress-testing",
@@ -2361,7 +2674,13 @@ export const frameworks:Framework[]=[
       "Leading indicators",
       "Preventive response"
     ],
-    "output": "Identify plausible paths to failure and indicators, not predictions."
+    "output": "Identify plausible paths to failure and indicators, not predictions.",
+    "use": "Finding the conditions that would cause the business model to fail.",
+    "limits": "Identifies breaking points but not their likelihood. Use with scenario analysis to judge plausibility.",
+    "related": [
+      "r-stress-testing",
+      "r-risk-scenario-analysis"
+    ]
   },
   {
     "id": "r-risk-adjusted-performance",
@@ -2376,7 +2695,13 @@ export const frameworks:Framework[]=[
       "Comparability period",
       "Assumptions and limitations"
     ],
-    "output": "Compare risk-adjusted outcomes with documented definitions."
+    "output": "Compare risk-adjusted outcomes with documented definitions.",
+    "use": "Comparing returns of activities after allowing for the risk or capital they consume.",
+    "limits": "Depends on how risk or capital is measured, which differs between methods. Use consistent measures across units.",
+    "related": [
+      "r-expected-shortfall",
+      "r-value-at-risk-var"
+    ]
   },
   {
     "id": "r-correlation-and-concentration-analysis",
@@ -2392,7 +2717,36 @@ export const frameworks:Framework[]=[
       "Concentration and limits",
       "Stress dependence"
     ],
-    "output": "Identify concentrations and test changing correlations."
+    "output": "Identify concentrations and test changing correlations.",
+    "use": "Checking whether exposures move together or cluster in a counterparty, sector or location.",
+    "limits": "Correlations measured in normal periods often rise in stress. Test dependencies in stress scenarios.",
+    "related": [
+      "r-counterparty-concentration-risk",
+      "r-monte-carlo-simulation",
+      "r-stress-testing"
+    ]
+  },
+  {
+    "id": "r-delphi-method",
+    "pillar": "risk",
+    "name": "Delphi method",
+    "category": "Quantitative",
+    "source": "Dalkey and Helmer, An Experimental Application of the Delphi Method to the Use of Experts, Management Science (1963)",
+    "question": "What do informed experts judge, once they have seen each other's reasoning?",
+    "fields": [
+      "Question to estimate",
+      "Panel and selection criteria",
+      "Round results and reasoning",
+      "Spread of final estimates"
+    ],
+    "output": "A median judgement with its spread and the reasoning behind it.",
+    "use": "Reaching a considered expert judgement through anonymous rounds with feedback.",
+    "limits": "Slow, and agreement is not accuracy; panel selection shapes results. Record the spread of views as well as the median.",
+    "related": [
+      "r-bayesian-updating",
+      "r-emerging-risk-assessment",
+      "r-risk-scenario-analysis"
+    ]
   },
   {
     "id": "r-operational-resilience-mapping",
@@ -2408,7 +2762,14 @@ export const frameworks:Framework[]=[
       "Third-party dependencies",
       "Testing and response"
     ],
-    "output": "Map dependencies and identify tests; applicable regulatory requirements vary."
+    "output": "Map dependencies and identify tests; applicable regulatory requirements vary.",
+    "use": "Mapping important business services to the people, processes, technology and suppliers they rely on, with impact tolerances.",
+    "limits": "Mapping is effortful and goes out of date; tolerances need testing in severe scenarios. Use with business impact analysis.",
+    "related": [
+      "r-business-impact-analysis-bia",
+      "r-business-continuity-management",
+      "r-third-party-risk-management"
+    ]
   },
   {
     "id": "r-business-impact-analysis-bia",
@@ -2424,7 +2785,14 @@ export const frameworks:Framework[]=[
       "Recovery priorities",
       "Evidence and approval"
     ],
-    "output": "Establish recovery priorities for continuity planning."
+    "output": "Establish recovery priorities for continuity planning.",
+    "use": "Estimating how disruption of activities affects the organisation over time, to set recovery priorities.",
+    "limits": "Estimates of impact are often judgement and dependencies are easy to miss. Feed results into continuity plans.",
+    "related": [
+      "r-business-continuity-management",
+      "r-recovery-time-and-point-objectives",
+      "r-operational-resilience-mapping"
+    ]
   },
   {
     "id": "r-business-continuity-management",
@@ -2440,7 +2808,13 @@ export const frameworks:Framework[]=[
       "Exercises",
       "Review and improvements"
     ],
-    "output": "Identify arrangements to verify with an approved continuity plan."
+    "output": "Identify arrangements to verify with an approved continuity plan.",
+    "use": "Planning and testing how critical activities continue or recover after disruption.",
+    "limits": "Plans that are not exercised give false comfort. Test regularly and link to crisis management.",
+    "related": [
+      "r-business-impact-analysis-bia",
+      "r-crisis-management-framework"
+    ]
   },
   {
     "id": "r-recovery-time-and-point-objectives",
@@ -2456,7 +2830,13 @@ export const frameworks:Framework[]=[
       "Data loss tolerance",
       "Capability test"
     ],
-    "output": "Compare recovery targets with tested capability and escalation."
+    "output": "Compare recovery targets with tested capability and escalation.",
+    "use": "Setting the maximum time to restore a service and the maximum data loss acceptable.",
+    "limits": "Objectives must be achievable by the actual recovery capability; test them.",
+    "related": [
+      "r-business-impact-analysis-bia",
+      "r-business-continuity-management"
+    ]
   },
   {
     "id": "r-crisis-management-framework",
@@ -2472,7 +2852,13 @@ export const frameworks:Framework[]=[
       "Stakeholder needs",
       "Recovery and learning"
     ],
-    "output": "Define response coordination and exercise arrangements."
+    "output": "Define response coordination and exercise arrangements.",
+    "use": "Organising leadership, decisions and communication during a crisis.",
+    "limits": "Crises rarely follow the plan; the framework needs rehearsal. Use with business continuity management.",
+    "related": [
+      "r-business-continuity-management",
+      "r-operational-resilience-mapping"
+    ]
   },
   {
     "id": "r-third-party-risk-management",
@@ -2488,7 +2874,13 @@ export const frameworks:Framework[]=[
       "Concentration and exit",
       "Ongoing monitoring"
     ],
-    "output": "Prioritise supplier oversight and contingency plans."
+    "output": "Prioritise supplier oversight and contingency plans.",
+    "use": "Assessing and monitoring risks from suppliers, outsourcers and partners.",
+    "limits": "Questionnaires capture stated controls rather than actual performance, and fourth parties are often unseen. Map critical dependencies first.",
+    "related": [
+      "r-supply-chain-risk-mapping",
+      "r-operational-resilience-mapping"
+    ]
   },
   {
     "id": "r-supply-chain-risk-mapping",
@@ -2504,7 +2896,13 @@ export const frameworks:Framework[]=[
       "Alternative capacity",
       "Early warning and response"
     ],
-    "output": "Identify vulnerabilities and credible alternatives."
+    "output": "Identify vulnerabilities and credible alternatives.",
+    "use": "Mapping supply tiers, locations and single points of failure.",
+    "limits": "Visibility beyond first-tier suppliers is limited. Combine with third-party risk management and concentration analysis.",
+    "related": [
+      "r-third-party-risk-management",
+      "r-correlation-and-concentration-analysis"
+    ]
   },
   {
     "id": "r-project-risk-breakdown-structure",
@@ -2520,7 +2918,13 @@ export const frameworks:Framework[]=[
       "Stakeholder and external risks",
       "Owner and response"
     ],
-    "output": "Connect risk categories with project actions."
+    "output": "Connect risk categories with project actions.",
+    "use": "Organising project risks by source to support identification and review.",
+    "limits": "A structure for identification, not assessment. Use with response planning and Monte Carlo schedule or cost analysis.",
+    "related": [
+      "r-project-risk-response-planning",
+      "r-risk-taxonomy"
+    ]
   },
   {
     "id": "r-project-risk-response-planning",
@@ -2536,7 +2940,13 @@ export const frameworks:Framework[]=[
       "Reduction or acceptance",
       "Owner and review"
     ],
-    "output": "Record a costed response and residual exposure."
+    "output": "Record a costed response and residual exposure.",
+    "use": "Choosing and tracking responses to project risks and opportunities.",
+    "limits": "Responses can be recorded but not followed; assign owners and review dates.",
+    "related": [
+      "r-project-risk-breakdown-structure",
+      "r-risk-register"
+    ]
   },
   {
     "id": "r-nist-cybersecurity-framework-2-0",
@@ -2554,7 +2964,14 @@ export const frameworks:Framework[]=[
       "Recover"
     ],
     "output": "Identify current and desired outcomes; use official guidance for implementation.",
-    "url": "https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20"
+    "url": "https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20",
+    "use": "Organising cybersecurity outcomes from governance through to recovery.",
+    "limits": "Describes outcomes rather than how to achieve them; tailoring and profiles are needed. Use FAIR to quantify cyber risk.",
+    "related": [
+      "r-fair-information-risk",
+      "r-iso-iec-27001",
+      "r-nist-risk-management-framework"
+    ]
   },
   {
     "id": "r-nist-risk-management-framework",
@@ -2571,7 +2988,13 @@ export const frameworks:Framework[]=[
       "Continuous monitoring"
     ],
     "output": "Record decisions and evidence gaps; not an authorisation.",
-    "url": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+    "url": "https://csrc.nist.gov/pubs/sp/800/37/r2/final",
+    "use": "Managing security and privacy risk for information systems through authorisation and monitoring.",
+    "limits": "Process-heavy and designed for US federal systems. NIST CSF suits organisation-level programmes.",
+    "related": [
+      "r-nist-cybersecurity-framework-2-0",
+      "r-iso-iec-27001"
+    ]
   },
   {
     "id": "r-iso-iec-27001",
@@ -2587,7 +3010,13 @@ export const frameworks:Framework[]=[
       "Performance and audit evidence",
       "Improvement actions"
     ],
-    "output": "Identify management-system evidence gaps without claiming certification."
+    "output": "Identify management-system evidence gaps without claiming certification.",
+    "use": "Building a certifiable information security management system.",
+    "limits": "Certification shows a management system exists, not that security is effective; the standard is licensed by ISO. Use with NIST CSF and testing.",
+    "related": [
+      "r-nist-cybersecurity-framework-2-0",
+      "r-cobit-governance"
+    ]
   },
   {
     "id": "r-fair-information-risk",
@@ -2603,7 +3032,13 @@ export const frameworks:Framework[]=[
       "Uncertainty and data quality",
       "Treatment choices"
     ],
-    "output": "Document quantitative assumptions; consult official methodology for formal FAIR analysis."
+    "output": "Document quantitative assumptions; consult official methodology for formal FAIR analysis.",
+    "use": "Quantifying cyber and information risk in financial terms from loss event frequency and magnitude.",
+    "limits": "Needs calibrated estimates that may be thin; results are ranges, not precise figures. Use Monte Carlo to combine them.",
+    "related": [
+      "r-monte-carlo-simulation",
+      "r-nist-cybersecurity-framework-2-0"
+    ]
   },
   {
     "id": "r-stride-threat-modelling",
@@ -2619,7 +3054,13 @@ export const frameworks:Framework[]=[
       "Availability and privilege concerns",
       "Defensive controls and verification"
     ],
-    "output": "Create a defensive threat inventory; no exploit instructions."
+    "output": "Create a defensive threat inventory; no exploit instructions.",
+    "use": "Identifying threats to a system design by category.",
+    "limits": "Finds threat types but does not rank them. Pair with attack mapping and risk scoring.",
+    "related": [
+      "r-mitre-att-ck-defensive-mapping",
+      "r-cvss-vulnerability-assessment"
+    ]
   },
   {
     "id": "r-octave-risk-assessment",
@@ -2635,7 +3076,13 @@ export const frameworks:Framework[]=[
       "Weaknesses and impact",
       "Mitigation and owner"
     ],
-    "output": "Identify information-risk priorities for review."
+    "output": "Identify information-risk priorities for review.",
+    "use": "Running a self-directed information security risk assessment focused on critical assets.",
+    "limits": "Older and less widely used than NIST or ISO approaches.",
+    "related": [
+      "r-nist-risk-management-framework",
+      "r-fair-information-risk"
+    ]
   },
   {
     "id": "r-cvss-vulnerability-assessment",
@@ -2652,7 +3099,13 @@ export const frameworks:Framework[]=[
       "Remediation priority"
     ],
     "output": "Combine published severity with contextual risk; do not treat CVSS as enterprise risk.",
-    "url": "https://www.first.org/cvss/specification-document"
+    "url": "https://www.first.org/cvss/specification-document",
+    "use": "Rating the technical severity of vulnerabilities on a common scale.",
+    "limits": "Severity is not risk: it ignores the organisation's exposure and whether the flaw is exploited. Combine with known-exploited data and asset context.",
+    "related": [
+      "r-mitre-att-ck-defensive-mapping",
+      "r-fair-information-risk"
+    ]
   },
   {
     "id": "r-mitre-att-ck-defensive-mapping",
@@ -2668,7 +3121,13 @@ export const frameworks:Framework[]=[
       "Control coverage gaps",
       "Monitoring improvements"
     ],
-    "output": "Map defensive coverage and improvement priorities."
+    "output": "Map defensive coverage and improvement priorities.",
+    "use": "Mapping defences and detections against known adversary techniques.",
+    "limits": "Coverage of techniques does not show detection quality. Test with exercises.",
+    "related": [
+      "r-stride-threat-modelling",
+      "r-nist-cybersecurity-framework-2-0"
+    ]
   },
   {
     "id": "r-cobit-governance",
@@ -2684,7 +3143,13 @@ export const frameworks:Framework[]=[
       "Performance evidence",
       "Accountability and improvement"
     ],
-    "output": "Identify governance priorities; formal assessment requires the official framework."
+    "output": "Identify governance priorities; formal assessment requires the official framework.",
+    "use": "Governing enterprise information and technology with defined objectives and practices.",
+    "limits": "Extensive and needs tailoring; the full framework is licensed by ISACA.",
+    "related": [
+      "r-iso-iec-27001",
+      "r-nist-cybersecurity-framework-2-0"
+    ]
   },
   {
     "id": "r-basel-supervisory-risk-framework",
@@ -2700,7 +3165,14 @@ export const frameworks:Framework[]=[
       "Capital and liquidity evidence",
       "Governance and supervisory scope"
     ],
-    "output": "Identify applicable review questions; no regulatory compliance conclusion."
+    "output": "Identify applicable review questions; no regulatory compliance conclusion.",
+    "use": "Understanding regulatory capital, liquidity and supervisory expectations for banks.",
+    "limits": "Specific to banking and complex; outside banks use it only as a reference.",
+    "related": [
+      "r-liquidity-risk-assessment",
+      "r-credit-risk-assessment",
+      "r-stress-testing"
+    ]
   },
   {
     "id": "r-credit-risk-assessment",
@@ -2716,7 +3188,13 @@ export const frameworks:Framework[]=[
       "Probability and loss assumptions",
       "Monitoring triggers"
     ],
-    "output": "Document credit assessment evidence for qualified approval."
+    "output": "Document credit assessment evidence for qualified approval.",
+    "use": "Estimating expected credit loss from probability of default, loss given default and exposure.",
+    "limits": "Inputs are estimates that move with the cycle; correlation between borrowers drives tail losses. Use concentration analysis.",
+    "related": [
+      "r-counterparty-concentration-risk",
+      "r-expected-loss"
+    ]
   },
   {
     "id": "r-counterparty-concentration-risk",
@@ -2732,7 +3210,13 @@ export const frameworks:Framework[]=[
       "Concentration",
       "Stress and actions"
     ],
-    "output": "Identify concentrations for specialist review; not a regulatory exposure calculation."
+    "output": "Identify concentrations for specialist review; not a regulatory exposure calculation.",
+    "use": "Limiting exposure to single counterparties or connected groups.",
+    "limits": "Connections between counterparties are often hidden. Use with correlation analysis.",
+    "related": [
+      "r-correlation-and-concentration-analysis",
+      "r-credit-risk-assessment"
+    ]
   },
   {
     "id": "r-liquidity-risk-assessment",
@@ -2748,7 +3232,13 @@ export const frameworks:Framework[]=[
       "Stress assumptions",
       "Contingency funding"
     ],
-    "output": "Evaluate gaps subject to verified inputs and governing requirements."
+    "output": "Evaluate gaps subject to verified inputs and governing requirements.",
+    "use": "Assessing whether cash and funding cover obligations under normal and stressed conditions.",
+    "limits": "Behaviour in stress differs from normal times. Use stress testing and a cash flow forecast.",
+    "related": [
+      "r-stress-testing",
+      "r-basel-supervisory-risk-framework"
+    ]
   },
   {
     "id": "r-country-and-geopolitical-risk",
@@ -2764,7 +3254,14 @@ export const frameworks:Framework[]=[
       "Conflict or disruption scenarios",
       "Mitigation and signposts"
     ],
-    "output": "Record sourced risk scenarios without assigning unsupported country ratings."
+    "output": "Record sourced risk scenarios without assigning unsupported country ratings.",
+    "use": "Assessing how political, security and policy conditions in a country affect operations.",
+    "limits": "Events are hard to anticipate and ratings lag. Use scenario analysis and monitoring.",
+    "related": [
+      "r-risk-scenario-analysis",
+      "r-economic-risk-assessment",
+      "r-emerging-risk-assessment"
+    ]
   },
   {
     "id": "r-economic-risk-assessment",
@@ -2780,7 +3277,13 @@ export const frameworks:Framework[]=[
       "Policy and financial stability",
       "Sensitivity and responses"
     ],
-    "output": "Connect observed signals to scenario assumptions."
+    "output": "Connect observed signals to scenario assumptions.",
+    "use": "Assessing exposure to macroeconomic conditions such as growth, inflation, rates and currency.",
+    "limits": "Forecasts are uncertain; test sensitivity rather than relying on one outlook.",
+    "related": [
+      "r-stress-testing",
+      "r-country-and-geopolitical-risk"
+    ]
   },
   {
     "id": "r-climate-physical-risk",
@@ -2797,7 +3300,14 @@ export const frameworks:Framework[]=[
       "Adaptation evidence"
     ],
     "output": "Document exposure hypotheses and need for location-specific assessment.",
-    "url": "https://www.ifrs.org/sustainability/knowledge-hub/making-the-transition-from-tcfd-to-issb/"
+    "url": "https://www.ifrs.org/sustainability/knowledge-hub/making-the-transition-from-tcfd-to-issb/",
+    "use": "Assessing exposure of assets and supply chains to acute and chronic climate hazards.",
+    "limits": "Hazard data are coarse at asset level and long horizons are uncertain. Use scenarios and location data.",
+    "related": [
+      "r-climate-transition-risk",
+      "r-risk-scenario-analysis",
+      "r-supply-chain-risk-mapping"
+    ]
   },
   {
     "id": "r-climate-transition-risk",
@@ -2814,7 +3324,13 @@ export const frameworks:Framework[]=[
       "Adaptation choices"
     ],
     "output": "Record transition assumptions and evidence; use applicable disclosure requirements.",
-    "url": "https://www.ifrs.org/sustainability/knowledge-hub/making-the-transition-from-tcfd-to-issb/"
+    "url": "https://www.ifrs.org/sustainability/knowledge-hub/making-the-transition-from-tcfd-to-issb/",
+    "use": "Assessing exposure to policy, technology, market and reputational changes in the move to a low-carbon economy.",
+    "limits": "Depends on policy pathways that are uncertain. Use multiple scenarios.",
+    "related": [
+      "r-climate-physical-risk",
+      "r-double-materiality-assessment"
+    ]
   },
   {
     "id": "r-double-materiality-assessment",
@@ -2830,7 +3346,36 @@ export const frameworks:Framework[]=[
       "Evidence and stakeholder perspectives",
       "Materiality judgement"
     ],
-    "output": "Record assessment questions without determining legal reporting applicability."
+    "output": "Record assessment questions without determining legal reporting applicability.",
+    "use": "Identifying sustainability matters that are material for their impact on people and environment or for financial effects.",
+    "limits": "Thresholds involve judgement and stakeholder input. Follow the applicable reporting standard.",
+    "related": [
+      "r-climate-transition-risk",
+      "r-climate-physical-risk"
+    ]
+  },
+  {
+    "id": "r-emerging-risk-assessment",
+    "pillar": "risk",
+    "name": "Emerging risk assessment",
+    "category": "External and climate",
+    "source": "IRGC, Guidelines for Emerging Risk Governance (2015)",
+    "question": "Which new or changing risks need watching before they are well understood?",
+    "fields": [
+      "Risk description and source of signal",
+      "Evidence and its strength",
+      "Possible effects and timing",
+      "Monitoring signals",
+      "Next review date"
+    ],
+    "output": "A watch list of emerging risks with the evidence and signals for each.",
+    "use": "Identifying and tracking new or changing risks whose likelihood and impact are not yet well understood.",
+    "limits": "Evidence is thin by definition, so assessments rely on judgement and signals. Record the signals and revisit regularly.",
+    "related": [
+      "r-delphi-method",
+      "r-strategic-risk-management",
+      "r-country-and-geopolitical-risk"
+    ]
   },
   {
     "id": "f-three-statement-model",
