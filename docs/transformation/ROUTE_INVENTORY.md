@@ -30,7 +30,7 @@ Source: `src/App.tsx`, `src/modules/index.ts`, module route files and `src/resea
 | `/app/frameworks/:pillar` | FrameworkLibrary | 216 framework entries | Catalogue | strategy 71, risk 66, finance 79 |
 | `/app/scenario/*` | ScenarioStudio (beta) | Scenario intelligence | Public sources and user inputs | Hotlinks Unsplash |
 | `/app/strategy/*` | Strategy module | Scenario management | Strategy store | `/integrations` redirects to studio |
-| `/app/risk/*` | Legacy Risk module | Demonstration | Sample records and local identity | Banner states demonstration. Sub-routes: `/`, `/register`, `/alerts`, `/analytics`, `/reports`, `/ai-coach` (redirect), `/frameworks`, `/team`, `/settings`, `/admin`, `/data-analysis`, `/api-gateway`, `/integrations` (redirect) |
+| `/app/risk/*` | Redirects | Retired | None | Each old address redirects to its replacement in Lumina R: `/register` → register, `/alerts` → indicators, `/analytics` and `/data-analysis` → quantitative analysis, `/reports` → reporting studio, `/frameworks` → risk library, `/integrations` and `/api-gateway` → live connections, `/team`, `/settings`, `/admin` → collaboration, anything else → Risk studio |
 | `/app/finance/*` | Finance module | Finance module | Finance store | `/integrations` redirects to studio |
 
 Broken internal links: none found in the routes above during the browser journey of `150ba55`. A crawler across every link is part of wave 5.

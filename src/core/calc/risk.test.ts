@@ -62,7 +62,7 @@ describe('CSV', () => {
     const { id, controls, history, ...rest } = result.risks[0]
     const { id: _i, controls: _c, history: _h, ...expected } = original[0]
     expect(rest).toEqual(expected)
-    expect([id, controls, history]).toEqual(['new', [], [{ date: '2026-12-20T00:00:00Z', event: 'Imported from CSV' }]])
+    expect([id, controls, history]).toEqual(['new', [], [{ date: '2026-12-20T00:00:00Z', event: 'Imported from CSV', at: { inherent: expected.inherent, residual: expected.residual, target: expected.target } }]])
   })
   it('imports the template row', () => {
     const result = importCsv(csvTemplate(), [], 'now', () => 'id')

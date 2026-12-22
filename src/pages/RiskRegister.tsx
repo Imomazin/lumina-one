@@ -110,7 +110,8 @@ export default function RiskRegister() {
   }).sort((a, b) => score(b[which]) - score(a[which]) || a.ref.localeCompare(b.ref)), [register, status, category, breachOnly, cell, which, query])
 
   function upsert(risk: Risk, event: string) {
-    setRegister(r => ({ ...r, risks: r.risks.some(x => x.id === risk.id) ? r.risks.map(x => x.id === risk.id ? { ...risk, history: [...risk.history, { date: stamp(), event }] } : x) : [...r.risks, { ...risk, history: [{ date: stamp(), event }] }] }))
+    const entry = { date: stamp(), event, at: { inherent: risk.inherent, residual: risk.residual, target: risk.target } }
+    setRegister(r => ({ ...r, risks: r.risks.some(x => x.id === risk.id) ? r.risks.map(x => x.id === risk.id ? { ...risk, history: [...risk.history, entry] } : x) : [...r.risks, { ...risk, history: [entry] }] }))
   }
 
   function save() {
