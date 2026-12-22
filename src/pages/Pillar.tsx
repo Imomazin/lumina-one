@@ -8,6 +8,7 @@ import {Prism} from './Prism'
 import {frameworkCounts} from '../frameworks/summary'
 const Sources=lazy(()=>import('./IntegrationCentre'))
 const Register=lazy(()=>import('./RiskRegister'))
+const Bowtie=lazy(()=>import('./RiskBowtie'))
 const Data=lazy(()=>import('./FinanceData'))
 const Statements=lazy(()=>import('./FinanceStatements'))
 const Appraisal=lazy(()=>import('./FinanceAppraisal'))
@@ -17,7 +18,7 @@ const Options=lazy(()=>import('./StrategyOptions'))
 const Execution=lazy(()=>import('./StrategyExecution'))
 const Diagnosis=lazy(()=>import('./StrategyDiagnosis'))
 // Extra tabs per pillar: path segment, label, page
-const tabs:Record<string,[string,string,React.LazyExoticComponent<()=>React.JSX.Element>][]>={strategy:[['diagnosis','Diagnosis',Diagnosis],['options','Options and portfolio',Options],['execution','Execution register',Execution]],risk:[['register','Risk register',Register]],finance:[['data','Financial data',Data],['statements','Three statements',Statements],['analysis','Sensitivity and value',Analysis],['variance','Budget and variance',Variance],['appraisal','Investment appraisal',Appraisal]]}
+const tabs:Record<string,[string,string,React.LazyExoticComponent<()=>React.JSX.Element>][]>={strategy:[['diagnosis','Diagnosis',Diagnosis],['options','Options and portfolio',Options],['execution','Execution register',Execution]],risk:[['register','Risk register',Register],['bowtie','Bowtie analysis',Bowtie]],finance:[['data','Financial data',Data],['statements','Three statements',Statements],['analysis','Sensitivity and value',Analysis],['variance','Budget and variance',Variance],['appraisal','Investment appraisal',Appraisal]]}
 const pillars={
  strategy:{name:'Strategy',path:'strategic-studio',title:'Opportunity portfolio',action:'Compare opportunities',count:frameworkCounts.strategy,origin:'https://ambi-sight-reloaded.vercel.app',Studio:lazy(()=>import('./StrategicIntelligence')),links:[['Market observatory','external-intelligence'],['Business register','business']],legacy:['workspace','tools','diagnosis','advisor','dashboard']},
  risk:{name:'Risk',path:'risk-studio',title:'Exposure & controls',action:'Assess exposure',count:frameworkCounts.risk,origin:'https://lumina-r.vercel.app',Studio:lazy(()=>import('./RiskStudio')),links:[['Corporate checks','corporate-intelligence'],['Physical hazards','global-risk']],legacy:['risk-register','risk-indicators','risk-tools','risk-appetite','risk-matrix','case-studies','analytics','alerts','reports','ai-advisor']},

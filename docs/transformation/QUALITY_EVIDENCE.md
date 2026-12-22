@@ -116,3 +116,12 @@ Route check on the production build: all 25 top-level routes in ROUTE_INVENTORY.
 - Vitest: 257 tests pass, including 2 new tests. Every method in the brief's §8.8 list is present, and every risk method has conditions for use, limitations and related methods that exist.
 - Browser journey (Chromium, production build): navigation shows Risk 71, the Delphi entry shows its 1963 source and guidance, and the related link from ALARP to cost-benefit analysis opens the finance library at that method. A 375 px mobile width shows no overflow and the page has no errors.
 
+## Bowtie analysis
+- TypeScript, ESLint (0 warnings), production build: pass
+- Vitest: 260 tests pass, 3 of them new. They cover the verification rule (evidence, date window, failure), the findings and the refusal of controls on missing paths or with missing or circular dependencies.
+- Browser journey (Chromium, production build):
+  - Built a loss-of-containment bowtie with two threats, one consequence and three controls. One control is effective with evidence, one has failed and one depends on the failed control.
+  - The tiles show 1 of 3 verified and 1 failed. The findings list the single-control path, the unverified path, the missing mitigating control, the failure, the missing owner, the escalation factor without a safeguard and the failed dependency.
+  - The SVG export downloads with the diagram content.
+  - A 375 px mobile width shows no overflow and the page has no errors.
+

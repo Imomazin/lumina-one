@@ -21,6 +21,7 @@ import { summariseAppraisal, type Appraisal, type AppraisalSummary } from './cal
 import { summariseLedger, type Ledger, type LedgerSummary } from './calc/ledger'
 import { runFinanceModel, financeInputsFromArray, financeDefaults, type FinanceInputs, type FinanceResult } from './calc/finance'
 import { rankOpportunities, rankReversals, type Opportunity } from './calc/strategy'
+import { summariseBowtie, emptyBowties, type Bowties, type BowtieSummary } from './calc/bowtie'
 import { summarise, aboveAppetite, score, limitFor, type Register, type RegisterSummary } from './calc/risk'
 
 export type Pillar = 'strategy' | 'risk' | 'finance'
@@ -63,6 +64,8 @@ export interface RiskOutput {
   controls: { total: number; verified: number; failed: number; unowned: number }
   /** Enterprise register held in the same version. Review dates are judged against `asOf`. */
   register: RegisterSummary & { asOf: string; aboveAppetiteRisks: { ref: string; title: string; residual: number; limit: number; owner: string }[] }
+  /** Bowtie analyses in the same version, judged against `register.asOf`. Absent in versions saved before bowties existed. */
+  bowties?: (BowtieSummary & { windowMonths: number })[]
 }
 
 export interface FinanceOutput {
@@ -109,7 +112,9 @@ export function deriveOutput(pillar: Pillar, values: Record<string, unknown>, as
     const residual = (values['10'] as number) * (values['11'] as number)
     const limit = values.limit as number
     const register = values.register as Register
+    const bowties = (values.bowties ?? emptyBowties()) as Bowties
     return {
+      bowties: bowties.items.map(b => ({ ...summariseBowtie(b, asOf, bowties.windowMonths), windowMonths: bowties.windowMonths })),
       pillar, event: values['1'] as string, bowtieUsed: (values['1'] as string).trim() !== '' || barriers.length > 0, inherent, residual, limit, withinAppetite: residual <= limit,
       controls: {
         total: barriers.length,
