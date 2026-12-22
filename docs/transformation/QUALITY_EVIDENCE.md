@@ -125,3 +125,24 @@ Route check on the production build: all 25 top-level routes in ROUTE_INVENTORY.
   - The SVG export downloads with the diagram content.
   - A 375 px mobile width shows no overflow and the page has no errors.
 
+## Quantitative risk analysis
+- TypeScript, ESLint (0 warnings), production build: pass
+- Vitest: 267 tests pass, 7 of them new. They cover:
+  - the normal and Poisson inverses against reference values
+  - the lognormal fit to P10 and P90
+  - simulated expected loss within four standard errors of the exact value
+  - reproducibility by seed
+  - value at risk and expected shortfall on known data
+  - the exceedance curve
+  - correlation raising the tail without changing the mean
+  - treatment net benefit
+  - refusal of scenarios with no basis or inconsistent severities
+- Browser journey (Chromium, production build):
+  - An empty scenario is refused, with a reason for the name and for the basis.
+  - Two scenarios give expected annual loss of GBP 328,713, within sampling error of the exact GBP 337,247.
+  - The 95% value at risk is GBP 1,360,329; with the next seed it is GBP 1,365,092.
+  - The stress case, the treated case and the ransomware treatment's net benefit of GBP 73,623 all display.
+  - The disclosures list the run count, seed and independence assumption.
+  - Changing a setting marks the results as stale.
+  - A 375 px mobile width shows no overflow and the page has no errors.
+
