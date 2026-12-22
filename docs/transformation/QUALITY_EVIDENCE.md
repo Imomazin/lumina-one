@@ -146,3 +146,20 @@ Route check on the production build: all 25 top-level routes in ROUTE_INVENTORY.
   - Changing a setting marks the results as stale.
   - A 375 px mobile width shows no overflow and the page has no errors.
 
+## Control assurance and indicators
+- TypeScript, ESLint (0 warnings), production build: pass
+- Vitest: 273 tests pass, 6 of them new. They cover:
+  - each assurance status
+  - sample, exception and rationale rules
+  - indicator classification in both directions
+  - breach duration from the first consecutive breach
+  - escalation on duration and at tolerance
+  - threshold order and duplicate dates
+  - the summaries
+- Browser journey (Chromium, production build):
+  - A test with one exception concluded effective is refused until a rationale is given. The control is then assured, with 1 of 25 exceptions and its next test due in three months.
+  - A control with no design rating shows a design gap.
+  - An indicator with tolerance below appetite is refused.
+  - Five readings classify correctly. The page shows 68 days beyond appetite since 2026-10-15, with escalation due to the risk committee, on a chart with threshold lines.
+  - A 375 px mobile width shows no overflow and the page has no errors.
+
