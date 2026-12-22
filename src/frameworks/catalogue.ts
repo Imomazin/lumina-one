@@ -1,5 +1,5 @@
 export type Pillar='strategy'|'risk'|'finance'
-export interface Framework{ id:string;pillar:Pillar;name:string;category:string;source:string;question:string;fields:string[];output:string;url?:string }
+export interface Framework{ id:string;pillar:Pillar;name:string;category:string;source:string;question:string;fields:string[];output:string;url?:string;studio?:string;studioLabel?:string }
 export const pillars:{id:Pillar;letter:string;name:string;description:string;color:string;studio:string}[]=[{id:'strategy',letter:'S',name:'Strategy',description:'Competitive position, growth, business models and execution',color:'#a78bfa',studio:'/app/strategic-studio'},{id:'risk',letter:'R',name:'Risk',description:'Governance, exposure, controls, resilience and uncertainty',color:'#f17183',studio:'/app/risk-studio'},{id:'finance',letter:'F',name:'Finance',description:'Valuation, investment, liquidity and performance',color:'#e4be62',studio:'/app/financial-studio'}]
 export const frameworks:Framework[]=[
   {
@@ -2148,6 +2148,259 @@ export const frameworks:Framework[]=[
     "output": "Record assessment questions without determining legal reporting applicability."
   },
   {
+    "id": "f-three-statement-model",
+    "pillar": "finance",
+    "name": "Three-statement model",
+    "category": "Financial statements",
+    "source": "Financial modelling practice; integrated income statement, balance sheet and cash flow",
+    "question": "Do profit, financial position and cash tell one consistent story?",
+    "fields": [
+      "Revenue and cost drivers",
+      "Working capital assumptions",
+      "Capital expenditure and depreciation",
+      "Debt, interest and tax",
+      "Balance sheet check and cash reconciliation"
+    ],
+    "output": "A forecast where the balance sheet balances and closing cash agrees with the cash flow statement in every period.",
+    "studio": "/app/financial-studio/statements",
+    "studioLabel": "Three statements"
+  },
+  {
+    "id": "f-common-size-analysis",
+    "pillar": "finance",
+    "name": "Common-size analysis",
+    "category": "Financial statements",
+    "source": "Financial statement analysis tradition (vertical analysis)",
+    "question": "How is each statement made up relative to its base?",
+    "fields": [
+      "Statement and period",
+      "Base line (revenue or total assets)",
+      "Lines as a percentage of the base",
+      "Comparison periods or peers"
+    ],
+    "output": "Identify shifts in cost structure or asset mix that absolute amounts hide.",
+    "studio": "/app/financial-studio/statements",
+    "studioLabel": "Three statements"
+  },
+  {
+    "id": "f-trend-analysis",
+    "pillar": "finance",
+    "name": "Trend analysis",
+    "category": "Financial statements",
+    "source": "Financial statement analysis tradition (horizontal analysis)",
+    "question": "How have key lines moved over time?",
+    "fields": [
+      "Lines analysed",
+      "Base period",
+      "Period-on-period and compound growth",
+      "Explanations for breaks in trend"
+    ],
+    "output": "Separate sustained trends from one-off movements before they are carried into a forecast.",
+    "studio": "/app/financial-studio/statements",
+    "studioLabel": "Three statements"
+  },
+  {
+    "id": "f-gross-profit-margin",
+    "pillar": "finance",
+    "name": "Gross profit margin",
+    "category": "Ratio analysis",
+    "source": "Financial statement analysis tradition",
+    "question": "How much revenue remains after cost of sales?",
+    "fields": [
+      "Revenue",
+      "Cost of sales",
+      "Cost classification",
+      "Period and product mix"
+    ],
+    "output": "Compute gross margin and explain mix or cost effects."
+  },
+  {
+    "id": "f-ebitda-margin",
+    "pillar": "finance",
+    "name": "EBITDA margin",
+    "category": "Ratio analysis",
+    "source": "Financial statement analysis tradition",
+    "question": "How large is EBITDA relative to revenue?",
+    "fields": [
+      "EBITDA definition",
+      "Revenue",
+      "Non-recurring adjustments",
+      "Period and peer comparability"
+    ],
+    "output": "Calculate a stated margin; EBITDA is not cash flow."
+  },
+  {
+    "id": "f-operating-profit-margin",
+    "pillar": "finance",
+    "name": "Operating profit margin",
+    "category": "Ratio analysis",
+    "source": "Financial statement analysis tradition",
+    "question": "How much revenue is retained as operating profit?",
+    "fields": [
+      "Operating profit",
+      "Revenue",
+      "Operating expense adjustments",
+      "Period and business mix"
+    ],
+    "output": "Compute operating margin under consistent definitions."
+  },
+  {
+    "id": "f-net-profit-margin",
+    "pillar": "finance",
+    "name": "Net profit margin",
+    "category": "Ratio analysis",
+    "source": "Financial statement analysis tradition",
+    "question": "How much revenue becomes net profit?",
+    "fields": [
+      "Net profit",
+      "Revenue",
+      "Tax and financing impacts",
+      "Accounting and period"
+    ],
+    "output": "Calculate net margin and isolate unusual items."
+  },
+  {
+    "id": "f-asset-turnover",
+    "pillar": "finance",
+    "name": "Asset turnover",
+    "category": "Ratio analysis",
+    "source": "Financial statement analysis tradition",
+    "question": "How efficiently are assets used to generate sales?",
+    "fields": [
+      "Revenue",
+      "Average total assets",
+      "Asset valuation basis",
+      "Capacity utilisation context"
+    ],
+    "output": "Compute turnover and compare businesses with similar asset intensity."
+  },
+  {
+    "id": "f-current-ratio",
+    "pillar": "finance",
+    "name": "Current ratio",
+    "category": "Ratio analysis",
+    "source": "Financial statement analysis tradition",
+    "question": "Can current assets cover current liabilities on an accounting basis?",
+    "fields": [
+      "Current assets",
+      "Current liabilities",
+      "Asset quality",
+      "Timing of obligations"
+    ],
+    "output": "Calculate the current ratio; it is not a cash-flow forecast."
+  },
+  {
+    "id": "f-quick-ratio",
+    "pillar": "finance",
+    "name": "Quick ratio",
+    "category": "Ratio analysis",
+    "source": "Financial statement analysis tradition",
+    "question": "How much near-liquid asset value is available against current liabilities?",
+    "fields": [
+      "Cash and equivalents",
+      "Marketable securities",
+      "Receivables",
+      "Current liabilities"
+    ],
+    "output": "Calculate the acid-test ratio using defined near-liquid components."
+  },
+  {
+    "id": "f-cash-ratio",
+    "pillar": "finance",
+    "name": "Cash ratio",
+    "category": "Ratio analysis",
+    "source": "Financial statement analysis tradition",
+    "question": "What immediate liquid resources cover current liabilities?",
+    "fields": [
+      "Cash and equivalents",
+      "Eligible short-term investments",
+      "Current liabilities",
+      "Restrictions on cash"
+    ],
+    "output": "Calculate narrowly defined liquidity coverage."
+  },
+  {
+    "id": "f-interest-coverage-ratio",
+    "pillar": "finance",
+    "name": "Interest coverage ratio",
+    "category": "Ratio analysis",
+    "source": "Financial statement analysis tradition",
+    "question": "How much operating income covers interest expense?",
+    "fields": [
+      "EBIT or selected numerator",
+      "Interest expense",
+      "Reporting period",
+      "Adjustments and volatility"
+    ],
+    "output": "Calculate interest coverage with stated numerator."
+  },
+  {
+    "id": "f-capital-rationing",
+    "pillar": "finance",
+    "name": "Capital rationing",
+    "category": "Capital budgeting",
+    "source": "Weingartner, Mathematical Programming and the Analysis of Capital Budgeting Problems (1963); capital budgeting practice",
+    "question": "Which combination of projects creates most value within a capital limit?",
+    "fields": [
+      "Capital available and period",
+      "Candidate projects with outlay and NPV",
+      "Divisibility and dependencies",
+      "Selection rule and result"
+    ],
+    "output": "Choose the combination with the highest total NPV within the limit, and state where ranking by profitability index differs.",
+    "studio": "/app/financial-studio/appraisal",
+    "studioLabel": "Investment appraisal"
+  },
+  {
+    "id": "f-cost-benefit-analysis",
+    "pillar": "finance",
+    "name": "Cost-benefit analysis",
+    "category": "Capital budgeting",
+    "source": "HM Treasury, Green Book appraisal guidance; CBA tradition",
+    "question": "Do benefits justify costs under the stated appraisal boundary?",
+    "fields": [
+      "Alternatives and counterfactual",
+      "Monetised benefit flows",
+      "Monetised cost flows",
+      "Discounting and distribution",
+      "Non-monetised impacts"
+    ],
+    "output": "Compare net present benefit and explain exclusions and uncertainties.",
+    "url": "https://www.gov.uk/government/publications/the-green-book--2"
+  },
+  {
+    "id": "f-cost-effectiveness-analysis",
+    "pillar": "finance",
+    "name": "Cost-effectiveness analysis",
+    "category": "Capital budgeting",
+    "source": "Economic evaluation practice",
+    "question": "Which option achieves a defined outcome at least cost?",
+    "fields": [
+      "Common outcome unit",
+      "Alternatives",
+      "Incremental costs",
+      "Outcome evidence",
+      "Constraints and uncertainty"
+    ],
+    "output": "Compare cost per outcome unit only where outcomes are comparable."
+  },
+  {
+    "id": "f-total-cost-of-ownership-tco",
+    "pillar": "finance",
+    "name": "Total cost of ownership (TCO)",
+    "category": "Capital budgeting",
+    "source": "Life-cycle costing and procurement practice",
+    "question": "Which option has the lowest full life-cycle cost?",
+    "fields": [
+      "Acquisition costs",
+      "Operating and support costs",
+      "Transition and disposal costs",
+      "Lifecycle and discount basis",
+      "Residual value"
+    ],
+    "output": "Compare complete cost streams under consistent scope."
+  },
+  {
     "id": "f-net-present-value-npv",
     "pillar": "finance",
     "name": "Net present value (NPV)",
@@ -2160,7 +2413,9 @@ export const frameworks:Framework[]=[
       "Discount rate and basis",
       "Timing and terminal assumptions"
     ],
-    "output": "Evaluate discounted incremental cash flows; a positive result is conditional on inputs."
+    "output": "Evaluate discounted incremental cash flows; a positive result is conditional on inputs.",
+    "studio": "/app/financial-studio/appraisal",
+    "studioLabel": "Investment appraisal"
   },
   {
     "id": "f-internal-rate-of-return-irr",
@@ -2175,7 +2430,9 @@ export const frameworks:Framework[]=[
       "Timing and sign changes",
       "Comparison hurdle and limitations"
     ],
-    "output": "Calculate a return only when a meaningful root exists; compare alternatives using NPV too."
+    "output": "Calculate a return only when a meaningful root exists; compare alternatives using NPV too.",
+    "studio": "/app/financial-studio/appraisal",
+    "studioLabel": "Investment appraisal"
   },
   {
     "id": "f-modified-internal-rate-of-return-mirr",
@@ -2190,7 +2447,9 @@ export const frameworks:Framework[]=[
       "Finance rate",
       "Reinvestment rate and horizon"
     ],
-    "output": "Compare modified return under explicitly stated assumptions."
+    "output": "Compare modified return under explicitly stated assumptions.",
+    "studio": "/app/financial-studio/appraisal",
+    "studioLabel": "Investment appraisal"
   },
   {
     "id": "f-simple-payback-period",
@@ -2205,7 +2464,9 @@ export const frameworks:Framework[]=[
       "Cash-flow timing",
       "Maximum acceptable recovery period"
     ],
-    "output": "Calculate elapsed payback; it omits time value and subsequent cash flows."
+    "output": "Calculate elapsed payback; it omits time value and subsequent cash flows.",
+    "studio": "/app/financial-studio/appraisal",
+    "studioLabel": "Investment appraisal"
   },
   {
     "id": "f-discounted-payback-period",
@@ -2220,7 +2481,9 @@ export const frameworks:Framework[]=[
       "Discount rate",
       "Required recovery horizon"
     ],
-    "output": "Calculate discounted recovery and note if no recovery occurs."
+    "output": "Calculate discounted recovery and note if no recovery occurs.",
+    "studio": "/app/financial-studio/appraisal",
+    "studioLabel": "Investment appraisal"
   },
   {
     "id": "f-profitability-index",
@@ -2235,7 +2498,9 @@ export const frameworks:Framework[]=[
       "Discount rate and timing",
       "Capital constraints"
     ],
-    "output": "Compute present value of future net flows divided by initial outlay."
+    "output": "Compute present value of future net flows divided by initial outlay.",
+    "studio": "/app/financial-studio/appraisal",
+    "studioLabel": "Investment appraisal"
   },
   {
     "id": "f-accounting-rate-of-return-arr",
@@ -2253,55 +2518,6 @@ export const frameworks:Framework[]=[
     "output": "Calculate ARR using the explicitly selected investment base."
   },
   {
-    "id": "f-cost-benefit-analysis",
-    "pillar": "finance",
-    "name": "Cost-benefit analysis",
-    "category": "Investment appraisal",
-    "source": "HM Treasury, Green Book appraisal guidance; CBA tradition",
-    "question": "Do benefits justify costs under the stated appraisal boundary?",
-    "fields": [
-      "Alternatives and counterfactual",
-      "Monetised benefit flows",
-      "Monetised cost flows",
-      "Discounting and distribution",
-      "Non-monetised impacts"
-    ],
-    "output": "Compare net present benefit and explain exclusions and uncertainties.",
-    "url": "https://www.gov.uk/government/publications/the-green-book--2"
-  },
-  {
-    "id": "f-cost-effectiveness-analysis",
-    "pillar": "finance",
-    "name": "Cost-effectiveness analysis",
-    "category": "Investment appraisal",
-    "source": "Economic evaluation practice",
-    "question": "Which option achieves a defined outcome at least cost?",
-    "fields": [
-      "Common outcome unit",
-      "Alternatives",
-      "Incremental costs",
-      "Outcome evidence",
-      "Constraints and uncertainty"
-    ],
-    "output": "Compare cost per outcome unit only where outcomes are comparable."
-  },
-  {
-    "id": "f-total-cost-of-ownership-tco",
-    "pillar": "finance",
-    "name": "Total cost of ownership (TCO)",
-    "category": "Investment appraisal",
-    "source": "Life-cycle costing and procurement practice",
-    "question": "Which option has the lowest full life-cycle cost?",
-    "fields": [
-      "Acquisition costs",
-      "Operating and support costs",
-      "Transition and disposal costs",
-      "Lifecycle and discount basis",
-      "Residual value"
-    ],
-    "output": "Compare complete cost streams under consistent scope."
-  },
-  {
     "id": "f-real-options-analysis",
     "pillar": "finance",
     "name": "Real options analysis",
@@ -2315,7 +2531,9 @@ export const frameworks:Framework[]=[
       "Exercise costs and benefits",
       "Evidence and constraints"
     ],
-    "output": "Describe flexibility and scenarios; formal valuation needs a calibrated model."
+    "output": "Describe the flexibility and when it can be used, then value it in Investment appraisal with stated volatility and rate assumptions.",
+    "studio": "/app/financial-studio/appraisal",
+    "studioLabel": "Investment appraisal"
   },
   {
     "id": "f-free-cash-flow-to-firm-fcff",
@@ -2330,7 +2548,9 @@ export const frameworks:Framework[]=[
       "Capital expenditure",
       "Change in operating working capital"
     ],
-    "output": "Calculate operating free cash flow on a consistent cash-flow definition."
+    "output": "Calculate operating free cash flow on a consistent cash-flow definition.",
+    "studio": "/app/financial-studio/statements",
+    "studioLabel": "Three statements"
   },
   {
     "id": "f-free-cash-flow-to-equity-fcfe",
@@ -2362,7 +2582,9 @@ export const frameworks:Framework[]=[
       "Cash, debt and other claims",
       "Sensitivity"
     ],
-    "output": "Separate enterprise value from equity value and test assumptions."
+    "output": "Separate enterprise value from equity value and test assumptions.",
+    "studio": "/app/financial-studio",
+    "studioLabel": "Model cash flows"
   },
   {
     "id": "f-adjusted-present-value-apv",
@@ -2536,7 +2758,7 @@ export const frameworks:Framework[]=[
     "id": "f-weighted-average-cost-of-capital-wacc",
     "pillar": "finance",
     "name": "Weighted average cost of capital (WACC)",
-    "category": "Capital and funding",
+    "category": "Corporate finance",
     "source": "Corporate finance cost of capital literature",
     "question": "What weighted financing cost is consistent with the cash flows?",
     "fields": [
@@ -2552,7 +2774,7 @@ export const frameworks:Framework[]=[
     "id": "f-capital-asset-pricing-model-capm",
     "pillar": "finance",
     "name": "Capital asset pricing model (CAPM)",
-    "category": "Capital and funding",
+    "category": "Corporate finance",
     "source": "Sharpe (1964); Lintner (1965)",
     "question": "What conditional equity return follows systematic risk assumptions?",
     "fields": [
@@ -2564,55 +2786,25 @@ export const frameworks:Framework[]=[
     "output": "Estimate required return under model assumptions."
   },
   {
-    "id": "f-modigliani-miller-propositions",
+    "id": "f-beta-estimation",
     "pillar": "finance",
-    "name": "Modigliani-Miller propositions",
-    "category": "Capital and funding",
-    "source": "Modigliani and Miller, The Cost of Capital, Corporation Finance and the Theory of Investment (1958; 1963)",
-    "question": "How does financing affect value under stated assumptions?",
+    "name": "Beta estimation",
+    "category": "Corporate finance",
+    "source": "CAPM and market model tradition",
+    "question": "How sensitive are asset returns to benchmark returns?",
     "fields": [
-      "Business cash flows",
-      "Leverage alternatives",
-      "Taxes and distress costs",
-      "Information and market assumptions"
+      "Asset return history",
+      "Benchmark return history",
+      "Frequency and sample window",
+      "Covariance and benchmark variance"
     ],
-    "output": "Compare capital-structure implications and departures from ideal assumptions."
-  },
-  {
-    "id": "f-trade-off-theory-of-capital-structure",
-    "pillar": "finance",
-    "name": "Trade-off theory of capital structure",
-    "category": "Capital and funding",
-    "source": "Kraus and Litzenberger (1973); capital structure literature",
-    "question": "How do financing benefits and distress costs interact?",
-    "fields": [
-      "Tax benefits",
-      "Expected distress costs",
-      "Debt capacity",
-      "Agency and flexibility costs"
-    ],
-    "output": "Evaluate capital-structure scenarios with stated assumptions."
-  },
-  {
-    "id": "f-pecking-order-theory",
-    "pillar": "finance",
-    "name": "Pecking order theory",
-    "category": "Capital and funding",
-    "source": "Myers and Majluf (1984)",
-    "question": "How do information asymmetries influence financing preferences?",
-    "fields": [
-      "Internal cash availability",
-      "Debt financing conditions",
-      "Equity financing conditions",
-      "Information asymmetry and flexibility"
-    ],
-    "output": "Identify financing choices and reasons without treating theory as a universal rule."
+    "output": "Estimate historical beta with uncertainty and sample limitations."
   },
   {
     "id": "f-dividend-policy-analysis",
     "pillar": "finance",
     "name": "Dividend policy analysis",
-    "category": "Capital and funding",
+    "category": "Corporate finance",
     "source": "Corporate payout policy literature",
     "question": "How should distributable resources be allocated?",
     "fields": [
@@ -2624,433 +2816,10 @@ export const frameworks:Framework[]=[
     "output": "Compare retention, dividends and repurchases under verified constraints."
   },
   {
-    "id": "f-debt-service-coverage-ratio-dscr",
-    "pillar": "finance",
-    "name": "Debt service coverage ratio (DSCR)",
-    "category": "Capital and funding",
-    "source": "Project finance and credit practice",
-    "question": "How much cash flow is available for scheduled debt service?",
-    "fields": [
-      "Cash available for debt service",
-      "Principal due",
-      "Interest due",
-      "Period and covenant definition"
-    ],
-    "output": "Calculate coverage against explicitly defined debt service; covenant definitions vary."
-  },
-  {
-    "id": "f-interest-coverage-ratio",
-    "pillar": "finance",
-    "name": "Interest coverage ratio",
-    "category": "Capital and funding",
-    "source": "Financial statement analysis tradition",
-    "question": "How much operating income covers interest expense?",
-    "fields": [
-      "EBIT or selected numerator",
-      "Interest expense",
-      "Reporting period",
-      "Adjustments and volatility"
-    ],
-    "output": "Calculate interest coverage with stated numerator."
-  },
-  {
-    "id": "f-net-debt-ebitda",
-    "pillar": "finance",
-    "name": "Net debt/EBITDA",
-    "category": "Capital and funding",
-    "source": "Credit and market analysis practice",
-    "question": "How large is net debt relative to operating earnings?",
-    "fields": [
-      "Gross debt",
-      "Cash included in net debt",
-      "EBITDA",
-      "Adjustments and period"
-    ],
-    "output": "Calculate leverage only when EBITDA is meaningfully positive."
-  },
-  {
-    "id": "f-debt-to-equity-ratio",
-    "pillar": "finance",
-    "name": "Debt-to-equity ratio",
-    "category": "Capital and funding",
-    "source": "Financial statement analysis tradition",
-    "question": "How much debt is carried relative to equity?",
-    "fields": [
-      "Debt definition",
-      "Equity definition",
-      "Reporting basis",
-      "Off-balance-sheet considerations"
-    ],
-    "output": "Calculate a clearly defined leverage ratio."
-  },
-  {
-    "id": "f-debt-to-assets-ratio",
-    "pillar": "finance",
-    "name": "Debt-to-assets ratio",
-    "category": "Capital and funding",
-    "source": "Financial statement analysis tradition",
-    "question": "What share of assets is financed with defined debt?",
-    "fields": [
-      "Debt measure",
-      "Total assets",
-      "Reporting period",
-      "Valuation and financing context"
-    ],
-    "output": "Compute ratio under consistent accounting definitions."
-  },
-  {
-    "id": "f-debt-maturity-ladder",
-    "pillar": "finance",
-    "name": "Debt maturity ladder",
-    "category": "Capital and funding",
-    "source": "Treasury and liquidity management practice",
-    "question": "When do financing obligations fall due?",
-    "fields": [
-      "Debt instruments",
-      "Scheduled payments by period",
-      "Refinancing options",
-      "Interest and covenant scenarios"
-    ],
-    "output": "Identify maturity concentrations and funding options."
-  },
-  {
-    "id": "f-economic-value-added-eva",
-    "pillar": "finance",
-    "name": "Economic value added (EVA)",
-    "category": "Performance",
-    "source": "Stern Stewart economic value added tradition; residual income",
-    "question": "Does operating profit exceed the capital charge?",
-    "fields": [
-      "NOPAT",
-      "Invested capital",
-      "Cost of capital",
-      "Accounting adjustments"
-    ],
-    "output": "Calculate economic profit conditional on definitions."
-  },
-  {
-    "id": "f-return-on-invested-capital-roic",
-    "pillar": "finance",
-    "name": "Return on invested capital (ROIC)",
-    "category": "Performance",
-    "source": "Corporate finance performance measurement",
-    "question": "How much after-tax operating profit is produced per invested capital?",
-    "fields": [
-      "NOPAT",
-      "Average invested capital",
-      "Accounting adjustments",
-      "Cost of capital comparison"
-    ],
-    "output": "Compute ROIC and compare consistently defined capital costs."
-  },
-  {
-    "id": "f-return-on-equity-roe",
-    "pillar": "finance",
-    "name": "Return on equity (ROE)",
-    "category": "Performance",
-    "source": "Financial statement analysis tradition",
-    "question": "What accounting return accrues to equity?",
-    "fields": [
-      "Net income attributable to equity",
-      "Average equity",
-      "Period and adjustments",
-      "Leverage context"
-    ],
-    "output": "Calculate ROE; negative equity makes interpretation difficult."
-  },
-  {
-    "id": "f-return-on-assets-roa",
-    "pillar": "finance",
-    "name": "Return on assets (ROA)",
-    "category": "Performance",
-    "source": "Financial statement analysis tradition",
-    "question": "How effectively do assets generate accounting returns?",
-    "fields": [
-      "Net income or defined operating numerator",
-      "Average assets",
-      "Period and accounting basis",
-      "Asset intensity"
-    ],
-    "output": "Compute return using the selected definition."
-  },
-  {
-    "id": "f-dupont-decomposition",
-    "pillar": "finance",
-    "name": "DuPont decomposition",
-    "category": "Performance",
-    "source": "DuPont financial analysis tradition",
-    "question": "Which margins, turnover and leverage explain ROE?",
-    "fields": [
-      "Net profit",
-      "Sales",
-      "Average assets",
-      "Average equity"
-    ],
-    "output": "Decompose ROE into net margin, asset turnover and equity multiplier."
-  },
-  {
-    "id": "f-gross-profit-margin",
-    "pillar": "finance",
-    "name": "Gross profit margin",
-    "category": "Performance",
-    "source": "Financial statement analysis tradition",
-    "question": "How much revenue remains after cost of sales?",
-    "fields": [
-      "Revenue",
-      "Cost of sales",
-      "Cost classification",
-      "Period and product mix"
-    ],
-    "output": "Compute gross margin and explain mix or cost effects."
-  },
-  {
-    "id": "f-ebitda-margin",
-    "pillar": "finance",
-    "name": "EBITDA margin",
-    "category": "Performance",
-    "source": "Financial statement analysis tradition",
-    "question": "How large is EBITDA relative to revenue?",
-    "fields": [
-      "EBITDA definition",
-      "Revenue",
-      "Non-recurring adjustments",
-      "Period and peer comparability"
-    ],
-    "output": "Calculate a stated margin; EBITDA is not cash flow."
-  },
-  {
-    "id": "f-operating-profit-margin",
-    "pillar": "finance",
-    "name": "Operating profit margin",
-    "category": "Performance",
-    "source": "Financial statement analysis tradition",
-    "question": "How much revenue is retained as operating profit?",
-    "fields": [
-      "Operating profit",
-      "Revenue",
-      "Operating expense adjustments",
-      "Period and business mix"
-    ],
-    "output": "Compute operating margin under consistent definitions."
-  },
-  {
-    "id": "f-net-profit-margin",
-    "pillar": "finance",
-    "name": "Net profit margin",
-    "category": "Performance",
-    "source": "Financial statement analysis tradition",
-    "question": "How much revenue becomes net profit?",
-    "fields": [
-      "Net profit",
-      "Revenue",
-      "Tax and financing impacts",
-      "Accounting and period"
-    ],
-    "output": "Calculate net margin and isolate unusual items."
-  },
-  {
-    "id": "f-asset-turnover",
-    "pillar": "finance",
-    "name": "Asset turnover",
-    "category": "Performance",
-    "source": "Financial statement analysis tradition",
-    "question": "How efficiently are assets used to generate sales?",
-    "fields": [
-      "Revenue",
-      "Average total assets",
-      "Asset valuation basis",
-      "Capacity utilisation context"
-    ],
-    "output": "Compute turnover and compare businesses with similar asset intensity."
-  },
-  {
-    "id": "f-current-ratio",
-    "pillar": "finance",
-    "name": "Current ratio",
-    "category": "Liquidity and working capital",
-    "source": "Financial statement analysis tradition",
-    "question": "Can current assets cover current liabilities on an accounting basis?",
-    "fields": [
-      "Current assets",
-      "Current liabilities",
-      "Asset quality",
-      "Timing of obligations"
-    ],
-    "output": "Calculate the current ratio; it is not a cash-flow forecast."
-  },
-  {
-    "id": "f-quick-ratio",
-    "pillar": "finance",
-    "name": "Quick ratio",
-    "category": "Liquidity and working capital",
-    "source": "Financial statement analysis tradition",
-    "question": "How much near-liquid asset value is available against current liabilities?",
-    "fields": [
-      "Cash and equivalents",
-      "Marketable securities",
-      "Receivables",
-      "Current liabilities"
-    ],
-    "output": "Calculate the acid-test ratio using defined near-liquid components."
-  },
-  {
-    "id": "f-cash-ratio",
-    "pillar": "finance",
-    "name": "Cash ratio",
-    "category": "Liquidity and working capital",
-    "source": "Financial statement analysis tradition",
-    "question": "What immediate liquid resources cover current liabilities?",
-    "fields": [
-      "Cash and equivalents",
-      "Eligible short-term investments",
-      "Current liabilities",
-      "Restrictions on cash"
-    ],
-    "output": "Calculate narrowly defined liquidity coverage."
-  },
-  {
-    "id": "f-cash-conversion-cycle",
-    "pillar": "finance",
-    "name": "Cash conversion cycle",
-    "category": "Liquidity and working capital",
-    "source": "Working capital management tradition",
-    "question": "How long is operating cash tied up?",
-    "fields": [
-      "Days inventory outstanding",
-      "Days sales outstanding",
-      "Days payable outstanding",
-      "Seasonality and measurement period"
-    ],
-    "output": "Compute inventory days plus receivable days minus payable days."
-  },
-  {
-    "id": "f-inventory-days-dio",
-    "pillar": "finance",
-    "name": "Inventory days (DIO)",
-    "category": "Liquidity and working capital",
-    "source": "Working capital management tradition",
-    "question": "How long is inventory held relative to cost of sales?",
-    "fields": [
-      "Average inventory",
-      "Cost of sales",
-      "Measurement days",
-      "Stock mix and valuation"
-    ],
-    "output": "Estimate inventory days using representative averages."
-  },
-  {
-    "id": "f-receivable-days-dso",
-    "pillar": "finance",
-    "name": "Receivable days (DSO)",
-    "category": "Liquidity and working capital",
-    "source": "Working capital management tradition",
-    "question": "How quickly are credit sales collected?",
-    "fields": [
-      "Average trade receivables",
-      "Credit sales",
-      "Measurement days",
-      "Bad debt and seasonality"
-    ],
-    "output": "Estimate collection days using consistent credit sales."
-  },
-  {
-    "id": "f-payable-days-dpo",
-    "pillar": "finance",
-    "name": "Payable days (DPO)",
-    "category": "Liquidity and working capital",
-    "source": "Working capital management tradition",
-    "question": "How long does the organisation take to pay suppliers?",
-    "fields": [
-      "Average trade payables",
-      "Credit purchases or stated proxy",
-      "Measurement days",
-      "Payment terms"
-    ],
-    "output": "Estimate payment days and state the denominator used."
-  },
-  {
-    "id": "f-operating-working-capital",
-    "pillar": "finance",
-    "name": "Operating working capital",
-    "category": "Liquidity and working capital",
-    "source": "Working capital management tradition",
-    "question": "What operating resources are tied up net of non-debt operating liabilities?",
-    "fields": [
-      "Operating receivables",
-      "Inventory",
-      "Other operating current assets",
-      "Operating payables and accruals"
-    ],
-    "output": "Compute operating working capital under explicitly defined scope."
-  },
-  {
-    "id": "f-13-week-cash-flow-forecast",
-    "pillar": "finance",
-    "name": "13-week cash-flow forecast",
-    "category": "Liquidity and working capital",
-    "source": "Treasury cash forecasting practice",
-    "question": "Can expected cash flows meet near-term obligations?",
-    "fields": [
-      "Opening cash",
-      "Weekly receipts",
-      "Weekly disbursements",
-      "Financing and contingencies",
-      "Minimum cash needs"
-    ],
-    "output": "Create a weekly forecast and identify cash shortfalls with dated assumptions."
-  },
-  {
-    "id": "f-budget-variance-analysis",
-    "pillar": "finance",
-    "name": "Budget variance analysis",
-    "category": "Planning and control",
-    "source": "Management accounting tradition",
-    "question": "Where has actual performance diverged from plan?",
-    "fields": [
-      "Budgeted amount",
-      "Actual amount",
-      "Volume or price drivers",
-      "Controllable and uncontrollable factors"
-    ],
-    "output": "Quantify variance and investigate its cause before assigning responsibility."
-  },
-  {
-    "id": "f-rolling-forecast",
-    "pillar": "finance",
-    "name": "Rolling forecast",
-    "category": "Planning and control",
-    "source": "Management accounting and FP&A practice",
-    "question": "How should the planning horizon be updated as evidence changes?",
-    "fields": [
-      "Forecast horizon",
-      "Updated actuals and drivers",
-      "Reforecast assumptions",
-      "Scenario and resource effects",
-      "Review cadence"
-    ],
-    "output": "Record revised expectations and decisions."
-  },
-  {
-    "id": "f-zero-based-budgeting",
-    "pillar": "finance",
-    "name": "Zero-based budgeting",
-    "category": "Planning and control",
-    "source": "Pyhrr, Zero-Base Budgeting (1970)",
-    "question": "What spending is justified from a defined activity base?",
-    "fields": [
-      "Activity and purpose",
-      "Service level options",
-      "Incremental resources",
-      "Benefits and trade-offs",
-      "Decision package"
-    ],
-    "output": "Prioritise spending using justified activity needs."
-  },
-  {
     "id": "f-activity-based-costing-abc",
     "pillar": "finance",
     "name": "Activity-based costing (ABC)",
-    "category": "Planning and control",
+    "category": "Cost management",
     "source": "Kaplan and Cooper, Cost and Effect (1998)",
     "question": "Which activities and cost drivers explain product or service costs?",
     "fields": [
@@ -3062,26 +2831,25 @@ export const frameworks:Framework[]=[
     "output": "Allocate costs using justified causal drivers."
   },
   {
-    "id": "f-activity-based-budgeting",
+    "id": "f-cost-volume-profit-analysis",
     "pillar": "finance",
-    "name": "Activity-based budgeting",
-    "category": "Planning and control",
-    "source": "Activity-based management tradition",
-    "question": "How much resource capacity does forecast activity require?",
+    "name": "Cost-volume-profit analysis",
+    "category": "Cost management",
+    "source": "Cost-volume-profit analysis tradition; management accounting",
+    "question": "What volume delivers the required profit and how much room is there above break-even?",
     "fields": [
-      "Demand forecast",
-      "Activity volumes",
-      "Capacity rates",
-      "Resource costs",
-      "Constraints and changes"
+      "Selling price and variable cost per unit",
+      "Fixed costs for the period",
+      "Target profit",
+      "Expected volume and sales mix"
     ],
-    "output": "Translate planned activity into resource requirements."
+    "output": "Volume needed for the target profit, margin of safety and the effect of price or cost changes."
   },
   {
     "id": "f-contribution-margin",
     "pillar": "finance",
     "name": "Contribution margin",
-    "category": "Planning and control",
+    "category": "Cost management",
     "source": "Cost-volume-profit analysis tradition",
     "question": "What unit contribution remains after variable cost?",
     "fields": [
@@ -3096,7 +2864,7 @@ export const frameworks:Framework[]=[
     "id": "f-break-even-analysis",
     "pillar": "finance",
     "name": "Break-even analysis",
-    "category": "Planning and control",
+    "category": "Cost management",
     "source": "Cost-volume-profit analysis tradition",
     "question": "What sales volume covers fixed costs at the stated unit contribution?",
     "fields": [
@@ -3111,7 +2879,7 @@ export const frameworks:Framework[]=[
     "id": "f-operating-leverage",
     "pillar": "finance",
     "name": "Operating leverage",
-    "category": "Planning and control",
+    "category": "Cost management",
     "source": "Cost-volume-profit analysis tradition",
     "question": "How sensitive is operating profit to sales at the current cost structure?",
     "fields": [
@@ -3123,41 +2891,134 @@ export const frameworks:Framework[]=[
     "output": "Calculate degree of operating leverage at a defined sales point."
   },
   {
-    "id": "f-financial-leverage",
+    "id": "f-cash-conversion-cycle",
     "pillar": "finance",
-    "name": "Financial leverage",
-    "category": "Planning and control",
-    "source": "Corporate finance leverage analysis",
-    "question": "How sensitive are equity earnings to operating profit?",
+    "name": "Cash conversion cycle",
+    "category": "Working capital",
+    "source": "Working capital management tradition",
+    "question": "How long is operating cash tied up?",
     "fields": [
-      "EBIT",
-      "Interest expense",
-      "Tax and preference claims",
-      "Financing terms and limitations"
+      "Days inventory outstanding",
+      "Days sales outstanding",
+      "Days payable outstanding",
+      "Seasonality and measurement period"
     ],
-    "output": "Calculate simplified degree of financial leverage where applicable."
+    "output": "Compute inventory days plus receivable days minus payable days."
   },
   {
-    "id": "f-financial-sensitivity-analysis",
+    "id": "f-inventory-days-dio",
     "pillar": "finance",
-    "name": "Financial sensitivity analysis",
-    "category": "Capital risk",
-    "source": "Financial modelling practice",
-    "question": "Which model assumptions exert greatest influence on value?",
+    "name": "Inventory days (DIO)",
+    "category": "Working capital",
+    "source": "Working capital management tradition",
+    "question": "How long is inventory held relative to cost of sales?",
     "fields": [
-      "Baseline model",
-      "Key variables and ranges",
-      "Result under changes",
-      "Dependencies and break points",
-      "Management action"
+      "Average inventory",
+      "Cost of sales",
+      "Measurement days",
+      "Stock mix and valuation"
     ],
-    "output": "Identify influential assumptions and where results change direction."
+    "output": "Estimate inventory days using representative averages."
+  },
+  {
+    "id": "f-receivable-days-dso",
+    "pillar": "finance",
+    "name": "Receivable days (DSO)",
+    "category": "Working capital",
+    "source": "Working capital management tradition",
+    "question": "How quickly are credit sales collected?",
+    "fields": [
+      "Average trade receivables",
+      "Credit sales",
+      "Measurement days",
+      "Bad debt and seasonality"
+    ],
+    "output": "Estimate collection days using consistent credit sales."
+  },
+  {
+    "id": "f-payable-days-dpo",
+    "pillar": "finance",
+    "name": "Payable days (DPO)",
+    "category": "Working capital",
+    "source": "Working capital management tradition",
+    "question": "How long does the organisation take to pay suppliers?",
+    "fields": [
+      "Average trade payables",
+      "Credit purchases or stated proxy",
+      "Measurement days",
+      "Payment terms"
+    ],
+    "output": "Estimate payment days and state the denominator used."
+  },
+  {
+    "id": "f-operating-working-capital",
+    "pillar": "finance",
+    "name": "Operating working capital",
+    "category": "Working capital",
+    "source": "Working capital management tradition",
+    "question": "What operating resources are tied up net of non-debt operating liabilities?",
+    "fields": [
+      "Operating receivables",
+      "Inventory",
+      "Other operating current assets",
+      "Operating payables and accruals"
+    ],
+    "output": "Compute operating working capital under explicitly defined scope."
+  },
+  {
+    "id": "f-economic-order-quantity-eoq",
+    "pillar": "finance",
+    "name": "Economic order quantity (EOQ)",
+    "category": "Working capital",
+    "source": "Harris, How Many Parts to Make at Once (1913)",
+    "question": "What order size minimises the combined cost of ordering and holding stock?",
+    "fields": [
+      "Annual demand in units",
+      "Cost per order",
+      "Holding cost per unit per year",
+      "Lead time, discounts and constraints"
+    ],
+    "output": "An order quantity and frequency, with the assumptions of steady demand and no quantity discounts stated."
+  },
+  {
+    "id": "f-13-week-cash-flow-forecast",
+    "pillar": "finance",
+    "name": "13-week cash-flow forecast",
+    "category": "Working capital",
+    "source": "Treasury cash forecasting practice",
+    "question": "Can expected cash flows meet near-term obligations?",
+    "fields": [
+      "Opening cash",
+      "Weekly receipts",
+      "Weekly disbursements",
+      "Financing and contingencies",
+      "Minimum cash needs"
+    ],
+    "output": "Create a weekly forecast and identify cash shortfalls with dated assumptions."
+  },
+  {
+    "id": "f-rolling-forecast",
+    "pillar": "finance",
+    "name": "Rolling forecast",
+    "category": "Forecasting",
+    "source": "Management accounting and FP&A practice",
+    "question": "How should the planning horizon be updated as evidence changes?",
+    "fields": [
+      "Forecast horizon",
+      "Updated actuals and drivers",
+      "Reforecast assumptions",
+      "Scenario and resource effects",
+      "Review cadence"
+    ],
+    "output": "Record revised expectations and decisions.",
+    "studio": "/app/financial-studio/statements",
+    "studioLabel": "Three statements"
   },
   {
     "id": "f-financial-scenario-analysis",
     "pillar": "finance",
     "name": "Financial scenario analysis",
-    "category": "Capital risk",
+    "category": "Forecasting",
     "source": "Financial planning and risk practice",
     "question": "How do internally consistent alternative futures change financial outcomes?",
     "fields": [
@@ -3167,29 +3028,33 @@ export const frameworks:Framework[]=[
       "Cash and covenant impact",
       "Response options"
     ],
-    "output": "Compare outcomes using consistent model definitions."
+    "output": "Compare outcomes using consistent model definitions.",
+    "studio": "/app/financial-studio/analysis",
+    "studioLabel": "Sensitivity and value"
   },
   {
-    "id": "f-cash-flow-at-risk",
+    "id": "f-financial-sensitivity-analysis",
     "pillar": "finance",
-    "name": "Cash flow at risk",
-    "category": "Capital risk",
-    "source": "Corporate risk measurement practice",
-    "question": "What adverse operating cash-flow outcome does the model imply?",
+    "name": "Financial sensitivity analysis",
+    "category": "Forecasting",
+    "source": "Financial modelling practice",
+    "question": "Which model assumptions exert greatest influence on value?",
     "fields": [
-      "Cash-flow horizon",
-      "Cash-flow distributions",
-      "Dependence assumptions",
-      "Loss or shortfall quantile",
-      "Backtesting and liquidity plans"
+      "Baseline model",
+      "Key variables and ranges",
+      "Result under changes",
+      "Dependencies and break points",
+      "Management action"
     ],
-    "output": "Estimate a conditional cash-flow risk measure with model limitations."
+    "output": "Identify influential assumptions and where results change direction.",
+    "studio": "/app/financial-studio/analysis",
+    "studioLabel": "Sensitivity and value"
   },
   {
     "id": "f-mean-variance-portfolio-analysis",
     "pillar": "finance",
     "name": "Mean-variance portfolio analysis",
-    "category": "Capital risk",
+    "category": "Portfolio analysis",
     "source": "Markowitz, Portfolio Selection (1952)",
     "question": "How do expected return and covariance influence allocation?",
     "fields": [
@@ -3204,7 +3069,7 @@ export const frameworks:Framework[]=[
     "id": "f-sharpe-ratio",
     "pillar": "finance",
     "name": "Sharpe ratio",
-    "category": "Capital risk",
+    "category": "Risk-adjusted returns",
     "source": "Sharpe, Mutual Fund Performance (1966)",
     "question": "What excess return is earned per unit of total return volatility?",
     "fields": [
@@ -3219,7 +3084,7 @@ export const frameworks:Framework[]=[
     "id": "f-sortino-ratio",
     "pillar": "finance",
     "name": "Sortino ratio",
-    "category": "Capital risk",
+    "category": "Risk-adjusted returns",
     "source": "Sortino and Price, Performance Measurement in a Downside Risk Framework (1994)",
     "question": "What excess return is earned per unit of downside deviation?",
     "fields": [
@@ -3234,7 +3099,7 @@ export const frameworks:Framework[]=[
     "id": "f-treynor-ratio",
     "pillar": "finance",
     "name": "Treynor ratio",
-    "category": "Capital risk",
+    "category": "Risk-adjusted returns",
     "source": "Treynor, How to Rate Management of Investment Funds (1965)",
     "question": "What excess return is earned per unit of systematic risk?",
     "fields": [
@@ -3246,56 +3111,10 @@ export const frameworks:Framework[]=[
     "output": "Calculate excess return per unit beta where meaningful."
   },
   {
-    "id": "f-beta-estimation",
-    "pillar": "finance",
-    "name": "Beta estimation",
-    "category": "Capital risk",
-    "source": "CAPM and market model tradition",
-    "question": "How sensitive are asset returns to benchmark returns?",
-    "fields": [
-      "Asset return history",
-      "Benchmark return history",
-      "Frequency and sample window",
-      "Covariance and benchmark variance"
-    ],
-    "output": "Estimate historical beta with uncertainty and sample limitations."
-  },
-  {
-    "id": "f-fx-exposure-assessment",
-    "pillar": "finance",
-    "name": "FX exposure assessment",
-    "category": "Capital risk",
-    "source": "Corporate treasury foreign-exchange risk practice",
-    "question": "How can exchange-rate movements affect cash and value?",
-    "fields": [
-      "Currency cash inflows",
-      "Currency cash outflows",
-      "Timing and settlement assumptions",
-      "Hedging arrangements",
-      "Sensitivity and counterparty risk"
-    ],
-    "output": "Identify net exposures and test exchange-rate scenarios."
-  },
-  {
-    "id": "f-hedge-ratio-assessment",
-    "pillar": "finance",
-    "name": "Hedge ratio assessment",
-    "category": "Capital risk",
-    "source": "Corporate treasury and hedging practice",
-    "question": "What fraction of a defined exposure is covered?",
-    "fields": [
-      "Exposure amount and currency",
-      "Hedge notional",
-      "Maturity alignment",
-      "Basis and counterparty risk"
-    ],
-    "output": "Calculate notional coverage only; assess effectiveness separately."
-  },
-  {
     "id": "f-altman-z-score-assessment",
     "pillar": "finance",
     "name": "Altman Z-score assessment",
-    "category": "Capital risk",
+    "category": "Financial distress",
     "source": "Altman, Financial Ratios, Discriminant Analysis and the Prediction of Corporate Bankruptcy (1968)",
     "question": "What does a specified distress model indicate about a comparable firm?",
     "fields": [
@@ -3307,10 +3126,108 @@ export const frameworks:Framework[]=[
     "output": "Record model selection and evidence; avoid a universal insolvency prediction."
   },
   {
+    "id": "f-altman-z-prime-score-private-companies",
+    "pillar": "finance",
+    "name": "Altman Z′-score (private companies)",
+    "category": "Financial distress",
+    "source": "Altman, Corporate Financial Distress (1983); re-estimated Z-score for private firms",
+    "question": "What does the private-company version of the Z-score indicate?",
+    "fields": [
+      "Working capital / total assets",
+      "Retained earnings / total assets",
+      "EBIT / total assets",
+      "Book equity / total liabilities",
+      "Sales / total assets"
+    ],
+    "output": "Report the score and its zone as a screen against the original sample, not a probability of default."
+  },
+  {
+    "id": "f-altman-z-double-prime-score-non-manufacturers",
+    "pillar": "finance",
+    "name": "Altman Z″-score (non-manufacturers)",
+    "category": "Financial distress",
+    "source": "Altman, Corporate Financial Distress (1983); Altman, Hartzell and Peck (1995) for emerging markets",
+    "question": "What does the four-ratio Z-score indicate for a non-manufacturing or service firm?",
+    "fields": [
+      "Working capital / total assets",
+      "Retained earnings / total assets",
+      "EBIT / total assets",
+      "Book equity / total liabilities"
+    ],
+    "output": "Report the score and its zone as a screen against the original sample, not a probability of default."
+  },
+  {
+    "id": "f-financial-stress-testing",
+    "pillar": "finance",
+    "name": "Financial stress testing",
+    "category": "Financial distress",
+    "source": "Financial planning and treasury risk practice; reverse stress testing",
+    "question": "Which plausible but severe conditions would breach liquidity, covenants or solvency?",
+    "fields": [
+      "Stress scenarios and their rationale",
+      "Shocks to revenue, margin, rates and currency",
+      "Effect on cash, headroom and covenants",
+      "Reverse stress test: what would cause failure",
+      "Management actions and triggers"
+    ],
+    "output": "Show the conditions under which the plan fails and the actions available before that point.",
+    "studio": "/app/financial-studio/analysis",
+    "studioLabel": "Sensitivity and value"
+  },
+  {
+    "id": "f-cash-flow-at-risk",
+    "pillar": "finance",
+    "name": "Cash flow at risk",
+    "category": "Financial risk",
+    "source": "Corporate risk measurement practice",
+    "question": "What adverse operating cash-flow outcome does the model imply?",
+    "fields": [
+      "Cash-flow horizon",
+      "Cash-flow distributions",
+      "Dependence assumptions",
+      "Loss or shortfall quantile",
+      "Backtesting and liquidity plans"
+    ],
+    "output": "Estimate a conditional cash-flow risk measure with model limitations."
+  },
+  {
+    "id": "f-fx-exposure-assessment",
+    "pillar": "finance",
+    "name": "FX exposure assessment",
+    "category": "Financial risk",
+    "source": "Corporate treasury foreign-exchange risk practice",
+    "question": "How can exchange-rate movements affect cash and value?",
+    "fields": [
+      "Currency cash inflows",
+      "Currency cash outflows",
+      "Timing and settlement assumptions",
+      "Hedging arrangements",
+      "Sensitivity and counterparty risk"
+    ],
+    "output": "Identify net exposures and test exchange-rate scenarios.",
+    "studio": "/app/financial-studio/statements",
+    "studioLabel": "Three statements"
+  },
+  {
+    "id": "f-hedge-ratio-assessment",
+    "pillar": "finance",
+    "name": "Hedge ratio assessment",
+    "category": "Financial risk",
+    "source": "Corporate treasury and hedging practice",
+    "question": "What fraction of a defined exposure is covered?",
+    "fields": [
+      "Exposure amount and currency",
+      "Hedge notional",
+      "Maturity alignment",
+      "Basis and counterparty risk"
+    ],
+    "output": "Calculate notional coverage only; assess effectiveness separately."
+  },
+  {
     "id": "f-liquidity-coverage-ratio-lcr",
     "pillar": "finance",
     "name": "Liquidity coverage ratio (LCR)",
-    "category": "Capital risk",
+    "category": "Financial risk",
     "source": "BCBS Basel Framework, liquidity coverage ratio",
     "question": "How do defined eligible liquid assets compare to stressed net outflows?",
     "fields": [
@@ -3325,7 +3242,7 @@ export const frameworks:Framework[]=[
     "id": "f-net-stable-funding-ratio-nsfr",
     "pillar": "finance",
     "name": "Net stable funding ratio (NSFR)",
-    "category": "Capital risk",
+    "category": "Financial risk",
     "source": "BCBS Basel Framework, net stable funding ratio",
     "question": "How does available stable funding compare with required stable funding?",
     "fields": [
@@ -3337,10 +3254,273 @@ export const frameworks:Framework[]=[
     "output": "Calculate illustrative funding ratio; definitions require current applicable rules."
   },
   {
+    "id": "f-modigliani-miller-propositions",
+    "pillar": "finance",
+    "name": "Modigliani-Miller propositions",
+    "category": "Capital structure",
+    "source": "Modigliani and Miller, The Cost of Capital, Corporation Finance and the Theory of Investment (1958; 1963)",
+    "question": "How does financing affect value under stated assumptions?",
+    "fields": [
+      "Business cash flows",
+      "Leverage alternatives",
+      "Taxes and distress costs",
+      "Information and market assumptions"
+    ],
+    "output": "Compare capital-structure implications and departures from ideal assumptions."
+  },
+  {
+    "id": "f-trade-off-theory-of-capital-structure",
+    "pillar": "finance",
+    "name": "Trade-off theory of capital structure",
+    "category": "Capital structure",
+    "source": "Kraus and Litzenberger (1973); capital structure literature",
+    "question": "How do financing benefits and distress costs interact?",
+    "fields": [
+      "Tax benefits",
+      "Expected distress costs",
+      "Debt capacity",
+      "Agency and flexibility costs"
+    ],
+    "output": "Evaluate capital-structure scenarios with stated assumptions."
+  },
+  {
+    "id": "f-pecking-order-theory",
+    "pillar": "finance",
+    "name": "Pecking order theory",
+    "category": "Capital structure",
+    "source": "Myers and Majluf (1984)",
+    "question": "How do information asymmetries influence financing preferences?",
+    "fields": [
+      "Internal cash availability",
+      "Debt financing conditions",
+      "Equity financing conditions",
+      "Information asymmetry and flexibility"
+    ],
+    "output": "Identify financing choices and reasons without treating theory as a universal rule."
+  },
+  {
+    "id": "f-debt-to-equity-ratio",
+    "pillar": "finance",
+    "name": "Debt-to-equity ratio",
+    "category": "Capital structure",
+    "source": "Financial statement analysis tradition",
+    "question": "How much debt is carried relative to equity?",
+    "fields": [
+      "Debt definition",
+      "Equity definition",
+      "Reporting basis",
+      "Off-balance-sheet considerations"
+    ],
+    "output": "Calculate a clearly defined leverage ratio."
+  },
+  {
+    "id": "f-debt-to-assets-ratio",
+    "pillar": "finance",
+    "name": "Debt-to-assets ratio",
+    "category": "Capital structure",
+    "source": "Financial statement analysis tradition",
+    "question": "What share of assets is financed with defined debt?",
+    "fields": [
+      "Debt measure",
+      "Total assets",
+      "Reporting period",
+      "Valuation and financing context"
+    ],
+    "output": "Compute ratio under consistent accounting definitions."
+  },
+  {
+    "id": "f-net-debt-ebitda",
+    "pillar": "finance",
+    "name": "Net debt/EBITDA",
+    "category": "Capital structure",
+    "source": "Credit and market analysis practice",
+    "question": "How large is net debt relative to operating earnings?",
+    "fields": [
+      "Gross debt",
+      "Cash included in net debt",
+      "EBITDA",
+      "Adjustments and period"
+    ],
+    "output": "Calculate leverage only when EBITDA is meaningfully positive."
+  },
+  {
+    "id": "f-debt-service-coverage-ratio-dscr",
+    "pillar": "finance",
+    "name": "Debt service coverage ratio (DSCR)",
+    "category": "Capital structure",
+    "source": "Project finance and credit practice",
+    "question": "How much cash flow is available for scheduled debt service?",
+    "fields": [
+      "Cash available for debt service",
+      "Principal due",
+      "Interest due",
+      "Period and covenant definition"
+    ],
+    "output": "Calculate coverage against explicitly defined debt service; covenant definitions vary.",
+    "studio": "/app/financial-studio/statements",
+    "studioLabel": "Three statements"
+  },
+  {
+    "id": "f-debt-maturity-ladder",
+    "pillar": "finance",
+    "name": "Debt maturity ladder",
+    "category": "Capital structure",
+    "source": "Treasury and liquidity management practice",
+    "question": "When do financing obligations fall due?",
+    "fields": [
+      "Debt instruments",
+      "Scheduled payments by period",
+      "Refinancing options",
+      "Interest and covenant scenarios"
+    ],
+    "output": "Identify maturity concentrations and funding options.",
+    "studio": "/app/financial-studio/statements",
+    "studioLabel": "Three statements"
+  },
+  {
+    "id": "f-financial-leverage",
+    "pillar": "finance",
+    "name": "Financial leverage",
+    "category": "Capital structure",
+    "source": "Corporate finance leverage analysis",
+    "question": "How sensitive are equity earnings to operating profit?",
+    "fields": [
+      "EBIT",
+      "Interest expense",
+      "Tax and preference claims",
+      "Financing terms and limitations"
+    ],
+    "output": "Calculate simplified degree of financial leverage where applicable."
+  },
+  {
+    "id": "f-economic-value-added-eva",
+    "pillar": "finance",
+    "name": "Economic value added (EVA)",
+    "category": "Performance measurement",
+    "source": "Stern Stewart economic value added tradition; residual income",
+    "question": "Does operating profit exceed the capital charge?",
+    "fields": [
+      "NOPAT",
+      "Invested capital",
+      "Cost of capital",
+      "Accounting adjustments"
+    ],
+    "output": "Calculate economic profit conditional on definitions."
+  },
+  {
+    "id": "f-return-on-invested-capital-roic",
+    "pillar": "finance",
+    "name": "Return on invested capital (ROIC)",
+    "category": "Performance measurement",
+    "source": "Corporate finance performance measurement",
+    "question": "How much after-tax operating profit is produced per invested capital?",
+    "fields": [
+      "NOPAT",
+      "Average invested capital",
+      "Accounting adjustments",
+      "Cost of capital comparison"
+    ],
+    "output": "Compute ROIC and compare consistently defined capital costs."
+  },
+  {
+    "id": "f-return-on-equity-roe",
+    "pillar": "finance",
+    "name": "Return on equity (ROE)",
+    "category": "Performance measurement",
+    "source": "Financial statement analysis tradition",
+    "question": "What accounting return accrues to equity?",
+    "fields": [
+      "Net income attributable to equity",
+      "Average equity",
+      "Period and adjustments",
+      "Leverage context"
+    ],
+    "output": "Calculate ROE; negative equity makes interpretation difficult."
+  },
+  {
+    "id": "f-return-on-assets-roa",
+    "pillar": "finance",
+    "name": "Return on assets (ROA)",
+    "category": "Performance measurement",
+    "source": "Financial statement analysis tradition",
+    "question": "How effectively do assets generate accounting returns?",
+    "fields": [
+      "Net income or defined operating numerator",
+      "Average assets",
+      "Period and accounting basis",
+      "Asset intensity"
+    ],
+    "output": "Compute return using the selected definition."
+  },
+  {
+    "id": "f-dupont-decomposition",
+    "pillar": "finance",
+    "name": "DuPont decomposition",
+    "category": "Performance measurement",
+    "source": "DuPont financial analysis tradition",
+    "question": "Which margins, turnover and leverage explain ROE?",
+    "fields": [
+      "Net profit",
+      "Sales",
+      "Average assets",
+      "Average equity"
+    ],
+    "output": "Decompose ROE into net margin, asset turnover and equity multiplier."
+  },
+  {
+    "id": "f-budget-variance-analysis",
+    "pillar": "finance",
+    "name": "Budget variance analysis",
+    "category": "Management accounting",
+    "source": "Management accounting tradition",
+    "question": "Where has actual performance diverged from plan?",
+    "fields": [
+      "Budgeted amount",
+      "Actual amount",
+      "Volume or price drivers",
+      "Controllable and uncontrollable factors"
+    ],
+    "output": "Quantify variance and investigate its cause before assigning responsibility.",
+    "studio": "/app/financial-studio/variance",
+    "studioLabel": "Budget and variance"
+  },
+  {
+    "id": "f-zero-based-budgeting",
+    "pillar": "finance",
+    "name": "Zero-based budgeting",
+    "category": "Management accounting",
+    "source": "Pyhrr, Zero-Base Budgeting (1970)",
+    "question": "What spending is justified from a defined activity base?",
+    "fields": [
+      "Activity and purpose",
+      "Service level options",
+      "Incremental resources",
+      "Benefits and trade-offs",
+      "Decision package"
+    ],
+    "output": "Prioritise spending using justified activity needs."
+  },
+  {
+    "id": "f-activity-based-budgeting",
+    "pillar": "finance",
+    "name": "Activity-based budgeting",
+    "category": "Management accounting",
+    "source": "Activity-based management tradition",
+    "question": "How much resource capacity does forecast activity require?",
+    "fields": [
+      "Demand forecast",
+      "Activity volumes",
+      "Capacity rates",
+      "Resource costs",
+      "Constraints and changes"
+    ],
+    "output": "Translate planned activity into resource requirements."
+  },
+  {
     "id": "f-capital-allocation-framework",
     "pillar": "finance",
     "name": "Capital allocation framework",
-    "category": "Capital and funding",
+    "category": "Financial strategy",
     "source": "Corporate finance portfolio allocation tradition",
     "question": "Which uses of funds best support strategy under constraints?",
     "fields": [
@@ -3351,5 +3531,20 @@ export const frameworks:Framework[]=[
       "Decision authority and milestones"
     ],
     "output": "Recommend a documented allocation choice subject to scenario analysis."
+  },
+  {
+    "id": "f-sustainable-growth-rate",
+    "pillar": "finance",
+    "name": "Sustainable growth rate",
+    "category": "Financial strategy",
+    "source": "Higgins, Analysis for Financial Management",
+    "question": "How fast can the business grow without new equity or a change in leverage?",
+    "fields": [
+      "Return on equity",
+      "Earnings retention ratio",
+      "Target leverage and payout policy",
+      "Planned growth compared with the sustainable rate"
+    ],
+    "output": "Compare planned growth with the rate the current financial policies support, and identify the policy that would have to change."
   }
 ]
