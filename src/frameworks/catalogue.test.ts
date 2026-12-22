@@ -34,6 +34,27 @@ describe('framework catalogue', () => {
   })
 })
 
+describe('strategy library', () => {
+  const strategy = frameworks.filter(f => f.pillar === 'strategy')
+  it('covers the methods named in the brief without renamed duplicates', () => {
+    const required = ['SWOT analysis', 'TOWS matrix', 'PESTLE analysis', "Porter's Five Forces", "Porter's generic strategies", 'Value chain analysis', 'Ansoff matrix', 'BCG growth-share matrix', 'GE-McKinsey nine-box matrix', 'McKinsey 7S', 'VRIO', 'VRIN', 'Resource-based view', 'Dynamic capabilities', 'Blue Ocean strategy', 'Strategy canvas', 'Four actions framework', 'Business Model Canvas', 'Value Proposition Canvas', 'Balanced Scorecard', 'Strategy map', 'Scenario planning', 'Strategic group mapping', 'Core competence', 'Three horizons', "Bowman's strategy clock", 'Game theory payoff matrix', 'Real options reasoning', 'Stakeholder power-interest mapping', 'Jobs to be Done', 'Product life cycle', 'Industry life cycle', 'Diamond model', 'CAGE distance framework', 'Integration-responsiveness framework', 'OLI eclectic paradigm', 'Organisational ambidexterity', 'Exploration and exploitation', 'Lean Canvas', 'Objectives and key results (OKR)', 'Hoshin Kanri', 'Theory of constraints']
+    expect(required.filter(n => !strategy.some(f => f.name === n))).toEqual([])
+    const norm = (n: string) => n.toLowerCase().replace(/[^a-z]/g, '')
+    expect(new Set(strategy.map(f => norm(f.name))).size).toBe(strategy.length)
+  })
+  it('gives every strategy method its conditions for use, limitations and related methods that exist', () => {
+    for (const f of strategy) {
+      expect(f.use, f.name).toBeTruthy(); expect(f.limits, f.name).toBeTruthy()
+      expect(f.related?.length, f.name).toBeGreaterThan(0)
+      for (const r of f.related ?? []) { expect(frameworks.some(x => x.id === r), f.name + ' → ' + r).toBe(true); expect(r).not.toBe(f.id) }
+    }
+  })
+  it('links methods built into Lumina S to a real tab', () => {
+    const tabs = ['/app/strategic-studio/diagnosis', '/app/strategic-studio/options', '/app/strategic-studio/execution']
+    for (const f of strategy.filter(x => x.studio)) expect(tabs).toContain(f.studio)
+  })
+})
+
 describe('new finance calculators', () => {
   it('computes Altman scores with the published weights and labels zones without a probability', () => {
     const z = run('Altman Z-score assessment', { x1: '0.2', x2: '0.3', x3: '0.1', x4: '1.5', x5: '1.2' })

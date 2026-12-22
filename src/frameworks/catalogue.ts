@@ -1,5 +1,5 @@
 export type Pillar='strategy'|'risk'|'finance'
-export interface Framework{ id:string;pillar:Pillar;name:string;category:string;source:string;question:string;fields:string[];output:string;url?:string;studio?:string;studioLabel?:string }
+export interface Framework{ id:string;pillar:Pillar;name:string;category:string;source:string;question:string;fields:string[];output:string;url?:string;studio?:string;studioLabel?:string;use?:string;limits?:string;related?:string[] }
 export const pillars:{id:Pillar;letter:string;name:string;description:string;color:string;studio:string}[]=[{id:'strategy',letter:'S',name:'Strategy',description:'Competitive position, growth, business models and execution',color:'#a78bfa',studio:'/app/strategic-studio'},{id:'risk',letter:'R',name:'Risk',description:'Governance, exposure, controls, resilience and uncertainty',color:'#f17183',studio:'/app/risk-studio'},{id:'finance',letter:'F',name:'Finance',description:'Valuation, investment, liquidity and performance',color:'#e4be62',studio:'/app/financial-studio'}]
 export const frameworks:Framework[]=[
   {
@@ -17,7 +17,16 @@ export const frameworks:Framework[]=[
       "Legal obligations",
       "Environmental conditions"
     ],
-    "output": "Rank material trends by evidence, timing and strategic consequence."
+    "output": "Rank material trends by evidence, timing and strategic consequence.",
+    "use": "Scanning a market or country before entry, planning or a strategy review, when the question is which outside forces will change demand, cost or regulation.",
+    "limits": "Produces long lists without priorities unless each factor is rated for impact and timing; it says nothing about competitors. Pair with Five Forces for industry structure and scenario planning for uncertain factors.",
+    "related": [
+      "s-porter-s-five-forces",
+      "s-scenario-planning",
+      "s-swot-analysis"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
   },
   {
     "id": "s-porter-s-five-forces",
@@ -34,7 +43,16 @@ export const frameworks:Framework[]=[
       "Substitute offerings"
     ],
     "output": "Identify the forces constraining profitability and possible strategic responses.",
-    "url": "https://www.isc.hbs.edu/strategy/business-strategy/Pages/the-five-forces.aspx"
+    "url": "https://www.isc.hbs.edu/strategy/business-strategy/Pages/the-five-forces.aspx",
+    "use": "Judging the profit potential of a clearly bounded industry and where bargaining power sits.",
+    "limits": "Static and industry-level; weak on complements, platforms and fast-changing boundaries, and it does not explain differences between firms in the same industry. Use the resource-based view for firm-level advantage and network effects assessment for platforms.",
+    "related": [
+      "s-strategic-group-mapping",
+      "s-pestle-analysis",
+      "s-network-effects-assessment"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
   },
   {
     "id": "s-strategic-group-mapping",
@@ -49,7 +67,14 @@ export const frameworks:Framework[]=[
       "Competitors and positions",
       "Mobility barriers"
     ],
-    "output": "Map rival clusters and feasible repositioning."
+    "output": "Map rival clusters and feasible repositioning.",
+    "use": "Locating rivals that compete on similar dimensions and spotting empty or crowded positions.",
+    "limits": "Results depend on the two axes chosen, and groups can be artefacts of that choice. Test more than one pair of axes and confirm mobility barriers with evidence.",
+    "related": [
+      "s-porter-s-five-forces",
+      "s-competitor-response-profiling",
+      "s-strategy-canvas"
+    ]
   },
   {
     "id": "s-competitor-response-profiling",
@@ -64,7 +89,13 @@ export const frameworks:Framework[]=[
       "Capability and constraints",
       "Likely response and trigger"
     ],
-    "output": "Assess the response most relevant to the decision."
+    "output": "Assess the response most relevant to the decision.",
+    "use": "Anticipating how a named rival will react before a price, product or market move.",
+    "limits": "Relies on inferred intentions that are rarely observable; treat the output as hypotheses. Game theory gives a more formal treatment of interdependent moves.",
+    "related": [
+      "s-game-theory-payoff-matrix",
+      "s-strategic-group-mapping"
+    ]
   },
   {
     "id": "s-industry-life-cycle",
@@ -79,7 +110,14 @@ export const frameworks:Framework[]=[
       "Consolidation dynamics",
       "Maturity or decline signals"
     ],
-    "output": "Choose investments consistent with the observed phase."
+    "output": "Choose investments consistent with the observed phase.",
+    "use": "Setting expectations for growth, consolidation and the basis of competition in an industry.",
+    "limits": "Stage boundaries are clear only in hindsight and many industries rejuvenate or never mature. Combine with the technology S-curve and observed market data.",
+    "related": [
+      "s-product-life-cycle",
+      "s-technology-s-curve",
+      "s-porter-s-five-forces"
+    ]
   },
   {
     "id": "s-experience-curve",
@@ -94,7 +132,13 @@ export const frameworks:Framework[]=[
       "Learning sources",
       "Competitor cost position"
     ],
-    "output": "Describe a testable cost advantage and limits to extrapolation."
+    "output": "Describe a testable cost advantage and limits to extrapolation.",
+    "use": "Assessing cost advantage from cumulative volume in standardised, scale-driven products.",
+    "limits": "The learning rate is not constant or guaranteed, and the effect is weak where products change quickly or knowledge spills over. The BCG matrix assumes it holds.",
+    "related": [
+      "s-bcg-growth-share-matrix",
+      "s-porter-s-generic-strategies"
+    ]
   },
   {
     "id": "s-swot-analysis",
@@ -109,7 +153,16 @@ export const frameworks:Framework[]=[
       "Opportunities",
       "Threats"
     ],
-    "output": "Identify the few factors that change the strategic choice."
+    "output": "Identify the few factors that change the strategic choice.",
+    "use": "Summarising the internal and external findings of a diagnosis in one view.",
+    "limits": "Unweighted and easily subjective; items can sit in more than one box and nothing turns them into choices. Convert findings into strategies with the TOWS matrix and support each item with evidence.",
+    "related": [
+      "s-tows-matrix",
+      "s-pestle-analysis",
+      "s-vrio"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
   },
   {
     "id": "s-tows-matrix",
@@ -124,7 +177,15 @@ export const frameworks:Framework[]=[
       "Weakness-opportunity options",
       "Weakness-threat responses"
     ],
-    "output": "Compare combinations and select a specific course of action."
+    "output": "Compare combinations and select a specific course of action.",
+    "use": "Turning SWOT findings into candidate strategies that use strengths or address weaknesses against opportunities and threats.",
+    "limits": "Only as good as the SWOT behind it, and it generates options without ranking them. Evaluate the options with multi-criteria decision analysis.",
+    "related": [
+      "s-swot-analysis",
+      "s-multi-criteria-decision-analysis"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
   },
   {
     "id": "s-value-chain-analysis",
@@ -140,14 +201,21 @@ export const frameworks:Framework[]=[
       "Differentiation opportunities"
     ],
     "output": "Locate activity-system changes with evidence of value.",
-    "url": "https://www.isc.hbs.edu/strategy/business-strategy/Pages/the-value-chain.aspx"
+    "url": "https://www.isc.hbs.edu/strategy/business-strategy/Pages/the-value-chain.aspx",
+    "use": "Finding which activities create cost or differentiation advantage in a firm that transforms inputs into products.",
+    "limits": "Fits linear manufacturing better than services, networks or platforms, where value shops and value networks are the usual alternatives. Activity-level cost data is often hard to obtain.",
+    "related": [
+      "s-activity-system-mapping",
+      "s-porter-s-generic-strategies",
+      "s-make-or-buy-analysis"
+    ]
   },
   {
     "id": "s-vrio",
     "pillar": "strategy",
     "name": "VRIO",
     "category": "Diagnosis",
-    "source": "Barney, resource-based view",
+    "source": "Barney, Looking Inside for Competitive Advantage, Academy of Management Executive (1995)",
     "question": "Which resources can sustain an advantage?",
     "fields": [
       "Value created",
@@ -155,7 +223,16 @@ export const frameworks:Framework[]=[
       "Imitability and substitutes",
       "Organisation to capture value"
     ],
-    "output": "Assess each resource against the four dimensions with evidence."
+    "output": "Assess each resource against the four dimensions with evidence.",
+    "use": "Testing whether a specific resource or capability can support sustained advantage and whether the firm is organised to use it.",
+    "limits": "Ratings are judgements; it treats resources one at a time and does not show how advantage changes over time. Dynamic capabilities address change and activity system mapping addresses fit between activities.",
+    "related": [
+      "s-vrin",
+      "s-resource-based-view",
+      "s-core-competence"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
   },
   {
     "id": "s-core-competence",
@@ -170,7 +247,14 @@ export const frameworks:Framework[]=[
       "Difficulty of imitation",
       "Capability investments"
     ],
-    "output": "Identify a competence and a development priority."
+    "output": "Identify a competence and a development priority.",
+    "use": "Identifying the collective skills that span several businesses and can open new markets.",
+    "limits": "Hard to define and measure, and a competence can become a rigidity when markets change. Test candidates with VRIO and review them against dynamic capabilities.",
+    "related": [
+      "s-vrio",
+      "s-dynamic-capabilities",
+      "s-corporate-parenting-advantage"
+    ]
   },
   {
     "id": "s-dynamic-capabilities",
@@ -185,7 +269,14 @@ export const frameworks:Framework[]=[
       "Reconfiguring resources",
       "Evidence of repeatability"
     ],
-    "output": "Define a capability renewal programme and indicators."
+    "output": "Define a capability renewal programme and indicators.",
+    "use": "Assessing whether the organisation can sense change, seize opportunities and reconfigure resources in fast-changing markets.",
+    "limits": "Abstract and hard to observe directly, which makes it difficult to assess before the fact. Use alongside organisational ambidexterity for the design question and VRIO for current resources.",
+    "related": [
+      "s-resource-based-view",
+      "s-organisational-ambidexterity",
+      "s-core-competence"
+    ]
   },
   {
     "id": "s-resource-based-view",
@@ -200,7 +291,14 @@ export const frameworks:Framework[]=[
       "Mobility and imitation",
       "Value capture"
     ],
-    "output": "Separate durable resources from easily replicated advantages."
+    "output": "Separate durable resources from easily replicated advantages.",
+    "use": "Explaining differences in performance between firms in the same industry by the resources they control.",
+    "limits": "Criticised as close to tautological and as static; it says little about how resources are built or how markets change. Balance with Five Forces for industry structure and dynamic capabilities for change.",
+    "related": [
+      "s-vrin",
+      "s-vrio",
+      "s-dynamic-capabilities"
+    ]
   },
   {
     "id": "s-activity-system-mapping",
@@ -216,7 +314,13 @@ export const frameworks:Framework[]=[
       "Trade-offs and incompatibilities"
     ],
     "output": "Show fit and the activities that should be excluded.",
-    "url": "https://www.isc.hbs.edu/strategy/Pages/strategy-explained.aspx"
+    "url": "https://www.isc.hbs.edu/strategy/Pages/strategy-explained.aspx",
+    "use": "Showing how a set of mutually reinforcing activities makes a position hard to imitate.",
+    "limits": "Maps are qualitative and can be drawn to fit a story; fit is asserted, not measured. Check the links against the value chain and actual cost or customer data.",
+    "related": [
+      "s-value-chain-analysis",
+      "s-strategic-fit-analysis"
+    ]
   },
   {
     "id": "s-strategic-fit-analysis",
@@ -231,7 +335,39 @@ export const frameworks:Framework[]=[
       "Resource and operating constraints",
       "Misalignment evidence"
     ],
-    "output": "Identify fit gaps and corrective decisions."
+    "output": "Identify fit gaps and corrective decisions.",
+    "use": "Checking whether strategy, structure, systems and environment are consistent with each other.",
+    "limits": "Fit is hard to define precisely and too much fit can reduce adaptability. The McKinsey 7S and congruence models give more specific structures.",
+    "related": [
+      "s-mckinsey-7s",
+      "s-congruence-model",
+      "s-activity-system-mapping"
+    ]
+  },
+  {
+    "id": "s-vrin",
+    "pillar": "strategy",
+    "name": "VRIN",
+    "category": "Diagnosis",
+    "source": "Barney, Firm Resources and Sustained Competitive Advantage, Journal of Management (1991)",
+    "question": "Can this resource sustain competitive advantage?",
+    "fields": [
+      "Resource or capability",
+      "Valuable: does it exploit opportunities or neutralise threats?",
+      "Rare among current and potential competitors?",
+      "Imperfectly imitable, and why?",
+      "Non-substitutable by other resources?"
+    ],
+    "output": "Identify which resources could support sustained advantage, with evidence for each test.",
+    "use": "Testing whether a resource can be a source of sustained advantage because it is valuable, rare, inimitable and non-substitutable.",
+    "limits": "Says whether a resource could support advantage, not whether the firm is organised to use it; VRIO adds that question. Ratings are judgement.",
+    "related": [
+      "s-vrio",
+      "s-resource-based-view",
+      "s-core-competence"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
   },
   {
     "id": "s-strategy-diamond",
@@ -247,7 +383,13 @@ export const frameworks:Framework[]=[
       "Staging",
       "Economic logic"
     ],
-    "output": "Produce an integrated strategy with explicit trade-offs."
+    "output": "Produce an integrated strategy with explicit trade-offs.",
+    "use": "Checking that a business strategy answers where to compete, how to win, through which vehicles, in what sequence and with what economic logic.",
+    "limits": "A completeness check rather than a method for generating options. Use the strategy kernel to test the logic and TOWS or Ansoff to generate choices.",
+    "related": [
+      "s-strategy-kernel",
+      "s-ansoff-matrix"
+    ]
   },
   {
     "id": "s-porter-s-generic-strategies",
@@ -263,7 +405,14 @@ export const frameworks:Framework[]=[
       "Trade-offs"
     ],
     "output": "Clarify cost, differentiation or focus logic and its constraints.",
-    "url": "https://www.isc.hbs.edu/strategy/business-strategy/Pages/strategic-positioning.aspx"
+    "url": "https://www.isc.hbs.edu/strategy/business-strategy/Pages/strategic-positioning.aspx",
+    "use": "Choosing a basis of advantage, cost leadership or differentiation, and a broad or narrow scope.",
+    "limits": "Treats hybrid positions as stuck in the middle, which evidence and digital business models often contradict. Bowman's strategy clock and value disciplines give finer positions.",
+    "related": [
+      "s-bowman-s-strategy-clock",
+      "s-value-disciplines",
+      "s-value-chain-analysis"
+    ]
   },
   {
     "id": "s-bowman-s-strategy-clock",
@@ -278,7 +427,13 @@ export const frameworks:Framework[]=[
       "Target customers",
       "Margin and defensibility"
     ],
-    "output": "Choose a position supported by customer evidence."
+    "output": "Choose a position supported by customer evidence.",
+    "use": "Comparing price and perceived value positions against competitors, including hybrid positions.",
+    "limits": "Perceived value is hard to measure and the eight positions are broad. Support with customer research and a strategy canvas.",
+    "related": [
+      "s-porter-s-generic-strategies",
+      "s-strategy-canvas"
+    ]
   },
   {
     "id": "s-value-disciplines",
@@ -293,7 +448,13 @@ export const frameworks:Framework[]=[
       "Customer intimacy",
       "Capability and threshold trade-offs"
     ],
-    "output": "Specify the primary promise and minimum performance elsewhere."
+    "output": "Specify the primary promise and minimum performance elsewhere.",
+    "use": "Choosing whether to lead on operational excellence, product leadership or customer intimacy while meeting market standards on the others.",
+    "limits": "Focusing on one discipline can be too narrow where customers expect strength in several. Compare with generic strategies and test against customer evidence.",
+    "related": [
+      "s-porter-s-generic-strategies",
+      "s-bowman-s-strategy-clock"
+    ]
   },
   {
     "id": "s-blue-ocean-strategy",
@@ -308,7 +469,14 @@ export const frameworks:Framework[]=[
       "Factors to increase",
       "Factors to introduce"
     ],
-    "output": "Articulate a value innovation hypothesis and test it with non-customers."
+    "output": "Articulate a value innovation hypothesis and test it with non-customers.",
+    "use": "Looking for uncontested demand by changing which factors an industry competes on.",
+    "limits": "Evidence rests mainly on selected success cases, and new spaces attract imitators. Use the strategy canvas and four actions framework to make it concrete, and Five Forces to test how long the space stays open.",
+    "related": [
+      "s-strategy-canvas",
+      "s-four-actions-framework",
+      "s-porter-s-five-forces"
+    ]
   },
   {
     "id": "s-strategy-kernel",
@@ -323,7 +491,60 @@ export const frameworks:Framework[]=[
       "Coherent actions",
       "Critical constraint and test"
     ],
-    "output": "Produce a focused strategic response rather than an aspiration."
+    "output": "Produce a focused strategic response rather than an aspiration.",
+    "use": "Testing whether a strategy contains a diagnosis, a guiding policy and coherent actions.",
+    "limits": "Diagnoses the quality of a strategy statement; it does not generate options. Use with SWOT for diagnosis and the strategy diamond for completeness.",
+    "related": [
+      "s-strategy-diamond",
+      "s-swot-analysis"
+    ]
+  },
+  {
+    "id": "s-strategy-canvas",
+    "pillar": "strategy",
+    "name": "Strategy canvas",
+    "category": "Choices",
+    "source": "Kim and Mauborgne, Blue Ocean Strategy (2005)",
+    "question": "How does our offer compare with competitors on the factors the industry competes on?",
+    "fields": [
+      "Competing factors",
+      "Offering level for us (1 to 5)",
+      "Offering level for each main competitor",
+      "Evidence for each level"
+    ],
+    "output": "Show where profiles converge or differ and which factors to change.",
+    "use": "Comparing the strategic profiles of an offer and its competitors across the factors the industry competes on.",
+    "limits": "Levels are relative judgements and the choice of factors shapes the picture. Support levels with customer evidence and use the four actions framework to redraw the curve.",
+    "related": [
+      "s-four-actions-framework",
+      "s-blue-ocean-strategy",
+      "s-bowman-s-strategy-clock"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
+  },
+  {
+    "id": "s-four-actions-framework",
+    "pillar": "strategy",
+    "name": "Four actions framework",
+    "category": "Choices",
+    "source": "Kim and Mauborgne, Blue Ocean Strategy (2005)",
+    "question": "Which competing factors should be eliminated, reduced, raised or created?",
+    "fields": [
+      "Eliminate",
+      "Reduce",
+      "Raise",
+      "Create",
+      "Expected effect on cost and buyer value"
+    ],
+    "output": "A redrawn value curve with the cost and value assumptions to test.",
+    "use": "Redesigning an offer by deciding which competing factors to eliminate, reduce, raise and create.",
+    "limits": "Generates ideas but does not test whether customers will value the new profile or whether costs fall as planned. Validate with customer research and a financial model.",
+    "related": [
+      "s-strategy-canvas",
+      "s-blue-ocean-strategy",
+      "s-value-proposition-assessment"
+    ]
   },
   {
     "id": "s-ansoff-matrix",
@@ -338,7 +559,14 @@ export const frameworks:Framework[]=[
       "New market opportunities",
       "Diversification evidence and constraints"
     ],
-    "output": "Evaluate penetration, development and diversification choices."
+    "output": "Evaluate penetration, development and diversification choices.",
+    "use": "Framing growth options by existing or new products and markets.",
+    "limits": "Two dimensions only and no measure of attractiveness or risk within each cell. Rank the options with multi-criteria decision analysis and balance them with three horizons.",
+    "related": [
+      "s-three-horizons",
+      "s-bcg-growth-share-matrix",
+      "s-multi-criteria-decision-analysis"
+    ]
   },
   {
     "id": "s-bcg-growth-share-matrix",
@@ -354,7 +582,14 @@ export const frameworks:Framework[]=[
       "Cash generation and reinvestment need"
     ],
     "output": "Locate a business in the portfolio and question the suggested allocation.",
-    "url": "https://www.bcg.com/about/overview/our-history/growth-share-matrix"
+    "url": "https://www.bcg.com/about/overview/our-history/growth-share-matrix",
+    "use": "Reviewing a portfolio of businesses by market growth and relative share to direct cash between them.",
+    "limits": "Uses two proxies for attractiveness and strength, assumes the experience curve and ignores links between businesses. The GE-McKinsey matrix uses broader criteria.",
+    "related": [
+      "s-ge-mckinsey-nine-box-matrix",
+      "s-experience-curve",
+      "s-corporate-parenting-advantage"
+    ]
   },
   {
     "id": "s-ge-mckinsey-nine-box-matrix",
@@ -369,7 +604,14 @@ export const frameworks:Framework[]=[
       "Evidence and weights",
       "Interdependencies and capital limits"
     ],
-    "output": "Prioritise investment, selective support or exit."
+    "output": "Prioritise investment, selective support or exit.",
+    "use": "Ranking business units by industry attractiveness and competitive strength using weighted criteria.",
+    "limits": "Weights and scores are subjective, so positions can be moved by changing them. Show the weights openly and test how sensitive positions are to them.",
+    "related": [
+      "s-bcg-growth-share-matrix",
+      "s-adl-strategic-condition-matrix",
+      "s-multi-criteria-decision-analysis"
+    ]
   },
   {
     "id": "s-adl-strategic-condition-matrix",
@@ -384,7 +626,13 @@ export const frameworks:Framework[]=[
       "Resource needs",
       "Uncertainty and alternatives"
     ],
-    "output": "Compare investment posture with life-cycle context."
+    "output": "Compare investment posture with life-cycle context.",
+    "use": "Positioning businesses by industry maturity and competitive position to set strategy and investment.",
+    "limits": "Maturity stages are hard to date and positions are judgement. Cross-check with the industry life cycle and the GE-McKinsey matrix.",
+    "related": [
+      "s-industry-life-cycle",
+      "s-ge-mckinsey-nine-box-matrix"
+    ]
   },
   {
     "id": "s-three-horizons",
@@ -399,7 +647,14 @@ export const frameworks:Framework[]=[
       "Longer-term options",
       "Funding and milestones"
     ],
-    "output": "Create a balanced horizon portfolio and explicit review dates."
+    "output": "Create a balanced horizon portfolio and explicit review dates.",
+    "use": "Balancing investment between the core business, emerging businesses and future options.",
+    "limits": "Horizons are often read as time periods rather than levels of maturity, and the model gives no target balance. Use with organisational ambidexterity and real options reasoning.",
+    "related": [
+      "s-ansoff-matrix",
+      "s-organisational-ambidexterity",
+      "s-real-options-reasoning"
+    ]
   },
   {
     "id": "s-product-market-fit",
@@ -414,7 +669,14 @@ export const frameworks:Framework[]=[
       "Usage and repeat purchase evidence",
       "Retention or willingness to pay"
     ],
-    "output": "Specify the next validation test and evidence threshold."
+    "output": "Specify the next validation test and evidence threshold.",
+    "use": "Judging whether a new product satisfies a market strongly enough to justify scaling.",
+    "limits": "No agreed measure, so declarations of fit can be premature. Use the AARRR funnel and retention data as evidence.",
+    "related": [
+      "s-aarrr-funnel",
+      "s-lean-canvas",
+      "s-jobs-to-be-done"
+    ]
   },
   {
     "id": "s-product-life-cycle",
@@ -429,7 +691,13 @@ export const frameworks:Framework[]=[
       "Product phase evidence",
       "Investment or retirement choices"
     ],
-    "output": "Define phase-specific priorities without assuming a fixed curve."
+    "output": "Define phase-specific priorities without assuming a fixed curve.",
+    "use": "Planning marketing, pricing and investment by the stage of a product's sales history.",
+    "limits": "Stages are clear only in hindsight and the shape varies widely; it can become self-fulfilling. Use with diffusion of innovations and observed sales data.",
+    "related": [
+      "s-industry-life-cycle",
+      "s-diffusion-of-innovations"
+    ]
   },
   {
     "id": "s-corporate-parenting-advantage",
@@ -444,7 +712,14 @@ export const frameworks:Framework[]=[
       "Value creation opportunities",
       "Costs and interference risks"
     ],
-    "output": "Test whether ownership adds net value compared with alternatives."
+    "output": "Test whether ownership adds net value compared with alternatives.",
+    "use": "Testing whether a corporate centre adds more value to a business than another owner would.",
+    "limits": "Value added by the parent is hard to measure. Use synergy assessment for specific sources of value and the BCG or GE matrix for portfolio balance.",
+    "related": [
+      "s-synergy-assessment",
+      "s-core-competence",
+      "s-bcg-growth-share-matrix"
+    ]
   },
   {
     "id": "s-synergy-assessment",
@@ -459,7 +734,13 @@ export const frameworks:Framework[]=[
       "Integration costs",
       "Timing and execution dependencies"
     ],
-    "output": "Specify incremental benefits with accountable milestones."
+    "output": "Specify incremental benefits with accountable milestones.",
+    "use": "Estimating the value of combining businesses before a merger, acquisition or integration.",
+    "limits": "Synergies are commonly overestimated and their costs and timing underestimated. Record the evidence for each source and test the estimates in Lumina F.",
+    "related": [
+      "s-corporate-parenting-advantage",
+      "s-scenario-planning"
+    ]
   },
   {
     "id": "s-business-model-canvas",
@@ -476,7 +757,16 @@ export const frameworks:Framework[]=[
       "Revenue and cost logic"
     ],
     "output": "Document a single business model and the weakest assumption.",
-    "url": "https://www.strategyzer.com/library/the-business-model-canvas"
+    "url": "https://www.strategyzer.com/library/the-business-model-canvas",
+    "use": "Describing how a business creates, delivers and captures value on one page.",
+    "limits": "Descriptive and static, with no competitors and no numbers. Use the Lean Canvas for early ventures and connect the revenue and cost blocks to a financial model.",
+    "related": [
+      "s-lean-canvas",
+      "s-value-proposition-assessment",
+      "s-value-chain-analysis"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
   },
   {
     "id": "s-lean-canvas",
@@ -492,14 +782,20 @@ export const frameworks:Framework[]=[
       "Channels and economics",
       "Key measures and defensibility"
     ],
-    "output": "Prioritise the shortest viable test of business-model risk."
+    "output": "Prioritise the shortest viable test of business-model risk.",
+    "use": "Setting out the riskiest assumptions of an early-stage venture.",
+    "limits": "Suited to start-ups and new products rather than established businesses. Test each assumption with evidence and use the Business Model Canvas once the model is proven.",
+    "related": [
+      "s-business-model-canvas",
+      "s-product-market-fit"
+    ]
   },
   {
     "id": "s-value-proposition-assessment",
     "pillar": "strategy",
-    "name": "Value proposition assessment",
+    "name": "Value Proposition Canvas",
     "category": "Business models",
-    "source": "Value proposition design tradition",
+    "source": "Osterwalder, Pigneur, Bernarda and Smith, Value Proposition Design (2014)",
     "question": "Does the offer address important customer outcomes?",
     "fields": [
       "Customer task",
@@ -507,7 +803,14 @@ export const frameworks:Framework[]=[
       "Desired outcomes",
       "Offer and supporting proof"
     ],
-    "output": "Test fit between observed needs and value delivered."
+    "output": "Test fit between observed needs and value delivered.",
+    "use": "Matching what an offer does to the jobs, pains and gains of a defined customer segment.",
+    "limits": "Depends on customer evidence; without research it records assumptions. Use with Jobs to be Done and the Kano model.",
+    "related": [
+      "s-jobs-to-be-done",
+      "s-kano-model",
+      "s-business-model-canvas"
+    ]
   },
   {
     "id": "s-jobs-to-be-done",
@@ -522,7 +825,13 @@ export const frameworks:Framework[]=[
       "Social and emotional outcomes",
       "Current alternatives and switching barriers"
     ],
-    "output": "State the job and test a solution against real behaviour."
+    "output": "State the job and test a solution against real behaviour.",
+    "use": "Understanding what progress customers are trying to make, to find unmet needs.",
+    "limits": "Defining jobs at the right level is difficult and there are competing schools of practice. Use with customer journey mapping and the Value Proposition Canvas.",
+    "related": [
+      "s-value-proposition-assessment",
+      "s-customer-journey-mapping"
+    ]
   },
   {
     "id": "s-kano-model",
@@ -538,7 +847,13 @@ export const frameworks:Framework[]=[
       "Potential delights",
       "Evidence of preference"
     ],
-    "output": "Prioritise attributes by satisfaction effects and delivery cost."
+    "output": "Prioritise attributes by satisfaction effects and delivery cost.",
+    "use": "Classifying product features by how they affect customer satisfaction.",
+    "limits": "Categories shift over time as delighters become expected, and survey design affects results. Repeat the survey periodically.",
+    "related": [
+      "s-value-proposition-assessment",
+      "s-jobs-to-be-done"
+    ]
   },
   {
     "id": "s-customer-journey-mapping",
@@ -553,7 +868,13 @@ export const frameworks:Framework[]=[
       "Experience evidence",
       "Pain points and opportunities"
     ],
-    "output": "Select the most consequential touchpoint improvement."
+    "output": "Select the most consequential touchpoint improvement.",
+    "use": "Finding pain points across the stages a customer goes through.",
+    "limits": "Maps often reflect internal assumptions; validate with research and data. Use with Jobs to be Done.",
+    "related": [
+      "s-jobs-to-be-done",
+      "s-segmentation-targeting-and-positioning"
+    ]
   },
   {
     "id": "s-segmentation-targeting-and-positioning",
@@ -568,7 +889,13 @@ export const frameworks:Framework[]=[
       "Competitive frame",
       "Positioning claim and proof"
     ],
-    "output": "Define a target and a defensible position."
+    "output": "Define a target and a defensible position.",
+    "use": "Choosing which customer groups to serve and how to be seen by them.",
+    "limits": "Segments based on demographics can miss real needs; needs-based segments are harder to size. Use with Jobs to be Done.",
+    "related": [
+      "s-marketing-mix-4ps",
+      "s-jobs-to-be-done"
+    ]
   },
   {
     "id": "s-marketing-mix-4ps",
@@ -583,7 +910,13 @@ export const frameworks:Framework[]=[
       "Distribution and access",
       "Promotion and communication"
     ],
-    "output": "Identify which mix changes support the chosen positioning."
+    "output": "Identify which mix changes support the chosen positioning.",
+    "use": "Setting product, price, place and promotion decisions for a target segment.",
+    "limits": "Seller-centred and product-focused; the 7Ps extend it for services.",
+    "related": [
+      "s-services-marketing-mix-7ps",
+      "s-segmentation-targeting-and-positioning"
+    ]
   },
   {
     "id": "s-services-marketing-mix-7ps",
@@ -599,7 +932,13 @@ export const frameworks:Framework[]=[
       "Process",
       "Physical evidence"
     ],
-    "output": "Assess delivery consistency and the most relevant service change."
+    "output": "Assess delivery consistency and the most relevant service change.",
+    "use": "Setting marketing decisions for services, adding people, process and physical evidence.",
+    "limits": "Still a checklist from the seller's view. Pair with customer journey mapping.",
+    "related": [
+      "s-marketing-mix-4ps",
+      "s-customer-journey-mapping"
+    ]
   },
   {
     "id": "s-aarrr-funnel",
@@ -615,7 +954,13 @@ export const frameworks:Framework[]=[
       "Referral",
       "Revenue"
     ],
-    "output": "Identify the conversion bottleneck and a measurement plan."
+    "output": "Identify the conversion bottleneck and a measurement plan.",
+    "use": "Tracking acquisition, activation, retention, referral and revenue for a digital product.",
+    "limits": "Linear stages oversimplify real behaviour and the metrics need consistent definitions. Use with cohort retention data.",
+    "related": [
+      "s-product-market-fit",
+      "s-network-effects-assessment"
+    ]
   },
   {
     "id": "s-network-effects-assessment",
@@ -630,7 +975,13 @@ export const frameworks:Framework[]=[
       "Congestion or negative effects",
       "Switching and multi-homing"
     ],
-    "output": "Test whether network benefits are observable and defensible."
+    "output": "Test whether network benefits are observable and defensible.",
+    "use": "Judging whether value to each user rises with the number of users and how defensible that is.",
+    "limits": "Network effects are often claimed but weak or local, and multi-homing erodes them. Use with platform ecosystem mapping and Five Forces.",
+    "related": [
+      "s-platform-ecosystem-mapping",
+      "s-porter-s-five-forces"
+    ]
   },
   {
     "id": "s-platform-ecosystem-mapping",
@@ -645,7 +996,13 @@ export const frameworks:Framework[]=[
       "Governance and access",
       "Incentives and monetisation"
     ],
-    "output": "Identify dependencies and governance choices."
+    "output": "Identify dependencies and governance choices.",
+    "use": "Mapping the participants, value flows and governance of a platform or ecosystem.",
+    "limits": "Ecosystems change quickly and influence is hard to observe. Use with network effects assessment and stakeholder mapping.",
+    "related": [
+      "s-network-effects-assessment",
+      "s-stakeholder-power-interest-mapping"
+    ]
   },
   {
     "id": "s-cage-distance-framework",
@@ -660,7 +1017,14 @@ export const frameworks:Framework[]=[
       "Geographic distance",
       "Economic distance"
     ],
-    "output": "Compare candidate markets on material distance and mitigation."
+    "output": "Compare candidate markets on material distance and mitigation.",
+    "use": "Comparing how cultural, administrative, geographic and economic distance affect entry into a country.",
+    "limits": "Distance measures are partly judgement and differ by industry. Use with OLI for the mode of entry and PESTLE for the country itself.",
+    "related": [
+      "s-aaa-global-strategy",
+      "s-oli-eclectic-paradigm",
+      "s-pestle-analysis"
+    ]
   },
   {
     "id": "s-aaa-global-strategy",
@@ -675,7 +1039,13 @@ export const frameworks:Framework[]=[
       "Arbitrage opportunities",
       "Coordination trade-offs"
     ],
-    "output": "Select a configuration suited to the specific market."
+    "output": "Select a configuration suited to the specific market.",
+    "use": "Choosing between adaptation, aggregation and arbitrage as the main logic for international strategy.",
+    "limits": "The three logics conflict and few firms can pursue all of them. Use with the integration-responsiveness framework.",
+    "related": [
+      "s-cage-distance-framework",
+      "s-integration-responsiveness-framework"
+    ]
   },
   {
     "id": "s-oli-eclectic-paradigm",
@@ -690,7 +1060,13 @@ export const frameworks:Framework[]=[
       "Internalisation benefits",
       "Alternatives to foreign direct investment"
     ],
-    "output": "Compare export, licensing, partnership and investment conditions."
+    "output": "Compare export, licensing, partnership and investment conditions.",
+    "use": "Explaining whether and how to invest abroad through ownership, location and internalisation advantages.",
+    "limits": "Explains foreign direct investment better than it predicts a firm's own choice, and fits large multinationals better than smaller firms. Uppsala gives a process view.",
+    "related": [
+      "s-uppsala-internationalisation",
+      "s-cage-distance-framework"
+    ]
   },
   {
     "id": "s-uppsala-internationalisation",
@@ -705,7 +1081,13 @@ export const frameworks:Framework[]=[
       "Commitment levels",
       "Learning and next investment"
     ],
-    "output": "Choose a staged entry path with learning milestones."
+    "output": "Choose a staged entry path with learning milestones.",
+    "use": "Planning gradual international expansion as knowledge and commitment build.",
+    "limits": "Less suited to born-global firms and digital businesses that enter many markets at once. Compare with OLI.",
+    "related": [
+      "s-oli-eclectic-paradigm",
+      "s-cage-distance-framework"
+    ]
   },
   {
     "id": "s-institutional-analysis",
@@ -720,7 +1102,57 @@ export const frameworks:Framework[]=[
       "Cognitive expectations",
       "Local adjustment options"
     ],
-    "output": "Record institutional constraints and credible responses."
+    "output": "Record institutional constraints and credible responses.",
+    "use": "Assessing formal rules and informal norms that shape how business is done in a country.",
+    "limits": "Institutions are hard to measure and change slowly then suddenly. Use with PESTLE and CAGE.",
+    "related": [
+      "s-pestle-analysis",
+      "s-cage-distance-framework"
+    ]
+  },
+  {
+    "id": "s-diamond-model",
+    "pillar": "strategy",
+    "name": "Diamond model",
+    "category": "International strategy",
+    "source": "Porter, The Competitive Advantage of Nations (1990)",
+    "question": "Why does this location offer advantage in this industry?",
+    "fields": [
+      "Factor conditions",
+      "Demand conditions",
+      "Related and supporting industries",
+      "Firm strategy, structure and rivalry",
+      "Role of government and chance"
+    ],
+    "output": "Assess the location's advantages and gaps for the industry.",
+    "use": "Explaining why a nation or region offers advantage in a particular industry, for location and policy decisions.",
+    "limits": "Built for national advantage; less suited to firms whose activities are spread across many countries, and the role of government and chance is loosely defined. Use with PESTLE and OLI.",
+    "related": [
+      "s-pestle-analysis",
+      "s-oli-eclectic-paradigm",
+      "s-cage-distance-framework"
+    ]
+  },
+  {
+    "id": "s-integration-responsiveness-framework",
+    "pillar": "strategy",
+    "name": "Integration-responsiveness framework",
+    "category": "International strategy",
+    "source": "Prahalad and Doz, The Multinational Mission (1987); Bartlett and Ghoshal, Managing Across Borders (1989)",
+    "question": "How should we balance global integration against local responsiveness?",
+    "fields": [
+      "Pressures for global integration",
+      "Pressures for local responsiveness",
+      "Activities that differ",
+      "Resulting organisation model"
+    ],
+    "output": "Place the business as global, multidomestic, international or transnational and set the structure accordingly.",
+    "use": "Choosing an international structure by the pressure for global integration against the pressure for local responsiveness.",
+    "limits": "Positions are judgement and the pressures differ by activity within the same firm. Use with AAA global strategy.",
+    "related": [
+      "s-aaa-global-strategy",
+      "s-cage-distance-framework"
+    ]
   },
   {
     "id": "s-mckinsey-7s",
@@ -736,7 +1168,14 @@ export const frameworks:Framework[]=[
       "Style",
       "Shared values"
     ],
-    "output": "Identify misalignments and an intervention."
+    "output": "Identify misalignments and an intervention.",
+    "use": "Checking consistency between strategy, structure, systems, shared values, style, staff and skills during change.",
+    "limits": "Shows where elements conflict but not how to fix them or in what order. The congruence and Burke-Litwin models give causal structure.",
+    "related": [
+      "s-congruence-model",
+      "s-galbraith-star-model",
+      "s-burke-litwin-model"
+    ]
   },
   {
     "id": "s-galbraith-star-model",
@@ -752,7 +1191,13 @@ export const frameworks:Framework[]=[
       "Rewards",
       "People"
     ],
-    "output": "Identify coherent design choices and dependencies."
+    "output": "Identify coherent design choices and dependencies.",
+    "use": "Designing an organisation by aligning strategy, structure, processes, rewards and people.",
+    "limits": "Design-focused and gives less attention to culture and informal behaviour. Use with the McKinsey 7S.",
+    "related": [
+      "s-mckinsey-7s",
+      "s-congruence-model"
+    ]
   },
   {
     "id": "s-congruence-model",
@@ -767,7 +1212,13 @@ export const frameworks:Framework[]=[
       "Formal organisation",
       "Informal organisation"
     ],
-    "output": "Prioritise a misalignment and its consequences."
+    "output": "Prioritise a misalignment and its consequences.",
+    "use": "Diagnosing performance problems as misfits between work, people, formal and informal organisation.",
+    "limits": "Judging fit is qualitative. Use with the McKinsey 7S.",
+    "related": [
+      "s-mckinsey-7s",
+      "s-burke-litwin-model"
+    ]
   },
   {
     "id": "s-burke-litwin-model",
@@ -782,7 +1233,13 @@ export const frameworks:Framework[]=[
       "Systems and structure",
       "Work climate and performance"
     ],
-    "output": "State a testable causal hypothesis for change."
+    "output": "State a testable causal hypothesis for change.",
+    "use": "Planning organisational change by separating transformational from transactional factors and their causal links.",
+    "limits": "Complex, and the causal links are assumed rather than estimated for a given organisation. Use with the Kotter model to plan the change.",
+    "related": [
+      "s-mckinsey-7s",
+      "s-kotter-change-model"
+    ]
   },
   {
     "id": "s-balanced-scorecard",
@@ -797,7 +1254,14 @@ export const frameworks:Framework[]=[
       "Internal processes",
       "Learning and capability"
     ],
-    "output": "Define linked indicators, baselines, targets and owners."
+    "output": "Define linked indicators, baselines, targets and owners.",
+    "use": "Translating strategy into objectives and measures across financial, customer, internal process and learning perspectives.",
+    "limits": "Can become a list of measures disconnected from strategy unless linked through a strategy map; the four perspectives may not fit every organisation. OKRs are a lighter alternative.",
+    "related": [
+      "s-strategy-map",
+      "s-objectives-and-key-results-okr",
+      "s-hoshin-kanri"
+    ]
   },
   {
     "id": "s-objectives-and-key-results-okr",
@@ -812,7 +1276,16 @@ export const frameworks:Framework[]=[
       "Target values",
       "Time window and responsible team"
     ],
-    "output": "Create a focused objective with measurable results."
+    "output": "Create a focused objective with measurable results.",
+    "use": "Setting short-cycle objectives with measurable key results across teams.",
+    "limits": "Can turn into task lists or targets that encourage gaming; the link to longer-term strategy needs a scorecard or Hoshin Kanri above it.",
+    "related": [
+      "s-balanced-scorecard",
+      "s-hoshin-kanri",
+      "s-ogsm"
+    ],
+    "studio": "/app/strategic-studio/execution",
+    "studioLabel": "Execution register"
   },
   {
     "id": "s-hoshin-kanri",
@@ -827,7 +1300,14 @@ export const frameworks:Framework[]=[
       "Team-level alignment",
       "Review cycle and feedback"
     ],
-    "output": "Translate one priority into aligned actions and review cadence."
+    "output": "Translate one priority into aligned actions and review cadence.",
+    "use": "Deploying a small number of breakthrough objectives through all levels with catch-ball review.",
+    "limits": "Demanding to run and depends on disciplined review cycles. OKRs and OGSM are lighter alternatives.",
+    "related": [
+      "s-balanced-scorecard",
+      "s-objectives-and-key-results-okr",
+      "s-ogsm"
+    ]
   },
   {
     "id": "s-ogsm",
@@ -842,7 +1322,14 @@ export const frameworks:Framework[]=[
       "Strategies",
       "Measures and responsibilities"
     ],
-    "output": "Specify a coherent one-page execution plan."
+    "output": "Specify a coherent one-page execution plan.",
+    "use": "Putting objectives, goals, strategies and measures on one page for a business or function.",
+    "limits": "Simple but easily becomes a planning template without real choices. Test the strategies with the strategy kernel.",
+    "related": [
+      "s-objectives-and-key-results-okr",
+      "s-hoshin-kanri",
+      "s-strategy-kernel"
+    ]
   },
   {
     "id": "s-kotter-change-model",
@@ -857,7 +1344,13 @@ export const frameworks:Framework[]=[
       "Obstacles and initial outcomes",
       "Embedding change in practice"
     ],
-    "output": "Identify the next missing change condition and evidence."
+    "output": "Identify the next missing change condition and evidence.",
+    "use": "Planning a large organisational change through eight stages from urgency to embedding.",
+    "limits": "Linear and top-down, with limited empirical testing. Use ADKAR for individual adoption.",
+    "related": [
+      "s-adkar-change-assessment",
+      "s-burke-litwin-model"
+    ]
   },
   {
     "id": "s-adkar-change-assessment",
@@ -873,14 +1366,64 @@ export const frameworks:Framework[]=[
       "Ability",
       "Reinforcement"
     ],
-    "output": "Identify adoption barriers; use official guidance for formal application."
+    "output": "Identify adoption barriers; use official guidance for formal application.",
+    "use": "Finding where individuals are blocked in adopting a change.",
+    "limits": "Focuses on individuals rather than the organisation, and it is a proprietary practitioner model. Use with Kotter for the organisation-wide plan.",
+    "related": [
+      "s-kotter-change-model"
+    ]
+  },
+  {
+    "id": "s-strategy-map",
+    "pillar": "strategy",
+    "name": "Strategy map",
+    "category": "Organisation and execution",
+    "source": "Kaplan and Norton, Strategy Maps (2004)",
+    "question": "How do our objectives connect to deliver the strategy?",
+    "fields": [
+      "Financial objectives",
+      "Customer objectives",
+      "Internal process objectives",
+      "Learning and growth objectives",
+      "Cause-and-effect links"
+    ],
+    "output": "A map of the few objectives that drive the strategy, ready to attach measures and owners.",
+    "use": "Showing the cause-and-effect links between objectives across the four Balanced Scorecard perspectives.",
+    "limits": "The causal links are hypotheses and rarely tested; the map can become a diagram of everything. Keep it to the few objectives that matter and track the measures.",
+    "related": [
+      "s-balanced-scorecard",
+      "s-objectives-and-key-results-okr"
+    ]
+  },
+  {
+    "id": "s-theory-of-constraints",
+    "pillar": "strategy",
+    "name": "Theory of constraints",
+    "category": "Organisation and execution",
+    "source": "Goldratt, The Goal (1984)",
+    "question": "What limits the throughput of this system?",
+    "fields": [
+      "Goal and throughput measure",
+      "Current constraint",
+      "Exploit the constraint",
+      "Subordinate other activities",
+      "Elevate the constraint",
+      "Next constraint"
+    ],
+    "output": "Identify the binding constraint and the steps to relieve it.",
+    "use": "Improving throughput of an operation or project by finding and managing its binding constraint.",
+    "limits": "Best suited to processes with a clear flow; constraints move once relieved, so the cycle must repeat. Use with value chain analysis.",
+    "related": [
+      "s-value-chain-analysis",
+      "s-causal-loop-mapping"
+    ]
   },
   {
     "id": "s-organisational-ambidexterity",
     "pillar": "strategy",
     "name": "Organisational ambidexterity",
     "category": "Innovation and adaptation",
-    "source": "March (1991); O'Reilly and Tushman",
+    "source": "Tushman and O'Reilly, Ambidextrous Organizations (1996); O'Reilly and Tushman, The Ambidextrous Organization (2004)",
     "question": "How can exploration and exploitation coexist?",
     "fields": [
       "Existing business improvement",
@@ -888,7 +1431,16 @@ export const frameworks:Framework[]=[
       "Structural or contextual separation",
       "Leadership and integration mechanisms"
     ],
-    "output": "Define a balance of activities and governance for conflicting demands."
+    "output": "Define a balance of activities and governance for conflicting demands.",
+    "use": "Designing how an organisation runs the current business while building new ones.",
+    "limits": "Structural separation is costly and integration is hard; evidence is mixed on which design works where. Use with exploration and exploitation and three horizons.",
+    "related": [
+      "s-exploration-and-exploitation",
+      "s-three-horizons",
+      "s-dynamic-capabilities"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
   },
   {
     "id": "s-disruptive-innovation",
@@ -903,7 +1455,14 @@ export const frameworks:Framework[]=[
       "Business model and incentives",
       "Incumbent response"
     ],
-    "output": "Test disruption conditions without labelling every innovation disruptive."
+    "output": "Test disruption conditions without labelling every innovation disruptive.",
+    "use": "Assessing threats from entrants that start at the low end or in new markets and move up.",
+    "limits": "The term is widely misapplied and the theory's predictive power is debated. Check the specific conditions before calling a threat disruptive.",
+    "related": [
+      "s-technology-s-curve",
+      "s-diffusion-of-innovations",
+      "s-jobs-to-be-done"
+    ]
   },
   {
     "id": "s-diffusion-of-innovations",
@@ -918,7 +1477,13 @@ export const frameworks:Framework[]=[
       "Trial and observability",
       "Adopter groups and channels"
     ],
-    "output": "Design an adoption experiment grounded in customer evidence."
+    "output": "Design an adoption experiment grounded in customer evidence.",
+    "use": "Planning adoption of an innovation across adopter groups.",
+    "limits": "Adopter categories are descriptive and the curve is observed after the fact. Use with the technology S-curve.",
+    "related": [
+      "s-technology-s-curve",
+      "s-product-life-cycle"
+    ]
   },
   {
     "id": "s-technology-s-curve",
@@ -933,7 +1498,13 @@ export const frameworks:Framework[]=[
       "Alternative technology",
       "Switching and uncertainty"
     ],
-    "output": "Identify evidence for continuing or redirecting investment."
+    "output": "Identify evidence for continuing or redirecting investment.",
+    "use": "Judging when a technology is approaching its performance limits and a successor may take over.",
+    "limits": "The limit is hard to see in advance and performance measures change. Use with disruptive innovation.",
+    "related": [
+      "s-disruptive-innovation",
+      "s-diffusion-of-innovations"
+    ]
   },
   {
     "id": "s-open-innovation",
@@ -948,7 +1519,13 @@ export const frameworks:Framework[]=[
       "IP and commercial arrangements",
       "Integration and value capture"
     ],
-    "output": "Define a collaborative innovation pathway with safeguards."
+    "output": "Define a collaborative innovation pathway with safeguards.",
+    "use": "Deciding which ideas and technology to source from or license to outside partners.",
+    "limits": "Protecting intellectual property and absorbing outside knowledge are hard. Use with make-or-buy analysis.",
+    "related": [
+      "s-make-or-buy-analysis",
+      "s-platform-ecosystem-mapping"
+    ]
   },
   {
     "id": "s-stage-gate-assessment",
@@ -963,7 +1540,37 @@ export const frameworks:Framework[]=[
       "Commercial case",
       "Resources and review criteria"
     ],
-    "output": "Record the proceed, revise or stop decision and evidence gaps."
+    "output": "Record the proceed, revise or stop decision and evidence gaps.",
+    "use": "Governing new product development through stages and decision gates.",
+    "limits": "Can slow fast-moving or uncertain projects; agile and lean start-up approaches are common alternatives. Use real options reasoning to value staged commitment.",
+    "related": [
+      "s-real-options-reasoning",
+      "s-lean-canvas"
+    ]
+  },
+  {
+    "id": "s-exploration-and-exploitation",
+    "pillar": "strategy",
+    "name": "Exploration and exploitation",
+    "category": "Innovation and adaptation",
+    "source": "March, Exploration and Exploitation in Organizational Learning, Organization Science (1991)",
+    "question": "Is effort balanced between refining current activities and searching for new ones?",
+    "fields": [
+      "Exploitation activities and share of resources",
+      "Exploration activities and share of resources",
+      "Signs of imbalance",
+      "Intended balance and reasons"
+    ],
+    "output": "State the current and intended balance with the evidence for each.",
+    "use": "Assessing the balance of effort between refining what the organisation already does and searching for new possibilities.",
+    "limits": "No optimal balance is defined and activities can be hard to classify. Organisational ambidexterity addresses how to organise for both.",
+    "related": [
+      "s-organisational-ambidexterity",
+      "s-three-horizons",
+      "s-dynamic-capabilities"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
   },
   {
     "id": "s-scenario-planning",
@@ -979,7 +1586,14 @@ export const frameworks:Framework[]=[
       "Distinct plausible scenarios",
       "Signposts and options"
     ],
-    "output": "Test choices across futures without presenting scenarios as forecasts."
+    "output": "Test choices across futures without presenting scenarios as forecasts.",
+    "use": "Preparing for uncertain futures by building several plausible scenarios and testing strategies against them.",
+    "limits": "Scenarios are not forecasts and carry no probabilities; they are costly to build well. Use PESTLE to find drivers and real options reasoning to design responses.",
+    "related": [
+      "s-pestle-analysis",
+      "s-real-options-reasoning",
+      "s-decision-tree"
+    ]
   },
   {
     "id": "s-multi-criteria-decision-analysis",
@@ -994,7 +1608,16 @@ export const frameworks:Framework[]=[
       "Evidence-based scores",
       "Sensitivity and conflicting preferences"
     ],
-    "output": "Rank alternatives with transparent weights and test sensitivity."
+    "output": "Rank alternatives with transparent weights and test sensitivity.",
+    "use": "Ranking options against several weighted criteria, some not in money.",
+    "limits": "Results depend on weights and scoring scales, and adding scores assumes criteria compensate for each other. Show the weights and test their sensitivity.",
+    "related": [
+      "s-tows-matrix",
+      "s-decision-tree",
+      "s-ge-mckinsey-nine-box-matrix"
+    ],
+    "studio": "/app/strategic-studio/options",
+    "studioLabel": "Options and portfolio"
   },
   {
     "id": "s-decision-tree",
@@ -1009,7 +1632,13 @@ export const frameworks:Framework[]=[
       "Probabilities and evidence",
       "Payoffs and later choices"
     ],
-    "output": "Represent sequential choices and compare conditional outcomes."
+    "output": "Represent sequential choices and compare conditional outcomes.",
+    "use": "Structuring a sequence of decisions and uncertain events to compare expected outcomes.",
+    "limits": "Needs probabilities that are often judgements and grows quickly in size. Real options reasoning handles flexibility over time.",
+    "related": [
+      "s-real-options-reasoning",
+      "s-scenario-planning"
+    ]
   },
   {
     "id": "s-stakeholder-power-interest-mapping",
@@ -1024,7 +1653,15 @@ export const frameworks:Framework[]=[
       "Expected impact",
       "Engagement actions"
     ],
-    "output": "Set proportionate engagement and accountability."
+    "output": "Set proportionate engagement and accountability.",
+    "use": "Deciding how to engage stakeholders by their power over and interest in a decision.",
+    "limits": "Static and two-dimensional; it ignores legitimacy and urgency and coalitions between stakeholders. Revisit as positions change.",
+    "related": [
+      "s-platform-ecosystem-mapping",
+      "s-kotter-change-model"
+    ],
+    "studio": "/app/strategic-studio/diagnosis",
+    "studioLabel": "Strategic diagnosis"
   },
   {
     "id": "s-kraljic-purchasing-portfolio",
@@ -1039,7 +1676,13 @@ export const frameworks:Framework[]=[
       "Supplier market structure",
       "Relationship and sourcing options"
     ],
-    "output": "Assign category priorities and sourcing responses."
+    "output": "Assign category priorities and sourcing responses.",
+    "use": "Setting sourcing strategy by the profit impact and supply risk of each purchase category.",
+    "limits": "Positions are judgement and it takes the buyer's view only. Use with make-or-buy analysis.",
+    "related": [
+      "s-make-or-buy-analysis",
+      "s-porter-s-five-forces"
+    ]
   },
   {
     "id": "s-causal-loop-mapping",
@@ -1054,7 +1697,13 @@ export const frameworks:Framework[]=[
       "Reinforcing or balancing loops",
       "Delays and evidence"
     ],
-    "output": "Describe feedback hypotheses and intervention points."
+    "output": "Describe feedback hypotheses and intervention points.",
+    "use": "Showing feedback loops that drive behaviour over time in a system.",
+    "limits": "Qualitative maps cannot show the size or timing of effects; system dynamics models are needed for that. Validate the links with evidence.",
+    "related": [
+      "s-scenario-planning",
+      "s-theory-of-constraints"
+    ]
   },
   {
     "id": "s-make-or-buy-analysis",
@@ -1069,7 +1718,14 @@ export const frameworks:Framework[]=[
       "Internal capability and cost",
       "Governance and supplier risks"
     ],
-    "output": "Compare ownership and contracting with total costs and dependencies."
+    "output": "Compare ownership and contracting with total costs and dependencies.",
+    "use": "Deciding whether to produce an input internally or buy it, on cost and on control.",
+    "limits": "Cost comparisons miss strategic factors such as capability loss and supplier power. Use with transaction cost reasoning and Kraljic.",
+    "related": [
+      "s-kraljic-purchasing-portfolio",
+      "s-value-chain-analysis",
+      "s-open-innovation"
+    ]
   },
   {
     "id": "s-game-theory-payoff-matrix",
@@ -1084,7 +1740,36 @@ export const frameworks:Framework[]=[
       "Information and assumptions",
       "Likely response and uncertainty"
     ],
-    "output": "Identify strategic interactions and test payoff assumptions."
+    "output": "Identify strategic interactions and test payoff assumptions.",
+    "use": "Analysing a decision whose outcome depends on a rival's choice.",
+    "limits": "Requires payoffs and rational players that are rarely known; real situations have many players and moves. Use with competitor response profiling.",
+    "related": [
+      "s-competitor-response-profiling",
+      "s-scenario-planning"
+    ]
+  },
+  {
+    "id": "s-real-options-reasoning",
+    "pillar": "strategy",
+    "name": "Real options reasoning",
+    "category": "Decision methods",
+    "source": "McGrath, Falling Forward: Real Options Reasoning and Entrepreneurial Failure, Academy of Management Review (1999)",
+    "question": "How can we invest in uncertain opportunities through staged commitments?",
+    "fields": [
+      "Uncertain opportunity",
+      "First small commitment",
+      "Signals that would justify expanding",
+      "Conditions for stopping",
+      "Cost of keeping the option open"
+    ],
+    "output": "A staged investment path with explicit expand and stop signals.",
+    "use": "Shaping strategic investment under uncertainty as small, staged commitments that keep the right to expand, defer or abandon.",
+    "limits": "Options thinking can justify too many small bets and delay commitment; option value depends on actually abandoning failing bets. Value the options numerically in Lumina F when cash flows can be estimated.",
+    "related": [
+      "s-three-horizons",
+      "s-scenario-planning",
+      "s-stage-gate-assessment"
+    ]
   },
   {
     "id": "r-iso-31000-risk-management",
