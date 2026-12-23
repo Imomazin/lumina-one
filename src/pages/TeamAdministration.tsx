@@ -31,8 +31,8 @@ export default function TeamAdministration(){
   const r=await supabase.from('lumina_memberships').select('user_id,email,role').eq('organisation_id',organisationId).order('email')
   if(n!==ticket.current)return
   if(r.error){setError('Could not load team members.');return}
-  setMembers((r.data||[]) as Member[])
-  if(manager){const i=await supabase.from('lumina_invitations').select('id,email,role,expires_at,redeemed_at').eq('organisation_id',organisationId).order('expires_at',{ascending:false});if(n===ticket.current&&!i.error)setInvites((i.data||[]) as Invitation[])}
+  setMembers(r.data||[])
+  if(manager){const i=await supabase.from('lumina_invitations').select('id,email,role,expires_at,redeemed_at').eq('organisation_id',organisationId).order('expires_at',{ascending:false});if(n===ticket.current&&!i.error)setInvites(i.data||[])}
  },[organisationId,manager])
  useEffect(()=>{setToken('');setMessage('');setError('');void load();const tokenRef=ticket;return ()=>{tokenRef.current++}},[load])
  async function run(fn:()=>Promise<void>){if(busy)return;setBusy(true);setError('');setMessage('');try{await fn()}catch(e){setError(e instanceof Error?e.message:typeof e==='object'&&e&&'message' in e?String(e.message):'The request failed. Try again.')}finally{setBusy(false)}}

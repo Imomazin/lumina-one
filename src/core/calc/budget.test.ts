@@ -121,7 +121,8 @@ describe('comparing budget with actuals', () => {
 
   it('refuses a different currency or financial year start rather than converting', () => {
     const b = budget([row('2026-01', { revenue: 1 })])
-    expect(compare(b, { ...actuals, currency: 'USD' })).toEqual({ reason: expect.stringMatching(/budget is in GBP and the actuals are in USD/) as unknown as string })
+    const expectedMatch: unknown = expect.stringMatching(/budget is in GBP and the actuals are in USD/)
+    expect(compare(b, { ...actuals, currency: 'USD' })).toEqual({ reason: expectedMatch })
     expect('reason' in compare({ ...b, yearStart: 4 }, actuals)).toBe(true)
     expect('reason' in compare(b, null)).toBe(true)
   })
