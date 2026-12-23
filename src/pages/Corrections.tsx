@@ -9,6 +9,10 @@ import './corrections.css'
 
 type Writer = { save:(p:Project)=>Promise<boolean>; disabled:boolean; actor:string }
 type Entry = ReturnType<typeof queue>[number]
+function fieldValue(data:FormData,key:string,fallback='') {
+  const value=data.get(key)
+  return typeof value==='string'?value.trim():fallback
+}
 const today = () => new Date().toISOString().slice(0,10)
 const fmt = (n:number) => n.toLocaleString('en-GB',{maximumSignificantDigits:10})
 const links = {strategy:'strategic-studio',risk:'risk-studio',finance:'financial-studio'}
@@ -49,7 +53,7 @@ function Create({options,version,organisation,scenario,disabled,save}:Writer & {
   const source = version.provenance
   async function submit(form:HTMLFormElement) {
     const data = new FormData(form)
-    const field = (k:string)=>String(data.get(k)??'').trim()
+    const field = (k:string)=>fieldValue(data,k)
     try {
       const record = startPlan({pillar:version.output.pillar,source:source.name,version:source.evidenceId,
         metric:selected?.metric??field('metric'),baseline:selected?.baseline??Number(field('baseline')),
@@ -86,7 +90,7 @@ function Review({row,actor,disabled,save}:Writer & {row:Entry}) {
     const data = new FormData(form)
     try {
       const updated = reviewPlan(record,{actual:Number(value),reviewer:actor,at:new Date().toISOString(),
-        evidence:String(data.get('evidence')??''),next:String(data.get('next')??''),due:String(data.get('due')??due)})
+        evidence:fieldValue(data,'evidence'),next:fieldValue(data,'next'),due:fieldValue(data,'due',due)})
       if (!await save(updated)) report('Could not save. Refresh to check for other changes.')
     } catch { report('Supply evidence. A missed target requires a revised intervention and a future review date.') }
   }

@@ -10,7 +10,7 @@ it('assigns, retests and closes a capability gap with both evidence references',
   const version={provenance:{name:'Pilot',savedAt:'2026-01-01',evidenceId:'v1'},output:{pillar:'strategy',diagnosis:{capabilityGaps:[{area:'Service',name:'Training',gap:3}]}}} as unknown as PillarVersion
   function Harness(){
     const [records,set]=useState<Project[]>([])
-    return <Corrections records={records} scenario={null} pillar="strategy" version={version} organisation="Test" actor="Reviewer" disabled={false} save={async p=>{set([p]);return true}}/>
+    return <Corrections records={records} scenario={null} pillar="strategy" version={version} organisation="Test" actor="Reviewer" disabled={false} save={p=>{set([p]);return Promise.resolve(true)}}/>
   }
   render(<Harness/>)
   const fill=(label:RegExp,value:string)=>fireEvent.change(screen.getByLabelText(label),{target:{value}})
