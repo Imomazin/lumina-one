@@ -39,3 +39,13 @@ describe('corrective actions',()=>{
     expect(result[0].metric).toContain('GBP millions')
   })
 })
+
+it('keeps shared results open until a second editor verifies them',()=>{
+  const hit=reviewPlan(make(),{...review,actual:8,next:''})
+  const pending={...hit,status:'Active' as const,reviewState:'Pending' as const}
+  expect(queue([pending],'s')[0]).toMatchObject({closed:false,label:'Awaiting verification'})
+  expect(()=>reviewPlan(pending,review)).toThrow()
+  const returned={...pending,reviewState:'Returned' as const}
+  expect(reviewPlan(returned,review).status).toBe('Active')
+  expect(queue([{...hit,reviewState:'Verified'}],'s')[0]).toMatchObject({closed:true,label:'Verified'})
+})

@@ -61,10 +61,10 @@ export default function ReportingStudio() {
       if (ap?.options?.length) rows.push([], ['Real option (millions)', 'Static NPV', 'Option value', 'Expanded NPV', 'Volatility % a period', 'Life periods', 'Result'], ...ap.options.map(o => [o.project + ': ' + o.kind.toLowerCase(), m(o.staticNpv), m(o.option), m(o.expandedNpv), o.volatility, o.life, o.reason ?? o.decision]))
     }
     if (actions.length) {
-      rows.push([],['Pillar','Source','Measure','Baseline','Target','Owner','Due','Intervention','Last reported','Status','Evidence'])
-      for (const {plan:p,due,closed} of actions) {
+      rows.push([],['Pillar','Source','Measure','Baseline','Target','Owner','Due','Intervention','Last reported','Status','Evidence','Review note','Reviewed at'])
+      for (const {plan:p,due,label,record} of actions) {
         const last=p.reviews[p.reviews.length-1]
-        rows.push([p.pillar,p.source,p.metric,p.baseline,p.target,p.owner,due,last?.next||p.action,last?.actual??'',closed?'Reported met':last?'Retest':'Open',last?.evidence??''])
+        rows.push([p.pillar,p.source,p.metric,p.baseline,p.target,p.owner,due,last?.next||p.action,last?.actual??'',label,last?.evidence??'',record.verificationNote??'',record.reviewedAt??''])
       }
     }
     download('lumina-executive-report.csv', '\uFEFF' + rows.map(row => row.map(cell).join(',')).join('\r\n'), 'text/csv;charset=utf-8')
@@ -127,12 +127,13 @@ export default function ReportingStudio() {
             <p className="mt-2 text-sm">Valued on a binomial lattice over the present value of each project's later cash flows. Volatility ({[...new Set(f.appraisal.options.map(o => o.volatility + '%'))].join(', ')} a period) and the other inputs are assumptions entered in Lumina F, not market estimates.</p></> : null}
           {fv?.memo && <p className="mt-2 whitespace-pre-wrap">{fv.memo}</p>}</> : <p>Not modelled</p>}</article>}
       {actions.length>0&&<article className="mt-6"><h3 className="text-xl">Corrective actions</h3>
-        {actions.map(({record,plan:p,due,closed})=>{
+        {actions.map(({record,plan:p,due,label})=>{
           const last=p.reviews[p.reviews.length-1]
           return <div key={record.id} className="border-b py-3 break-words">
-            <h4>{p.pillar} / {p.metric} · {closed?'Reported met':last?'Retest':'Open'}</h4>
+            <h4>{p.pillar} / {p.metric} · {label}</h4>
             <p>{p.source} · {p.owner} · {due} · Baseline {p.baseline} → target {p.target}</p>
             <p>{last?.next||p.action}</p>
+            {record.verificationNote&&<p>Review {record.reviewedAt?.slice(0,10)} · {record.verificationNote}</p>}
             {last&&<p>Reported {last.actual} on {last.at.slice(0,10)} · {last.evidence}</p>}
           </div>
         })}
