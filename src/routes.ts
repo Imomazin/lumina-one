@@ -18,7 +18,7 @@ export const ROUTES = {
 
     // Intelligence modules
     strategy: '/app/strategy',
-    risk: '/app/risk',
+    risk: '/app/risk-studio',
     finance: '/app/finance',
   },
 } as const

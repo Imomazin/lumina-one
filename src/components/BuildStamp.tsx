@@ -6,10 +6,10 @@
  */
 
 // UI_REV: Increment this number with EVERY PR (001, 002, 003...)
-const UI_REV = '002'
+const UI_REV = '009'
 
 export function BuildStamp({ className = '' }: { className?: string }) {
-  const commit = import.meta.env.VITE_VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || 'local'
+  const commit = (import.meta.env.VITE_VERCEL_GIT_COMMIT_SHA || import.meta.env.VITE_SOFTWARE_SHA)?.slice(0, 7) || 'local'
   const buildTime = import.meta.env.VITE_BUILD_TIME || 'unknown'
 
   // Format build time to readable date
@@ -34,4 +34,4 @@ export function BuildStamp({ className = '' }: { className?: string }) {
 }
 
 // Export UI_REV for console logging
-export const currentUIRev = UI_REV
+export const currentUIRev = '008'

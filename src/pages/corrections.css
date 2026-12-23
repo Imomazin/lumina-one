@@ -1,0 +1,15 @@
+.fix-board{--accent:var(--tone,#c7abff);border:1px solid #ffffff26;border-left:3px solid var(--accent);padding:14px 18px;border-radius:12px;background:#14131e;color:#f5f2ff;font-size:14px;line-height:1.55;overflow-wrap:anywhere;margin:10px 0;scroll-margin-top:90px}
+.fix-board h2{font-size:17px;font-weight:600}
+.fix-board p{color:#d5d2e1;margin:5px 0}
+.fix-board details,.fix-board a{border-top:1px solid #ffffff26;margin-top:10px;padding-top:10px}
+.fix-board summary,.fix-board a{color:var(--accent);cursor:pointer}
+.fix-board a{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.fix-board form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;align-items:end;margin-top:10px}
+.fix-board label{display:block;min-width:0}
+.fix-board label:has(textarea),.fix-board form p{grid-column:1/-1}
+.fix-board :is(input,textarea,select){display:block;border-radius:7px;border:1px solid #ffffff40;background:#0e0d16;color:white;width:100%;padding:9px;color-scheme:dark}
+.fix-board textarea{min-height:80px;resize:vertical}
+.fix-board button{color:#11101a;background:var(--accent);padding:10px;border-radius:8px;font-weight:600}
+.fix-board button:disabled{opacity:.5}
+.fix-board [role=alert]{color:#ffb7ba}
+.fix-log{border-left:2px solid var(--accent);padding-left:14px;margin:14px 0}

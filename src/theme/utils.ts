@@ -10,13 +10,14 @@ import { tokens } from './tokens'
  */
 export function getColor(path: string): string {
   const parts = path.split('.')
-  let value: any = tokens.colors
+  let value: unknown = tokens.colors
 
   for (const part of parts) {
-    value = value?.[part]
+    if (!value || typeof value!=='object' || !Object.prototype.hasOwnProperty.call(value,part)) return path
+    value = (value as Record<string,unknown>)[part]
   }
 
-  return value || path
+  return typeof value==='string'?value:path
 }
 
 /**

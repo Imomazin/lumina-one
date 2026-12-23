@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+visual-check-output
+rehearsal-output
+rehearsal-export

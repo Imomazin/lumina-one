@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Mail, ArrowLeft, Loader2 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
-import { useAuth } from './AuthContext'
+import { useNavigate, Navigate, Link } from 'react-router-dom'
+import { useAuth, cloudConfigured } from './AuthContext'
 import { ROUTES } from '../routes'
 
 export function LoginPage() {
   const navigate = useNavigate()
-  const { signInWithEmail } = useAuth()
+  const { signInWithEmail, user, loading: authLoading } = useAuth()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
@@ -28,13 +28,15 @@ export function LoginPage() {
     }
   }
 
+  if (!authLoading && user) return <Navigate to="/app/enterprise-workspace" replace />
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex flex-col">
       {/* Header */}
       <header className="border-b border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <button
-            onClick={() => navigate(ROUTES.landing)}
+            onClick={() => void navigate(ROUTES.landing)}
             className="flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -67,7 +69,7 @@ export function LoginPage() {
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={event=>void handleSubmit(event)} className="space-y-6">
                   <div>
                     <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                       Email address
@@ -94,7 +96,7 @@ export function LoginPage() {
 
                   <button
                     type="submit"
-                    disabled={loading}
+                    disabled={loading || authLoading || !cloudConfigured}
                     className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2"
                   >
                     {loading ? (
@@ -141,11 +143,9 @@ export function LoginPage() {
             )}
           </div>
 
-          {/* Demo Note */}
-          <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-            <p className="text-sm text-blue-900 dark:text-blue-200 text-center">
-              <strong>Demo Mode:</strong> Enter any email to access the platform
-            </p>
+          <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg text-center">
+            <p className="text-sm text-blue-900 dark:text-blue-200">{cloudConfigured ? 'Sign in to access your private cloud dossiers and actions.' : 'Cloud sign-in is not configured on this deployment.'}</p>
+            <Link to="/app/overview" className="inline-block mt-3 text-sm underline text-blue-700 dark:text-blue-300">Explore the local demo without signing in</Link>
           </div>
         </motion.div>
       </div>
