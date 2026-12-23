@@ -1,3 +1,4 @@
+import {releaseReview} from '../core/releaseReview'
 import {FollowUp} from './Corrections'
 import { scaleLabel } from '../core/calc/ledger'
 import Portfolio from './Portfolio'
@@ -40,6 +41,7 @@ export default function Overview() {
   const sv = ready ? currentVersion(records, 'strategy', scenarioId) : null
   const rv = ready ? currentVersion(records, 'risk', scenarioId) : null
   const fv = ready ? currentVersion(records, 'finance', scenarioId) : null
+  const review=releaseReview({strategy:sv,risk:rv,finance:fv},records,scenarioId)
   const s = sv?.output as StrategyOutput | undefined
   const r = rv?.output as RiskOutput | undefined
   const f = fv?.output as FinanceOutput | undefined
@@ -89,6 +91,9 @@ export default function Overview() {
 
     {ready && <FollowUp records={records} scenario={scenarioId}/>}
     <Panel title="Board decision brief">
+      {ready&&!error&&<div className="mb-5"><h3 className="text-lg text-white">{review.status}</h3>
+        <ul>{review.issues.map(({pillar,reason})=><li key={reason} className="my-2"><Link className="text-amber-200 underline" to={'/app/'+({strategy:'strategic-studio',finance:'financial-studio',risk:'risk-studio'})[pillar]}>{reason}</Link></li>)}</ul>
+        <p className="text-xs text-slate-400">Readiness checks support a board decision. They do not authorise expenditure or risk acceptance.</p></div>}
       <p className="text-slate-300">{scenario?.objective || 'Select a scenario to establish the decision objective.'}</p>
       <div className="grid md:grid-cols-3 gap-4 mt-5">
         <Link to="/app/strategic-studio" className="rounded-xl border border-slate-600 p-4"><p className="text-xs uppercase tracking-widest">Strategy</p>

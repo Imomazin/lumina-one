@@ -14,7 +14,7 @@ const review = z.object({
 })
 const schema = measure.extend({
   pillar: z.enum(['strategy','risk','finance']), version: required, source: required,
-  owner: required, due: day, reviews: z.array(review)
+  assignedUserId:z.string().uuid().optional(), owner: required, due: day, reviews: z.array(review)
 }).refine(p => p.target !== p.baseline)
 export type Plan = z.infer<typeof schema>
 const marker = 'Corrective action v1'
@@ -74,7 +74,10 @@ export function queue(records: Project[], scenario: string | null) {
     const plan = readPlan(record)
     if (!plan) return []
     const last = plan.reviews[plan.reviews.length-1]
-    return [{ record, plan, due:last?.due ?? plan.due, closed:!!last && met(plan,last.actual) }]
+    const closed=!!last && met(plan,last.actual) && record.status==='Closed'
+    const label=record.reviewState==='Pending'?'Awaiting verification':record.reviewState==='Returned'?'Returned for retest':
+      closed?(record.reviewState==='Verified'?'Verified':'Reported met'):last?'Retest':'Open'
+    return [{record,plan,due:last?.due??plan.due,closed,label}]
   }).sort((a,b) => Number(a.closed)-Number(b.closed) || a.due.localeCompare(b.due))
 }
 export function startPlan(input: Plan, scenarioId: string | null, organization: string, now: string): Project {
@@ -88,7 +91,7 @@ export function reviewPlan(record: Project, input: z.infer<typeof review>): Proj
   const p = readPlan(record)
   const r = review.parse(input)
   const last = p?.reviews[p.reviews.length-1]
-  if (!p || (last && met(p,last.actual))) throw Error('Action unavailable or already closed.')
+  if (!p || record.reviewState==='Pending' || (last && met(p,last.actual) && record.reviewState!=='Returned')) throw Error('Action unavailable or already closed.')
   const done = met(p,r.actual)
   if (!done && (!r.next.trim() || r.due <= r.at.slice(0,10))) throw Error('Set a revised action and a future deadline.')
   const notes = JSON.stringify({...p,reviews:[...p.reviews,r]})

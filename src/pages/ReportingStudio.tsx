@@ -1,3 +1,4 @@
+import {releaseReview} from '../core/releaseReview'
 import {queue} from '../core/corrections'
 import { scaleLabel } from '../core/calc/ledger'
 import { countLabel } from '../core/calc/diagnosis'
@@ -14,7 +15,7 @@ const basis = (v: PillarVersion | null) => v ? `${v.provenance.state} · ${v.pro
 
 export default function ReportingStudio() {
   const scenario = useStrategyStore(s => s.scenario)
-  const { records, ready } = useWorkspaceRecords(dossierAdapter)
+  const { records, ready, error, refresh } = useWorkspaceRecords(dossierAdapter)
   const id = scenario?.id ?? null
   const sv = ready ? currentVersion(records, 'strategy', id) : null
   const rv = ready ? currentVersion(records, 'risk', id) : null
@@ -25,14 +26,16 @@ export default function ReportingStudio() {
   const unapproved = [sv, rv, fv].filter((v, i) => v && Object.values(include)[i] && v.provenance.state !== 'Approved').length
   const missing = [sv, rv, fv].filter((v, i) => !v && Object.values(include)[i]).length
 
-  const report = { title, scenario, notes, basis: 'Saved Lumina S, R and F versions for the selected scenario',
+  const review=releaseReview({strategy:sv,risk:rv,finance:fv},records,id,include)
+  const unavailable=!ready||!!error||!review.selected
+  const report = { title, scenario, notes, review, basis: 'Saved Lumina S, R and F versions for the selected scenario',
     strategy: include.strategy && sv ? { provenance: sv.provenance, output: sv.output, memo: sv.memo, sources: sv.sources } : null,
     risk: include.risk && rv ? { provenance: rv.provenance, output: rv.output, memo: rv.memo, sources: rv.sources } : null,
     finance: include.finance && fv ? { provenance: fv.provenance, output: fv.output, memo: fv.memo, sources: fv.sources } : null }
 
   const actions = ready ? queue(records,id).filter(x=>include[x.plan.pillar]) : []
   function csv() {
-    const rows: unknown[][] = [['Report', title], ['Scenario', scenario?.name], ['Objective', scenario?.objective], ['Basis', report.basis], ['Notes', notes], [],
+    const rows: unknown[][] = [['Report', title], ['Decision status',review.status],...review.issues.map(x=>['Review required',x.reason]), ['Scenario', scenario?.name], ['Objective', scenario?.objective], ['Basis', report.basis], ['Notes', notes], [],
       ['KPI', 'Current', 'Target', 'Unit'], ...(scenario?.kpis || []).map(k => [k.name, k.current, k.target, k.unit]), []]
     if (include.strategy) {
       rows.push(['Strategy version', basis(sv)])
@@ -61,10 +64,10 @@ export default function ReportingStudio() {
       if (ap?.options?.length) rows.push([], ['Real option (millions)', 'Static NPV', 'Option value', 'Expanded NPV', 'Volatility % a period', 'Life periods', 'Result'], ...ap.options.map(o => [o.project + ': ' + o.kind.toLowerCase(), m(o.staticNpv), m(o.option), m(o.expandedNpv), o.volatility, o.life, o.reason ?? o.decision]))
     }
     if (actions.length) {
-      rows.push([],['Pillar','Source','Measure','Baseline','Target','Owner','Due','Intervention','Last reported','Status','Evidence'])
-      for (const {plan:p,due,closed} of actions) {
+      rows.push([],['Pillar','Source','Measure','Baseline','Target','Owner','Due','Intervention','Last reported','Status','Evidence','Review note','Reviewed at'])
+      for (const {plan:p,due,label,record} of actions) {
         const last=p.reviews[p.reviews.length-1]
-        rows.push([p.pillar,p.source,p.metric,p.baseline,p.target,p.owner,due,last?.next||p.action,last?.actual??'',closed?'Reported met':last?'Retest':'Open',last?.evidence??''])
+        rows.push([p.pillar,p.source,p.metric,p.baseline,p.target,p.owner,due,last?.next||p.action,last?.actual??'',label,last?.evidence??'',record.verificationNote??'',record.reviewedAt??''])
       }
     }
     download('lumina-executive-report.csv', '\uFEFF' + rows.map(row => row.map(cell).join(',')).join('\r\n'), 'text/csv;charset=utf-8')
@@ -78,9 +81,12 @@ export default function ReportingStudio() {
       <label className="block mt-3">Executive commentary<textarea value={notes} onChange={e => setNotes(e.target.value)} className="block w-full bg-[#19272b] border rounded p-2" /></label>
       <div className="flex flex-wrap gap-4 mt-4">{(['strategy', 'risk', 'finance'] as const).map(k => <label key={k}><input type="checkbox" checked={include[k]} onChange={e => setInclude(v => ({ ...v, [k]: e.target.checked }))} /> {k === 'strategy' ? 'Strategy' : k === 'risk' ? 'Risk' : 'Finance'}</label>)}</div>
       {(unapproved > 0 || missing > 0) && <p role="status" className="mt-4 text-sm text-amber-300">{missing > 0 && `${missing} selected section${missing > 1 ? 's have' : ' has'} no saved version. `}{unapproved > 0 && `${unapproved} section${unapproved > 1 ? 's use versions' : ' uses a version'} awaiting approval.`}</p>}
-      <div className="flex flex-wrap gap-3 mt-4"><button onClick={() => window.print()} className="bg-[#c9ded7] text-[#10171b] rounded px-4 py-2">Print / save PDF</button><button onClick={csv} className="border rounded px-4 py-2">Excel-compatible CSV</button><button onClick={() => download('lumina-report.json', JSON.stringify({ ...report, exportedAt: new Date().toISOString() }, null, 2), 'application/json')} className="border rounded px-4 py-2">Export evidence JSON</button></div>
+      <div className="flex flex-wrap gap-3 mt-4"><button disabled={unavailable} onClick={() => window.print()} className="bg-[#c9ded7] text-[#10171b] rounded px-4 py-2">Print / save PDF</button><button disabled={unavailable} onClick={csv} className="border rounded px-4 py-2">Excel-compatible CSV</button><button disabled={unavailable} onClick={() => download('lumina-report.json', JSON.stringify({ ...report, actions:actions.map(({plan,due,label,record})=>({plan,due,label,reviewedAt:record.reviewedAt,verificationNote:record.verificationNote})), exportedAt: new Date().toISOString() }, null, 2), 'application/json')} className="border rounded px-4 py-2">Export evidence JSON</button></div>
     </div>
+    {error&&<p role="alert">{error} <button onClick={()=>void refresh()}>Reload</button></p>}
     <div id="lumina-print" className="bg-white text-slate-900 rounded-xl p-8 mt-6">
+      <h2 className="text-xl">{error?'Incomplete records':!ready?'Loading records':review.status}</h2>
+      {ready&&<ul className="list-disc pl-6 my-4">{review.issues.map(x=><li key={x.reason}>{x.reason}</li>)}</ul>}
       <p className="text-xs tracking-widest">AMBIDEXTERS · LUMINA ONE</p><h2 className="text-3xl mt-4">{title}</h2><p className="mt-3">{scenario?.name || 'No scenario selected'}</p>
       <article className="mt-6"><h3 className="text-xl">Strategic objective</h3><p>{scenario?.objective || 'Not recorded'}</p>{scenario?.assumptions.map((a, j) => <p key={j} className="mt-2">{a}</p>)}<h3 className="text-xl mt-5">Key performance indicators</h3>{scenario?.kpis?.length ? scenario.kpis.map(k => <p key={k.id}>{k.name}: {k.current || 'Not recorded'} / target {k.target} {k.unit || ''}</p>) : <p>None recorded</p>}</article>
       {include.strategy && <article className="mt-6"><h3 className="text-xl">Strategic alternatives</h3><p className="text-xs text-slate-500">{basis(sv)}</p>
@@ -127,12 +133,13 @@ export default function ReportingStudio() {
             <p className="mt-2 text-sm">Valued on a binomial lattice over the present value of each project's later cash flows. Volatility ({[...new Set(f.appraisal.options.map(o => o.volatility + '%'))].join(', ')} a period) and the other inputs are assumptions entered in Lumina F, not market estimates.</p></> : null}
           {fv?.memo && <p className="mt-2 whitespace-pre-wrap">{fv.memo}</p>}</> : <p>Not modelled</p>}</article>}
       {actions.length>0&&<article className="mt-6"><h3 className="text-xl">Corrective actions</h3>
-        {actions.map(({record,plan:p,due,closed})=>{
+        {actions.map(({record,plan:p,due,label})=>{
           const last=p.reviews[p.reviews.length-1]
           return <div key={record.id} className="border-b py-3 break-words">
-            <h4>{p.pillar} / {p.metric} · {closed?'Reported met':last?'Retest':'Open'}</h4>
+            <h4>{p.pillar} / {p.metric} · {label}</h4>
             <p>{p.source} · {p.owner} · {due} · Baseline {p.baseline} → target {p.target}</p>
             <p>{last?.next||p.action}</p>
+            {record.verificationNote&&<p>Review {record.reviewedAt?.slice(0,10)} · {record.verificationNote}</p>}
             {last&&<p>Reported {last.actual} on {last.at.slice(0,10)} · {last.evidence}</p>}
           </div>
         })}
