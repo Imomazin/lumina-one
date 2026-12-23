@@ -31,4 +31,5 @@ it('assigns, retests and closes a capability gap with both evidence references',
   await waitFor(()=>expect(screen.getByText(/^Reported met · Service/)).toBeTruthy())
   expect(screen.getByText('Test A')).toBeTruthy()
   expect(screen.getByText('Test B')).toBeTruthy()
+  expect(screen.getByText('0 suggested · 0 open · 1 targets reported met')).toBeTruthy()
 })

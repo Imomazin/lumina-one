@@ -34,7 +34,7 @@ export function Corrections({records,scenario,pillar,version,organisation,...wri
   records:Project[]; scenario:string|null; pillar:Pillar; version?:PillarVersion; organisation:string
 }) {
   const rows = queue(records,scenario).filter(x=>x.plan.pillar===pillar)
-  const available = version ? suggestions(version.output).filter(m=>!rows.some(x=>!x.closed && x.plan.metric===m.metric)) : []
+  const available = version ? suggestions(version.output).filter(m=>!rows.some(x=>x.plan.metric===m.metric && (!x.closed || x.plan.version===version.provenance.evidenceId))) : []
   return <section id="corrections" className="fix-board">
     <h2>Corrective actions</h2>
     <p>{available.length} suggested · {rows.filter(x=>!x.closed).length} open · {rows.filter(x=>x.closed).length} targets reported met</p>

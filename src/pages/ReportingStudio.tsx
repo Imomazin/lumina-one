@@ -8,7 +8,7 @@ import { dossierAdapter } from './EnterpriseWorkspaceData'
 import { currentVersion, type PillarVersion, type StrategyOutput, type RiskOutput, type FinanceOutput } from '../core/pillarOutputs'
 
 function download(name: string, content: string, type: string) { const url = URL.createObjectURL(new Blob([content], { type })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000) }
-function cell(v: unknown) { let s = v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); if (/^[\s]*[=+@-]/.test(s) && typeof v !== 'number') s = "'" + s; return '"' + s.replace(/"/g, '""') + '"' }
+function cell(v: unknown) { let s = v === null || v === undefined ? '' : typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint' ? String(v) : JSON.stringify(v) ?? ''; if (/^[\s]*[=+@-]/.test(s) && typeof v !== 'number') s = "'" + s; return '"' + s.replace(/"/g, '""') + '"' }
 const m = (v: number | null) => v === null ? 'Not defined' : v.toFixed(2)
 const basis = (v: PillarVersion | null) => v ? `${v.provenance.state} · ${v.provenance.name} · saved ${new Date(v.provenance.savedAt).toLocaleString('en-GB')}` : 'No saved version for this scenario'
 
