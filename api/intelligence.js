@@ -3,7 +3,7 @@ const markets = new Set(['GBR','USA','DEU','FRA','NGA','ZAF','IND','CHN','ARE','
 const indicators = new Set(['NY.GDP.MKTP.KD.ZG','FP.CPI.TOTL.ZG','SL.UEM.TOTL.ZS','NE.TRD.GNFS.ZS','BX.KLT.DINV.WD.GD.ZS','PV.EST','RQ.EST','RL.EST'])
 const bases = new Set(['GBP','EUR','USD','JPY','CHF','CAD','AUD','NGN','AED','GHS','ZAR','INR','SGD','CNY','SAR','KES'])
 const imf = new Set(['NGDP_RPCH','PCPIPCH','LUR'])
-async function get(url) { const r = await fetch(url, { headers: {Accept:'application/json'}, signal:AbortSignal.timeout(12000) }); if(!r.ok) throw Error('Upstream HTTP '+r.status); return r.json() }
+async function get(url, timeout=12000) { const r = await fetch(url, { headers: {Accept:'application/json'}, signal:AbortSignal.timeout(timeout) }); if(!r.ok) throw Error('Upstream HTTP '+r.status); return r.json() }
 export default async function handler(req,res){
   res.setHeader('Content-Type','application/json; charset=utf-8')
   res.setHeader('X-Content-Type-Options','nosniff')
@@ -122,8 +122,18 @@ export default async function handler(req,res){
     if(provider==='worldbank'||provider==='imf') {
       const country=String(q.country||''), indicator=String(q.indicator||'')
       if(!markets.has(country)||!(provider==='worldbank'?indicators:imf).has(indicator))return res.status(400).json({error:'Unsupported country or indicator'})
-      const url=provider==='worldbank'?'https://api.worldbank.org/v2/country/'+country+'/indicator/'+indicator+'?format=json&per_page=35':'https://www.imf.org/external/datamapper/api/v1/'+indicator+'/'+country
-      const d=await get(url)
+      let url=provider==='worldbank'?'https://api.worldbank.org/v2/country/'+country+'/indicator/'+indicator+'?format=json&per_page=35':'https://www.imf.org/external/datamapper/api/v1/'+indicator+'/'+country
+      let d
+      if(provider==='worldbank'){
+        try {
+          d=await get(url,6000)
+          if(!Array.isArray(d?.[1])||!d[1].some(row=>Number.isFinite(row?.value)))throw Error('Missing observations')
+        } catch {
+          // Keep the same country, series and publisher. Request a longer history on retry.
+          url=url.replace('per_page=35','per_page=70')
+          d=await get(url,6000)
+        }
+      } else d=await get(url)
       const rows=provider==='worldbank'&&Array.isArray(d[1])?d[1].map(x=>({year:String(x.date),value:x.value})):provider==='imf'&&d.values?.[indicator]?.[country]?Object.entries(d.values[indicator][country]).map(([year,value])=>({year,value})):[]
       const points=rows.filter(x=>/^[0-9]{4}$/.test(x.year)&&typeof x.value==='number'&&Number.isFinite(x.value)).sort((a,b)=>a.year.localeCompare(b.year)).slice(-35)
       if(!points.length)throw Error('No observations returned')
