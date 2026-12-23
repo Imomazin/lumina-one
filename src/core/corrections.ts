@@ -73,7 +73,7 @@ export function queue(records: Project[], scenario: string | null) {
     if (record.scenarioId !== scenario) return []
     const plan = readPlan(record)
     if (!plan) return []
-    const last = plan.reviews.at(-1)
+    const last = plan.reviews[plan.reviews.length-1]
     return [{ record, plan, due:last?.due ?? plan.due, closed:!!last && met(plan,last.actual) }]
   }).sort((a,b) => Number(a.closed)-Number(b.closed) || a.due.localeCompare(b.due))
 }
@@ -87,7 +87,7 @@ export function startPlan(input: Plan, scenarioId: string | null, organization: 
 export function reviewPlan(record: Project, input: z.infer<typeof review>): Project {
   const p = readPlan(record)
   const r = review.parse(input)
-  const last = p?.reviews.at(-1)
+  const last = p?.reviews[p.reviews.length-1]
   if (!p || (last && met(p,last.actual))) throw Error('Action unavailable or already closed.')
   const done = met(p,r.actual)
   if (!done && (!r.next.trim() || r.due <= r.at.slice(0,10))) throw Error('Set a revised action and a future deadline.')

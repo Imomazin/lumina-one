@@ -1,3 +1,4 @@
+import {readPlan} from '../core/corrections'
 import {statuses,dossierAdapter,type Project,type Evidence} from './EnterpriseWorkspaceData'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -32,7 +33,8 @@ export default function EnterpriseWorkspace() {
   const [file,setFile] = useState<File|null>(null)
   const [fileBusy,setFileBusy] = useState(false)
   const project = projects.find(p=>p.id===selected)
-  const disabled = !canWrite || !ready || busy || fileBusy
+  const governed = !!project && (readPlan(project)!==null || project.evidence.some(e=>/^Lumina (strategy|risk|finance) model v1$/.test(e.title)))
+  const disabled = governed || !canWrite || !ready || busy || fileBusy
   const filePrefix=project&&accountId?(organisationId?'org/'+organisationId+'/'+project.id+'/':accountId+'/'+project.id+'/'):''
   const linkedId=cloud?(scenario?.id===activeCloud?.id?activeCloud?.id||null:null):scenario?.id||null
 
@@ -114,12 +116,13 @@ export default function EnterpriseWorkspace() {
       <main className="bg-[#19272b] border border-[#33494b] rounded-xl p-5">
       {project?<><div className="flex flex-wrap gap-4 justify-between"><div><h2 className="text-2xl">{project.name}</h2><p className="text-slate-300">{project.organization}</p></div><button className={button+' flex items-center gap-2 h-fit'} onClick={()=>download(new Blob([JSON.stringify({version:1,project},null,2)],{type:'application/json'}),'lumina-dossier.json')}><Download size={16}/>Export dossier</button></div>
       <p className="text-xs mt-2">Scenario ID: {project.scenarioId||'Unassigned'}</p><button className={button+' mt-2'} disabled={disabled||!linkedId} onClick={()=>void change({scenarioId:linkedId},'Associated active scenario')}>Associate active scenario</button>{cloud&&!linkedId&&<Link className="text-xs text-emerald-200 underline ml-2" to="/app/collaboration?tab=scenarios">Load a cloud scenario</Link>}
+      {governed&&<p>Manage this record in its pillar workspace to preserve approvals and review history.</p>}
       <label className="block mt-4">Status <select disabled={disabled} value={project.status} onChange={e=>void change({status:e.target.value as Project['status']},'Status changed to '+e.target.value)} className="bg-[#10171b] border rounded p-2 ml-2">{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
       <h3 className="text-xl mt-8">Evidence register ({project.evidence.length})</h3>
       {!project.evidence.length&&<p className="text-sm text-slate-300 mt-2">Add your first source or supporting document.</p>}
       {project.evidence.map(e=><article key={e.id} className="border-b border-[#35484b] py-4"><p className="flex items-center gap-2"><FileText size={17}/>{e.title}</p>{safeURL(e.url)&&<a href={safeURL(e.url)} target="_blank" rel="noopener noreferrer" className="text-emerald-300 break-all">{e.url}</a>}<p className="whitespace-pre-wrap text-slate-300">{e.notes}</p><div className="flex gap-3 mt-2">{cloud&&e.filePath&&<button className={button+' text-xs'} disabled={!ready||busy||fileBusy} onClick={()=>void getFile(e)}>Download file</button>}<button className={button+' text-xs'} disabled={disabled} onClick={()=>void remove(e)}>Remove evidence</button></div></article>)}
       <form className="mt-5" onSubmit={e=>{e.preventDefault();void add()}}><h4>Add source</h4><input aria-label="Evidence title" required maxLength={300} placeholder="Evidence title" value={title} onChange={e=>setTitle(e.target.value)} className={field}/><input aria-label="Evidence URL" maxLength={2048} placeholder="HTTPS source URL (optional)" value={url} onChange={e=>setUrl(e.target.value)} className={field}/><textarea aria-label="Evidence notes" maxLength={8000} placeholder="Evidence notes" value={notes} onChange={e=>setNotes(e.target.value)} className={field}/><button className={button+' mt-2'} disabled={disabled||!title.trim()}>Add evidence</button></form>
-      {cloud&&canWrite&&<div className="border border-dashed border-[#59756d] rounded-xl p-4 mt-5"><h4 className="flex items-center gap-2"><Upload size={18}/>Upload private document</h4><p className="text-xs text-slate-300 mt-1">PDF, Word, Excel, CSV, text, JPEG or PNG · 10 MB per file</p><input key={file===null?'empty':'selected'} type="file" aria-label="Choose private evidence document" accept=".pdf,.docx,.xlsx,.csv,.txt,.jpg,.jpeg,.png" onChange={e=>setFile(e.target.files?.[0]||null)} className="block w-full text-sm mt-3" disabled={disabled}/>{file&&<p className="text-sm mt-2">{file.name}</p>}<button className={primary+' mt-3'} onClick={()=>void upload()} disabled={disabled||!file}>{fileBusy?'Working…':'Upload document'}</button></div>}
+      {cloud&&canWrite&&!governed&&<div className="border border-dashed border-[#59756d] rounded-xl p-4 mt-5"><h4 className="flex items-center gap-2"><Upload size={18}/>Upload private document</h4><p className="text-xs text-slate-300 mt-1">PDF, Word, Excel, CSV, text, JPEG or PNG · 10 MB per file</p><input key={file===null?'empty':'selected'} type="file" aria-label="Choose private evidence document" accept=".pdf,.docx,.xlsx,.csv,.txt,.jpg,.jpeg,.png" onChange={e=>setFile(e.target.files?.[0]||null)} className="block w-full text-sm mt-3" disabled={disabled}/>{file&&<p className="text-sm mt-2">{file.name}</p>}<button className={primary+' mt-3'} onClick={()=>void upload()} disabled={disabled||!file}>{fileBusy?'Working…':'Upload document'}</button></div>}
       <h3 className="text-xl mt-8">Activity history</h3>{project.history.map((h,j)=><p key={j} className="text-sm border-b border-[#35484b] py-2 text-slate-300">{new Date(h.date).toLocaleString()} · {h.event}</p>)}</>:<div className="text-center py-14"><FolderOpen className="mx-auto mb-4 text-emerald-200" size={38}/><p>Select or create a project.</p></div>}
       </main>
     </div>

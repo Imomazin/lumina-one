@@ -1,3 +1,5 @@
+import {FollowUp} from './Corrections'
+import {dossierAdapter} from './EnterpriseWorkspaceData'
 import {statuses,actionAdapter,type Task} from './WorkflowStudioData'
 import {workflowFile,taskBrief} from './workflowExchange'
 import { useState, useEffect } from 'react'
@@ -11,6 +13,7 @@ import {useOrganisation} from '../auth/OrganisationContext'
 import {supabase,useAuth} from '../auth/AuthContext'
 
 export default function WorkflowStudio() {
+  const dossiers = useWorkspaceRecords(dossierAdapter)
   const scenario = useStrategyStore(s => s.scenario)
   const { records: tasks, cloud, ready, loading, busy, error, save, refresh, canWrite, accountId } = useWorkspaceRecords(actionAdapter)
   const {organisation,activeCloud}=useOrganisation()
@@ -52,6 +55,8 @@ export default function WorkflowStudio() {
       {!cloud && <p className="mt-4 text-sm text-amber-200">Demo records stay on this device. Do not enter confidential data. <Link className="underline" to="/login">Sign in for cloud storage.</Link></p>}
       {cloud && <p className="mt-4 text-xs text-slate-300">{organisation?'Team actions follow your organisation role.':'Private actions are visible only to you.'} Link an account for daily due-date reminders. <Link to="/app/collaboration?tab=notifications" className="underline text-emerald-200">Open notification inbox.</Link></p>}
     </header>
+    {dossiers.ready&&<FollowUp records={dossiers.records} scenario={scenario?.id??null}/>}
+    {dossiers.error&&<p role="alert">Corrective actions could not be loaded. <button onClick={()=>void dossiers.refresh()}>Retry</button></p>}
     {error && <div role="alert" className="mt-4 bg-rose-950/50 border border-rose-700 rounded-lg p-4 text-rose-200">{error}</div>}
     <div className="grid md:grid-cols-3 gap-4 mt-6">{metrics.map(({ title, amount, Icon, color }) => <div key={title} className="border border-[#33494b] bg-[#19272b] rounded-xl p-5"><div className="flex justify-between"><p>{title}</p><Icon className={color} size={22}/></div><p className="text-3xl mt-2 tabular-nums">{loading ? '—' : amount}</p></div>)}</div>
     <div className="grid xl:grid-cols-[340px_1fr] gap-5 mt-6">

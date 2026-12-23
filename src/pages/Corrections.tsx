@@ -1,3 +1,5 @@
+import {calendarEntry} from './decisionTools'
+import {download} from '../intelligence/data'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Project } from './EnterpriseWorkspaceData'
@@ -91,6 +93,7 @@ function Review({row,actor,disabled,save}:Writer & {row:Entry}) {
   return <details><summary>{closed?'Reported met':due<today()?'Overdue':p.reviews.length?'Retest':'Open'} · {p.metric} · {p.owner} · {due}</summary>
     <p>{p.source} · Baseline {fmt(p.baseline)} → target {fmt(p.target)} · First review {p.due}</p>
     <p>{p.action}</p>
+    {!closed&&<button type="button" onClick={()=>download('lumina-review.ics',calendarEntry({id:record.id,title:'Review '+p.metric,due},new Date()),'text/calendar')}>Export calendar reminder</button>}
     {p.reviews.map((r,i)=><div className="fix-log" key={i}>{r.at.slice(0,10)} · {r.reviewer} · {fmt(r.actual)}<p>{r.evidence}</p>{r.next&&<p>Revised action by {r.due} · {r.next}</p>}</div>)}
     {!closed&&<form onSubmit={e=>{e.preventDefault();void submit(e.currentTarget)}}>
       <label>Observed value in the original units<input required type="number" step="any" value={value} onChange={e=>set(e.target.value)}/></label>
