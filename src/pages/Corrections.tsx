@@ -37,7 +37,7 @@ export function Corrections({records,scenario,pillar,version,organisation,...wri
   const available = version ? suggestions(version.output).filter(m=>!rows.some(x=>x.plan.metric===m.metric && (!x.closed || x.plan.version===version.provenance.evidenceId))) : []
   return <section id="corrections" className="fix-board">
     <h2>Corrective actions</h2>
-    {team&&<p>When a target is met, a different editor must verify the evidence before the action closes.</p>}
+    {writer.team&&<p>When a target is met, a different editor must verify the evidence before the action closes.</p>}
     <p>{available.length} suggested · {rows.filter(x=>!x.closed).length} open · {rows.filter(x=>x.closed).length} targets reported met</p>
     {version ? <Create key={version.provenance.evidenceId+rows.length} {...writer} options={available} scenario={scenario} organisation={organisation} version={version}/> :
       <p>Save a version and approve it for ONE to start an action. A single approved version is required.</p>}
