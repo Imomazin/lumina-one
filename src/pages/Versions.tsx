@@ -75,8 +75,10 @@ export default function Versions({pillar,scenario,onRestore}:{pillar:string;scen
  <button disabled={!version||busy} onClick={()=>{if(!version||!window.confirm('Replace this draft with the saved version? Unsaved changes will be lost.'))return
  try{restore(target,version.notes);onRestore()}catch{setStatus('Unable to restore. Check the version and available storage.')}}}>Restore draft</button>
  <button disabled={!version||busy||approving||!canWrite||version.state==='Approved'||version.state==='Invalid'} onClick={()=>void approve()}>Approve for ONE</button></div>}
- {cloud&&<button disabled={busy||approving} onClick={()=>void refresh()}>Refresh shared records</button>}
- {status&&<p role="status">{status}</p>}{error&&<p role="alert">{error} <button onClick={()=>void refresh()}>Refresh</button></p>}
+
+ {status&&<p role="status">{status}</p>}
  </details>
+ {error&&<p role="alert">{error} <button onClick={()=>void refresh()}>Refresh</button></p>}
+ {cloud&&ready&&<button className="underline text-sm my-2" disabled={busy||approving} onClick={()=>void refresh()}>Refresh actions and approvals</button>}
  {ready&&<Corrections records={records} scenario={scenario} pillar={pillar as Pillar} version={approved.length===1?approved[0]:undefined} save={save} account={user?.id} members={members} team={!!organisation} disabled={busy||approving||!canWrite||!!error} actor={user?.email||'Guest on this device'} organisation={organisation?.name||'Private workspace'}/>}</>
 }

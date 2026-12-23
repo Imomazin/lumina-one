@@ -37,6 +37,7 @@ export function Corrections({records,scenario,pillar,version,organisation,...wri
   const available = version ? suggestions(version.output).filter(m=>!rows.some(x=>x.plan.metric===m.metric && (!x.closed || x.plan.version===version.provenance.evidenceId))) : []
   return <section id="corrections" className="fix-board">
     <h2>Corrective actions</h2>
+    {team&&<p>When a target is met, a different editor must verify the evidence before the action closes.</p>}
     <p>{available.length} suggested · {rows.filter(x=>!x.closed).length} open · {rows.filter(x=>x.closed).length} targets reported met</p>
     {version ? <Create key={version.provenance.evidenceId+rows.length} {...writer} options={available} scenario={scenario} organisation={organisation} version={version}/> :
       <p>Save a version and approve it for ONE to start an action. A single approved version is required.</p>}
@@ -106,7 +107,8 @@ function Review({row,actor,disabled,save,account,team}:Writer & {row:Entry}) {
     <p>{p.action}</p>
     {!closed&&<button type="button" onClick={()=>download('lumina-review.ics',calendarEntry({id:record.id,title:'Review '+p.metric,due},new Date()),'text/calendar')}>Export calendar reminder</button>}
     {p.reviews.map((r,i)=><div className="fix-log" key={i}>{r.at.slice(0,10)} · {r.reviewer} · {fmt(r.actual)}<p>{r.evidence}</p>{r.next&&<p>Revised action by {r.due} · {r.next}</p>}</div>)}
-    {record.verificationNote&&<p>{record.reviewedAt?.slice(0,10)} · {record.verificationNote}</p>}
+    {record.history.filter(h=>h.event.startsWith('Returned by ')).map(h=><p key={h.date}>{h.date.slice(0,10)} · {h.event}</p>)}
+    {record.reviewState==='Verified'&&record.verificationNote&&<p>{record.reviewedAt?.slice(0,10)} · {record.verificationNote}</p>}
     {pending&&(record.reporter===account||disabled?<p>A different editor must check the evidence before this action can close.</p>:<div>
       <label>Independent assessment and evidence reference<textarea maxLength={1500} value={note} onChange={e=>setNote(e.target.value)}/></label>
       <button disabled={!note.trim()||disabled} type="button" onClick={()=>void decide('Verified')}>Verify and close</button>
