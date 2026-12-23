@@ -38,7 +38,7 @@ export function capture(s:Scope){
  const raw=sessionStorage.getItem(key)
  const optional=schema.safeParse(undefined)
  if(raw===null&&!optional.success)throw Error('Open the model before saving a version.')
- values[field]=raw===null?optional.data:schema.parse(JSON.parse(raw)) as unknown
+ values[field]=raw===null?optional.data:schema.parse(JSON.parse(raw))
  }
  const encoded=JSON.stringify({version:1,pillar:s.pillar,scenario:s.scenario,values})
  if(encoded.length>180000)throw Error('This version is too large. Export the model instead.')

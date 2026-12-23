@@ -29,7 +29,7 @@ function WorldMap({ rows, unit, year }: { rows: ReturnType<typeof compareMarkets
       const fc = feature(topo, topo.objects.countries) as unknown as { features: Feature<Geometry>[] }
       const out = fc.features.map(f => {
         const g = f.geometry, rings = g.type === 'Polygon' ? g.coordinates : g.type === 'MultiPolygon' ? g.coordinates.flat() : []
-        return { id: String(f.id), d: ringsToPath(rings as number[][][], W, H) }
+        return { id: String(f.id), d: ringsToPath(rings, W, H) }
       })
       if (live) setShapes(out)
     })

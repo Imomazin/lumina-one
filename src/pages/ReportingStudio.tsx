@@ -1,3 +1,4 @@
+import {queue} from '../core/corrections'
 import { scaleLabel } from '../core/calc/ledger'
 import { countLabel } from '../core/calc/diagnosis'
 import { useState } from 'react'
@@ -7,7 +8,7 @@ import { dossierAdapter } from './EnterpriseWorkspaceData'
 import { currentVersion, type PillarVersion, type StrategyOutput, type RiskOutput, type FinanceOutput } from '../core/pillarOutputs'
 
 function download(name: string, content: string, type: string) { const url = URL.createObjectURL(new Blob([content], { type })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000) }
-function cell(v: unknown) { let s = v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v as string | number | boolean); if (/^[\s]*[=+@-]/.test(s) && typeof v !== 'number') s = "'" + s; return '"' + s.replace(/"/g, '""') + '"' }
+function cell(v: unknown) { let s = v === null || v === undefined ? '' : typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint' ? String(v) : JSON.stringify(v) ?? ''; if (/^[\s]*[=+@-]/.test(s) && typeof v !== 'number') s = "'" + s; return '"' + s.replace(/"/g, '""') + '"' }
 const m = (v: number | null) => v === null ? 'Not defined' : v.toFixed(2)
 const basis = (v: PillarVersion | null) => v ? `${v.provenance.state} · ${v.provenance.name} · saved ${new Date(v.provenance.savedAt).toLocaleString('en-GB')}` : 'No saved version for this scenario'
 
@@ -29,6 +30,7 @@ export default function ReportingStudio() {
     risk: include.risk && rv ? { provenance: rv.provenance, output: rv.output, memo: rv.memo, sources: rv.sources } : null,
     finance: include.finance && fv ? { provenance: fv.provenance, output: fv.output, memo: fv.memo, sources: fv.sources } : null }
 
+  const actions = ready ? queue(records,id).filter(x=>include[x.plan.pillar]) : []
   function csv() {
     const rows: unknown[][] = [['Report', title], ['Scenario', scenario?.name], ['Objective', scenario?.objective], ['Basis', report.basis], ['Notes', notes], [],
       ['KPI', 'Current', 'Target', 'Unit'], ...(scenario?.kpis || []).map(k => [k.name, k.current, k.target, k.unit]), []]
@@ -57,6 +59,13 @@ export default function ReportingStudio() {
       const ap = f?.appraisal
       if (ap) rows.push([], ['Investment (millions)', 'Outlay', 'NPV at ' + ap.discountRate + '%', 'IRR', 'Payback periods', 'Profitability index'], ...ap.projects.map(p => [p.name, m(p.outlay), m(p.npv), p.irr, m(p.payback) + (p.paybackRelapses ? ' then negative again' : ''), m(p.profitabilityIndex)]), ['Capital budget', m(ap.budget)], ['Chosen within budget', ap.chosen.join('; ') || 'None'], ['NPV of chosen', m(ap.totalNpv)])
       if (ap?.options?.length) rows.push([], ['Real option (millions)', 'Static NPV', 'Option value', 'Expanded NPV', 'Volatility % a period', 'Life periods', 'Result'], ...ap.options.map(o => [o.project + ': ' + o.kind.toLowerCase(), m(o.staticNpv), m(o.option), m(o.expandedNpv), o.volatility, o.life, o.reason ?? o.decision]))
+    }
+    if (actions.length) {
+      rows.push([],['Pillar','Source','Measure','Baseline','Target','Owner','Due','Intervention','Last reported','Status','Evidence'])
+      for (const {plan:p,due,closed} of actions) {
+        const last=p.reviews[p.reviews.length-1]
+        rows.push([p.pillar,p.source,p.metric,p.baseline,p.target,p.owner,due,last?.next||p.action,last?.actual??'',closed?'Reported met':last?'Retest':'Open',last?.evidence??''])
+      }
     }
     download('lumina-executive-report.csv', '\uFEFF' + rows.map(row => row.map(cell).join(',')).join('\r\n'), 'text/csv;charset=utf-8')
   }
@@ -117,6 +126,17 @@ export default function ReportingStudio() {
           {f.appraisal?.options?.length ? <><h4 className="mt-3 font-semibold">Real options (millions)</h4><table className="w-full text-sm mt-2 tabular-nums"><thead><tr className="text-left"><th>Option</th><th className="text-right">Static NPV</th><th className="text-right">Option value</th><th className="text-right">Expanded NPV</th><th className="pl-3">Result</th></tr></thead><tbody>{f.appraisal.options.map((o, k) => <tr key={k} className="border-t"><td className="py-1">{o.project}: {o.kind.toLowerCase()}</td><td className="text-right">{m(o.staticNpv)}</td><td className="text-right">{m(o.option)}</td><td className="text-right">{m(o.expandedNpv)}</td><td className="pl-3">{o.reason ?? o.decision}</td></tr>)}</tbody></table>
             <p className="mt-2 text-sm">Valued on a binomial lattice over the present value of each project's later cash flows. Volatility ({[...new Set(f.appraisal.options.map(o => o.volatility + '%'))].join(', ')} a period) and the other inputs are assumptions entered in Lumina F, not market estimates.</p></> : null}
           {fv?.memo && <p className="mt-2 whitespace-pre-wrap">{fv.memo}</p>}</> : <p>Not modelled</p>}</article>}
+      {actions.length>0&&<article className="mt-6"><h3 className="text-xl">Corrective actions</h3>
+        {actions.map(({record,plan:p,due,closed})=>{
+          const last=p.reviews[p.reviews.length-1]
+          return <div key={record.id} className="border-b py-3 break-words">
+            <h4>{p.pillar} / {p.metric} · {closed?'Reported met':last?'Retest':'Open'}</h4>
+            <p>{p.source} · {p.owner} · {due} · Baseline {p.baseline} → target {p.target}</p>
+            <p>{last?.next||p.action}</p>
+            {last&&<p>Reported {last.actual} on {last.at.slice(0,10)} · {last.evidence}</p>}
+          </div>
+        })}
+      </article>}
       <article className="mt-6"><h3 className="text-xl">Executive commentary</h3><p className="whitespace-pre-wrap">{notes || 'Not recorded'}</p></article>
     </div>
   </section>

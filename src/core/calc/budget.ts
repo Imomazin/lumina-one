@@ -110,7 +110,7 @@ export function readBudget(rows: Raw[][], scale: Scale): BudgetImport {
 
     if (seen.has(period)) { out.errors.push(`Row ${n}: period ${period} appears more than once.`); continue }
     seen.add(period); kinds.add(frequencyOf(period))
-    const row = { period, ...zero() } as BudgetRow
+    const row = { period, ...zero() }
     for (const k of lineKeys) {
       const i = col(fileColumns[k])
       if (i < 0) continue

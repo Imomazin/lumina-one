@@ -11,6 +11,6 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     setupFiles: ['./src/test/setup.ts'],
-    include: ['packages/**/*.test.ts', 'src/**/*.test.{ts,tsx}'],
+    include: ['tests/intelligence.test.js', 'packages/**/*.test.ts', 'src/**/*.test.{ts,tsx}'],
   },
 })

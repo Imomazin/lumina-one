@@ -1,3 +1,4 @@
+import {FollowUp} from './Corrections'
 import { scaleLabel } from '../core/calc/ledger'
 import Portfolio from './Portfolio'
 import { useState } from 'react'
@@ -86,6 +87,7 @@ export default function Overview() {
     </article>)}</div>
     <p className="text-xs text-slate-400">Figures come only from versions saved in each pillar for the active scenario. An approved version is used when one exists; otherwise the newest saved version is shown and marked as awaiting approval. Approve versions from the version panel inside each pillar.</p>
 
+    {ready && <FollowUp records={records} scenario={scenarioId}/>}
     <Panel title="Board decision brief">
       <p className="text-slate-300">{scenario?.objective || 'Select a scenario to establish the decision objective.'}</p>
       <div className="grid md:grid-cols-3 gap-4 mt-5">

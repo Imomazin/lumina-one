@@ -30,7 +30,7 @@ export function weightedScores(
   if (!(totalW > 0)) return invalid('criterion weights must sum to more than zero')
   for (const a of alternatives) for (const c of criteria) if (!Number.isFinite(a.values[c.id])) return invalid(`${a.id} has no finite value for ${c.id}`)
   const warnings: string[] = []
-  const rows = alternatives.map((a) => ({ alternativeId: a.id, normalised: {} as Record<string, number>, score: 0, rank: 0 }))
+  const rows: McdaRow[] = alternatives.map((a) => ({ alternativeId: a.id, normalised: {}, score: 0, rank: 0 }))
   for (const c of criteria) {
     const vals = alternatives.map((a) => a.values[c.id])
     const min = Math.min(...vals)

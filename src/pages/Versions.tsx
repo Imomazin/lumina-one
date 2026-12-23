@@ -1,3 +1,4 @@
+import {Corrections} from './Corrections'
 import {useState} from 'react'
 import {useWorkspaceRecords} from '../auth/useWorkspaceRecords'
 import {useOrganisation} from '../auth/OrganisationContext'
@@ -14,7 +15,9 @@ export default function Versions({pillar,scenario,onRestore}:{pillar:string;scen
  const target={pillar,workspace:scope,scenario}
  const label='Lumina '+pillar+' model v1'
  const {user}=useAuth()
- const states=new Map(pillarVersions(records,pillar as Pillar,scenario).versions.map(v=>[v.provenance.evidenceId,v.provenance.state]))
+ const parsed=pillarVersions(records,pillar as Pillar,scenario).versions
+ const approved=parsed.filter(v=>v.provenance.state==='Approved')
+ const states=new Map(parsed.map(v=>[v.provenance.evidenceId,v.provenance.state]))
  const versions=records.flatMap(r=>r.scenarioId===scenario?r.evidence.filter(x=>x.title===label).map(x=>({...x,name:r.name,dossier:r.id,state:states.get(x.id)??'Invalid'})):[]).sort((a,b)=>b.added.localeCompare(a.added))
  const version=versions.find(v=>v.id===selected)
  async function approve(){
@@ -34,7 +37,7 @@ export default function Versions({pillar,scenario,onRestore}:{pillar:string;scen
  if(ok)setName('')
  }catch{setStatus('Check model inputs and browser storage before saving.')}
  }
- return <details className="lp-versions"><summary>Save or restore · {versions.length} versions</summary>
+ return <><details className="lp-versions"><summary>Save or restore · {versions.length} versions</summary>
  <p>{cloud?organisation?'Shared with '+organisation.name:'Private account':'Saved on this device only'} · Includes inputs, notes and attached evidence. Each save creates a new dossier.</p>
  <div><label>Version name<input maxLength={110} value={name} onChange={e=>setName(e.target.value)}/></label>
  <button disabled={!ready||busy||!name.trim()||!canWrite} onClick={()=>void storeVersion()}>Save version</button></div>
@@ -45,4 +48,5 @@ export default function Versions({pillar,scenario,onRestore}:{pillar:string;scen
  <button disabled={!version||busy||!canWrite||version.state==='Approved'||version.state==='Invalid'} onClick={()=>void approve()}>Approve for ONE</button></div>}
  {status&&<p role="status">{status}</p>}{error&&<p role="alert">{error} <button onClick={()=>void refresh()}>Refresh</button></p>}
  </details>
+ {ready&&<Corrections records={records} scenario={scenario} pillar={pillar as Pillar} version={approved.length===1?approved[0]:undefined} save={save} disabled={busy||!canWrite||!!error} actor={user?.email||'Guest on this device'} organisation={organisation?.name||'Private workspace'}/>}</>
 }

@@ -44,11 +44,13 @@ describe('lattice', () => {
   })
 
   it('refuses inputs where the method does not apply', () => {
-    expect(valueOption(input({ value: -5 }))).toEqual({ reason: expect.stringMatching(/positive present value/) as unknown as string })
+    const expectedMatch: unknown = expect.stringMatching(/positive present value/)
+    expect(valueOption(input({ value: -5 }))).toEqual({ reason: expectedMatch })
     expect('reason' in valueOption(input({ kind: 'Expand', scale: 0 }))).toBe(true)
     expect('reason' in valueOption(input({ kind: 'Contract', scale: 120 }))).toBe(true)
     // a risk-free rate far above volatility over a long step breaks the lattice probabilities
-    expect(valueOption(input({ volatility: 1, riskFree: 50, life: 30 }), 2)).toEqual({ reason: expect.stringMatching(/no valid probabilities/) as unknown as string })
+    const expectedProbabilityError: unknown = expect.stringMatching(/no valid probabilities/)
+    expect(valueOption(input({ volatility: 1, riskFree: 50, life: 30 }), 2)).toEqual({ reason: expectedProbabilityError })
   })
 })
 
