@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { useStrategyStore } from './strategyStore'
+import { useStrategyStore, type StrategyScenario } from './strategyStore'
 
 export interface RiskExposure {
   category: string
@@ -36,7 +36,7 @@ interface RiskState {
 }
 
 // Risk derivation logic
-function deriveRiskProfile(strategyScenario: any): RiskProfile {
+export function deriveRiskProfile(strategyScenario: StrategyScenario): RiskProfile {
   const exposures: RiskExposure[] = []
 
   // Derive risk exposures from strategy assumptions
@@ -154,10 +154,11 @@ export const useRiskStore = create<RiskState>()((set, get) => ({
       return
     }
 
-    set({ isComputing: true })
+    set({ profile: null, isComputing: true })
 
     // Simulate computation delay
     setTimeout(() => {
+      if (useStrategyStore.getState().scenario !== strategyScenario) return
       const profile = deriveRiskProfile(strategyScenario)
       set({ profile, isComputing: false })
 
@@ -178,10 +179,14 @@ export const useRiskStore = create<RiskState>()((set, get) => ({
 }))
 
 // Auto-compute when strategy changes
-useStrategyStore.subscribe((state) => {
+useStrategyStore.subscribe((state, previous) => {
+  if (state.scenario === previous.scenario) return
   if (state.scenario) {
     useRiskStore.getState().computeRiskFromStrategy()
   } else {
     useRiskStore.getState().clearRisk()
   }
 })
+
+// Re-derive from a scenario restored by Zustand's synchronous persistence.
+if (useStrategyStore.getState().scenario) useRiskStore.getState().computeRiskFromStrategy()

@@ -30,8 +30,8 @@ export function getSpacing(key: keyof typeof tokens.spacing): string {
  * Generate gradient class names for consistent gradient usage
  */
 export const gradients = {
-  primary: 'bg-gradient-to-br from-blue-500 via-indigo-600 to-purple-700',
-  secondary: 'bg-gradient-to-br from-purple-500 via-indigo-600 to-blue-700',
+  primary: 'lumina-primary',
+  secondary: 'bg-lumina-700',
   success: 'bg-gradient-to-br from-emerald-500 via-green-600 to-lime-700',
   danger: 'bg-gradient-to-br from-red-500 via-rose-600 to-pink-700',
   warning: 'bg-gradient-to-br from-amber-500 via-orange-600 to-yellow-700',
@@ -39,7 +39,7 @@ export const gradients = {
 
   // Module-specific gradients
   strategy: 'bg-gradient-to-br from-blue-500 via-cyan-600 to-teal-700',
-  risk: 'bg-gradient-to-br from-purple-500 via-indigo-600 to-blue-700',
+  risk: 'bg-lumina-700',
   finance: 'bg-gradient-to-br from-emerald-500 via-green-600 to-lime-700',
 
   // Dark variants

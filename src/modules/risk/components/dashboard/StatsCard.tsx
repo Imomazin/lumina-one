@@ -44,11 +44,11 @@ export function StatsCard({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-6 shadow-card hover:shadow-card-hover transition-all duration-300">
+    <div className="lumina-panel rounded-md border border-slate-200 dark:border-slate-800 p-4 transition-colors duration-200">
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">{title}</p>
-          <p className="text-3xl font-display font-bold text-slate-900 dark:text-white">
+          <p className="text-3xl font-display font-medium tracking-tight text-slate-900 dark:text-white">
             {value}
           </p>
 
@@ -61,13 +61,13 @@ export function StatsCard({
                 {change ? `${Math.abs(change)}%` : '0%'}
               </span>
               {changeLabel && (
-                <span className="text-xs text-slate-400 dark:text-slate-500">{changeLabel}</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400">{changeLabel}</span>
               )}
             </div>
           )}
         </div>
 
-        <div className={`p-3 rounded-xl ${iconColors[iconColor]}`}>
+        <div className={`p-2 rounded-md ${iconColors[iconColor]}`}>
           <Icon className="w-6 h-6" />
         </div>
       </div>

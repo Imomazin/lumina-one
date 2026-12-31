@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { useStrategyStore } from './strategyStore'
-import { useRiskStore } from './riskStore'
+import { useStrategyStore, type StrategyScenario } from './strategyStore'
+import { useRiskStore, type RiskProfile } from './riskStore'
 
 // Year-by-year financial projection
 export interface YearProjection {
@@ -55,7 +55,7 @@ interface FinanceState {
 }
 
 // Finance derivation logic
-function deriveFinancialModel(strategyScenario: any, riskProfile: any): FinancialModel {
+export function deriveFinancialModel(strategyScenario: StrategyScenario, riskProfile: RiskProfile): FinancialModel {
   const implications: string[] = []
 
   // Derive pressure level from risk and time horizon
@@ -89,7 +89,7 @@ function deriveFinancialModel(strategyScenario: any, riskProfile: any): Financia
   }
 
   // Derive from specific risk categories
-  riskProfile.exposureCategories.forEach((exposure: any) => {
+  riskProfile.exposureCategories.forEach((exposure) => {
     if (exposure.category.includes('Market Entry')) {
       implications.push('Market entry costs should be front-loaded in financial model')
     }
@@ -176,15 +176,16 @@ export const useFinanceStore = create<FinanceState>()((set, get) => ({
     const strategyScenario = useStrategyStore.getState().scenario
     const riskProfile = useRiskStore.getState().profile
 
-    if (!strategyScenario || !riskProfile) {
+    if (!strategyScenario || !riskProfile || riskProfile.sourceScenarioId !== strategyScenario.id) {
       set({ model: null, isComputing: false })
       return
     }
 
-    set({ isComputing: true })
+    set({ model: null, isComputing: true })
 
     // Simulate computation delay
     setTimeout(() => {
+      if (useStrategyStore.getState().scenario !== strategyScenario || useRiskStore.getState().profile !== riskProfile) return
       const model = deriveFinancialModel(strategyScenario, riskProfile)
       set({ model, isComputing: false })
 
@@ -205,10 +206,13 @@ export const useFinanceStore = create<FinanceState>()((set, get) => ({
 }))
 
 // Auto-compute when risk changes
-useRiskStore.subscribe((state) => {
+useRiskStore.subscribe((state, previous) => {
+  if (state.profile === previous.profile) return
   if (state.profile) {
     useFinanceStore.getState().computeFinanceFromStrategyAndRisk()
   } else {
     useFinanceStore.getState().clearFinance()
   }
 })
+
+if (useRiskStore.getState().profile) useFinanceStore.getState().computeFinanceFromStrategyAndRisk()

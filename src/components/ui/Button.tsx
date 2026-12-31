@@ -24,13 +24,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      `inline-flex items-center justify-center gap-2 font-semibold rounded-lg transition-all ${focusRing}`
+      `inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-colors ${focusRing}`
 
     const variantStyles = {
-      primary: `${gradients.primary} text-white hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`,
-      secondary: `${gradients.secondary} text-white hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`,
-      success: `${gradients.success} text-white hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`,
-      danger: `${gradients.danger} text-white hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`,
+      primary: `${gradients.primary} disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`,
+      secondary: `${gradients.secondary} text-white hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`,
+      success: `${gradients.success} text-white hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`,
+      danger: `${gradients.danger} text-white hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100`,
       ghost: 'bg-transparent text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-50',
       outline:
         'bg-transparent border-2 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-blue-500 hover:text-blue-600 dark:hover:border-blue-500 dark:hover:text-blue-400 disabled:opacity-50',

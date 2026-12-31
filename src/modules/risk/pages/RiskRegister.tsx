@@ -1,263 +1,36 @@
-import { useState } from 'react';
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
-import { RiskBadge } from '../components/ui/Badge';
-import { sampleRisks } from '../lib/sampleData';
-import type { RiskCategory, RiskLevel } from '../types';
-import {
-  Plus,
-  Search,
-  Filter,
-  Download,
-  ArrowUpDown,
-  Edit2,
-  Trash2,
-  Eye,
-  Shield,
-  Zap,
-  DollarSign,
-  Scale,
-  Cpu,
-  Building,
-  Leaf,
-  Users,
-} from 'lucide-react';
-
-const categoryIcons: Record<RiskCategory, React.ElementType> = {
-  operational: Zap,
-  financial: DollarSign,
-  strategic: Shield,
-  compliance: Scale,
-  technology: Cpu,
-  reputational: Building,
-  environmental: Leaf,
-  'human-capital': Users,
-};
-
-const categoryLabels: Record<RiskCategory, string> = {
-  operational: 'Operational',
-  financial: 'Financial',
-  strategic: 'Strategic',
-  compliance: 'Compliance',
-  technology: 'Technology',
-  reputational: 'Reputational',
-  environmental: 'Environmental',
-  'human-capital': 'Human Capital',
-};
-
-export function RiskRegister() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<RiskCategory | 'all'>('all');
-  const [selectedLevel, setSelectedLevel] = useState<RiskLevel | 'all'>('all');
-  const [sortBy, setSortBy] = useState<'score' | 'date' | 'title'>('score');
-
-  const filteredRisks = sampleRisks
-    .filter((risk) => {
-      const matchesSearch =
-        risk.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        risk.description.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory = selectedCategory === 'all' || risk.category === selectedCategory;
-      const matchesLevel = selectedLevel === 'all' || risk.level === selectedLevel;
-      return matchesSearch && matchesCategory && matchesLevel;
-    })
-    .sort((a, b) => {
-      if (sortBy === 'score') return b.probability * b.impact - a.probability * a.impact;
-      if (sortBy === 'date') return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
-      return a.title.localeCompare(b.title);
-    });
-
-  return (
-    <>
-      {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
-        {/* Search */}
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search risks..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white
-                     text-sm text-slate-900 placeholder-slate-400
-                     focus:outline-none focus:ring-2 focus:ring-lumina-500/20 focus:border-lumina-500"
-          />
-        </div>
-
-        {/* Filters */}
-        <div className="flex gap-2">
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value as RiskCategory | 'all')}
-            className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700
-                     focus:outline-none focus:ring-2 focus:ring-lumina-500/20 focus:border-lumina-500"
-          >
-            <option value="all">All Categories</option>
-            {Object.entries(categoryLabels).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-
-          <select
-            value={selectedLevel}
-            onChange={(e) => setSelectedLevel(e.target.value as RiskLevel | 'all')}
-            className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700
-                     focus:outline-none focus:ring-2 focus:ring-lumina-500/20 focus:border-lumina-500"
-          >
-            <option value="all">All Levels</option>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-            <option value="critical">Critical</option>
-          </select>
-
-          <Button variant="secondary" size="md">
-            <Filter className="w-4 h-4" />
-            More Filters
-          </Button>
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-2">
-          <Button variant="secondary" size="md">
-            <Download className="w-4 h-4" />
-            Export
-          </Button>
-          <Button variant="primary" size="md">
-            <Plus className="w-4 h-4" />
-            Add Risk
-          </Button>
-        </div>
-      </div>
-
-      {/* Results count */}
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-slate-500">
-          Showing <span className="font-medium text-slate-700">{filteredRisks.length}</span> of{' '}
-          <span className="font-medium text-slate-700">{sampleRisks.length}</span> risks
-        </p>
-        <button
-          onClick={() => setSortBy(sortBy === 'score' ? 'date' : sortBy === 'date' ? 'title' : 'score')}
-          className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700"
-        >
-          <ArrowUpDown className="w-4 h-4" />
-          Sort by: {sortBy === 'score' ? 'Risk Score' : sortBy === 'date' ? 'Last Updated' : 'Title'}
-        </button>
-      </div>
-
-      {/* Risk Table */}
-      <Card padding="none" className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200">
-                <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Risk
-                </th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Category
-                </th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Level
-                </th>
-                <th className="text-center py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Score
-                </th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Owner
-                </th>
-                <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredRisks.map((risk) => {
-                const CategoryIcon = categoryIcons[risk.category];
-                const score = risk.probability * risk.impact;
-                return (
-                  <tr key={risk.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-4 px-4">
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-slate-100 text-slate-600">
-                          <CategoryIcon className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <p className="font-medium text-slate-900">{risk.title}</p>
-                          <p className="text-sm text-slate-500 line-clamp-1 max-w-md">
-                            {risk.description}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-4 px-4">
-                      <span className="text-sm text-slate-600 capitalize">
-                        {risk.category.replace('-', ' ')}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4">
-                      <RiskBadge level={risk.level} />
-                    </td>
-                    <td className="py-4 px-4 text-center">
-                      <span className={`text-lg font-bold ${
-                        score >= 15 ? 'text-red-600' :
-                        score >= 8 ? 'text-amber-600' :
-                        score >= 4 ? 'text-yellow-600' : 'text-emerald-600'
-                      }`}>
-                        {score}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4">
-                      <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full capitalize ${
-                        risk.status === 'resolved' ? 'bg-emerald-50 text-emerald-700' :
-                        risk.status === 'mitigating' ? 'bg-blue-50 text-blue-700' :
-                        risk.status === 'assessing' ? 'bg-amber-50 text-amber-700' :
-                        risk.status === 'accepted' ? 'bg-slate-100 text-slate-600' :
-                        'bg-red-50 text-red-700'
-                      }`}>
-                        {risk.status}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4">
-                      <span className="text-sm text-slate-600">{risk.owner || '—'}</span>
-                    </td>
-                    <td className="py-4 px-4">
-                      <div className="flex items-center justify-end gap-1">
-                        <button className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-                        <button className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        {filteredRisks.length === 0 && (
-          <div className="py-12 text-center">
-            <Shield className="w-12 h-12 text-slate-200 mx-auto mb-3" />
-            <p className="text-slate-500">No risks match your filters</p>
-            <Button variant="ghost" size="sm" className="mt-2" onClick={() => {
-              setSearchQuery('');
-              setSelectedCategory('all');
-              setSelectedLevel('all');
-            }}>
-              Clear filters
-            </Button>
-          </div>
-        )}
-      </Card>
-    </>
-  );
+import {useMemo,useState} from 'react'
+import {Link} from 'react-router-dom'
+import {Plus,Download,Search,ArrowUpRight,Edit2,Trash2,ShieldCheck,X} from 'lucide-react'
+import {create} from 'zustand'
+import {persist} from 'zustand/middleware'
+import {useDecisionState} from '../../../components/DecisionFlow'
+import {RiskBadge} from '../components/ui/Badge'
+import {sampleRisks} from '../lib/sampleData'
+import type {Risk,RiskCategory,RiskLevel} from '../types'
+import {csvCell,downloadFile} from '../../../core/intelligence/workbench'
+const categories:RiskCategory[]=['operational','financial','strategic','compliance','technology','reputational','environmental','human-capital']
+type LocalRisk=Risk&{scenarioId:string}
+type RegisterState={items:LocalRisk[];save:(r:LocalRisk)=>void;remove:(id:string)=>void}
+const useRegister=create<RegisterState>()(persist(set=>({items:[],save:r=>set(s=>({items:s.items.some(i=>i.id===r.id)?s.items.map(i=>i.id===r.id?r:i):[r,...s.items]})),remove:id=>set(s=>({items:s.items.filter(i=>i.id!==id)}))}),{name:'lumina-local-risk-register-v1'}))
+const level=(score:number):RiskLevel=>score>=16?'critical':score>=12?'high':score>=6?'medium':'low'
+const makeForm=()=>({title:'',description:'',category:'operational' as RiskCategory,probability:3,impact:3,status:'identified' as Risk['status'],owner:''})
+export function RiskRegister(){
+ const {scenario}=useDecisionState()
+ const items=useRegister(s=>s.items),save=useRegister(s=>s.save),remove=useRegister(s=>s.remove)
+ const [view,setView]=useState<'workspace'|'example'>('workspace')
+ const [query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[sort,setSort]=useState('score')
+ const [editing,setEditing]=useState<string|null>(null),[draft,setDraft]=useState(makeForm),[message,setMessage]=useState(''),[confirmDelete,setConfirmDelete]=useState<string|null>(null)
+ const data=view==='example'?sampleRisks:items.filter(r=>r.scenarioId===scenario?.id)
+ const records=useMemo(()=>data.filter(r=>(r.title+' '+r.description+' '+(r.owner||'')).toLowerCase().includes(query.toLowerCase())&&(filter==='all'||r.level===filter)).sort((a,b)=>sort==='score'?b.probability*b.impact-a.probability*a.impact:a.title.localeCompare(b.title)),[data,query,filter,sort])
+ const start=(r?:Risk)=>{setDraft(r?{title:r.title,description:r.description,category:r.category,probability:r.probability,impact:r.impact,status:r.status,owner:r.owner||''}:makeForm());setEditing(r?.id||'new');setMessage('')}
+ const submit=(e:React.FormEvent)=>{e.preventDefault();if(!scenario||!editing||!draft.title.trim()||!draft.description.trim())return;const now=new Date().toISOString();const found=items.find(r=>r.id===editing);save({...draft,title:draft.title.trim(),description:draft.description.trim(),id:editing==='new'?crypto.randomUUID():editing,level:level(draft.probability*draft.impact),scenarioId:scenario.id,createdAt:found?.createdAt||now,updatedAt:now});setMessage('Risk saved to the local scenario register.');setEditing(null)}
+ const exportRows=()=>downloadFile('lumina-'+(view==='example'?'example':'scenario')+'-register.csv',[['Title','Description','Category','Level','Likelihood','Impact','Score','Status','Owner'],...records.map(r=>[r.title,r.description,r.category,r.level,r.probability,r.impact,r.probability*r.impact,r.status,r.owner||''])].map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv;charset=utf-8')
+ return <><div className="register-switch"><div><button className={view==='workspace'?'active':''} onClick={()=>{setView('workspace');setEditing(null)}}>Scenario register</button><button className={view==='example'?'active':''} onClick={()=>{setView('example');setEditing(null)}}>Example portfolio</button></div><span>{view==='example'?'Read-only sample records':scenario?.name||'No active scenario'}</span></div>
+ <div className="metric-strip mb-5"><div><span>Records</span><strong>{data.length}</strong><small>{view==='example'?'Example dataset':'Local to active scenario'}</small></div><div><span>High / critical</span><strong>{data.filter(r=>r.level==='high'||r.level==='critical').length}</strong><small>Based on each record</small></div><div><span>Under mitigation</span><strong>{data.filter(r=>r.status==='mitigating').length}</strong><small>Manual status</small></div><div><span>Resolved</span><strong>{data.filter(r=>r.status==='resolved').length}</strong><small>Manual status</small></div></div>
+ <section className="work-panel register-main"><div className="panel-heading"><div><h2>{view==='example'?'Illustrative risk portfolio':'Scenario risk register'}</h2><p>{view==='example'?'Existing demonstration dataset': 'Record, assign and track independently assessed risks. Separate from heuristic model exposures.'}</p></div><div className="register-actions"><button className="outline-button" disabled={!records.length} onClick={exportRows}><Download size={16}/> CSV</button>{view==='workspace'&&<button className="gold-button" disabled={!scenario} onClick={()=>start()}><Plus size={16}/> Add risk</button>}</div></div>
+ <div className="register-filters"><label><Search size={16}/><input aria-label="Search risk records" placeholder="Search risks, descriptions or owners" value={query} onChange={e=>setQuery(e.target.value)}/></label><select aria-label="Filter risk level" value={filter} onChange={e=>setFilter(e.target.value)}>{['all','low','medium','high','critical'].map(l=><option key={l} value={l}>{l==='all'?'All levels':l}</option>)}</select><select aria-label="Sort risks" value={sort} onChange={e=>setSort(e.target.value)}><option value="score">Highest score</option><option value="title">By title</option></select></div>
+ {message&&<p className="integration-feedback" role="status">{message}</p>}
+ {editing&&<form className="register-editor" onSubmit={submit}><div className="panel-heading"><h3>{editing==='new'?'New risk':'Edit risk'}</h3><button type="button" className="icon-button" aria-label="Close editor" onClick={()=>setEditing(null)}><X size={18}/></button></div><label>Risk title<input required maxLength={150} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label><label>Description<textarea required maxLength={1500} rows={3} value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})}/></label><div className="register-fields"><label>Category<select aria-label="Risk category" value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value as RiskCategory})}>{categories.map(c=><option key={c}>{c}</option>)}</select></label><label>Status<select aria-label="Risk status" value={draft.status} onChange={e=>setDraft({...draft,status:e.target.value as Risk['status']})}>{['identified','assessing','mitigating','resolved','accepted'].map(s=><option key={s}>{s}</option>)}</select></label><label>Likelihood (1–5)<input type="number" required min={1} max={5} value={draft.probability} onChange={e=>setDraft({...draft,probability:+e.target.value})}/></label><label>Impact (1–5)<input type="number" required min={1} max={5} value={draft.impact} onChange={e=>setDraft({...draft,impact:+e.target.value})}/></label></div><label>Owner<input maxLength={100} value={draft.owner} onChange={e=>setDraft({...draft,owner:e.target.value})}/></label><div className="register-actions"><RiskBadge level={level(draft.probability*draft.impact)}/><button type="submit" className="gold-button">Save risk</button></div></form>}
+ {records.length?<div className="table-scroll"><table className="data-table register-table"><thead><tr><th>Risk / category</th><th>Severity</th><th>Score</th><th>Status</th><th>Owner</th>{view==='workspace'&&<th>Manage</th>}</tr></thead><tbody>{records.map(r=><tr key={r.id}><td><strong>{r.title}</strong><small>{r.category.replace('-',' ')} · {r.description}</small></td><td><RiskBadge level={r.level}/></td><td><strong>{r.probability*r.impact}</strong><small>{r.probability} × {r.impact}</small></td><td className="capitalize">{r.status}</td><td>{r.owner||'—'}</td>{view==='workspace'&&<td><div className="register-row-actions"><button className="icon-button" aria-label={'Edit '+r.title} onClick={()=>start(r)}><Edit2 size={16}/></button><button className="icon-button" aria-label={'Delete '+r.title} onClick={()=>setConfirmDelete(r.id)}><Trash2 size={16}/></button>{confirmDelete===r.id&&<div className="register-delete"><span>Remove this local record?</span><button className="outline-button" onClick={()=>{remove(r.id);setConfirmDelete(null);setMessage('Local risk removed.')}}>Remove</button><button className="outline-button" onClick={()=>setConfirmDelete(null)}>Cancel</button></div>}</div></td>}</tr>)}</tbody></table></div>:<div className="register-empty"><ShieldCheck size={33}/><h3>{data.length?'No matching risks':'No risk records yet'}</h3><p>{scenario?'Create a record using your assessed risk, or inspect the example portfolio.':'Define a strategy before recording risks.'}</p>{!scenario&&<Link to="/app/strategy" className="text-link">Define strategy <ArrowUpRight size={16}/></Link>}</div>}
+ </section><p className="muted-note">Scenario register records are stored in this browser only. They do not overwrite the model’s rule-based risk exposure.</p></>
 }

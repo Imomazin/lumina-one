@@ -18,12 +18,12 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     ref
   ) => {
     const baseStyles =
-      'bg-white dark:bg-slate-900 rounded-2xl transition-all duration-300';
+      'lumina-panel rounded-md transition-colors duration-200';
 
     const variants = {
-      default: 'shadow-card border border-slate-100 dark:border-slate-800 hover:shadow-card-hover',
-      bordered: 'border-2 border-slate-200 dark:border-slate-700',
-      elevated: 'shadow-lg hover:shadow-xl',
+      default: 'border border-gray-200 dark:border-gray-800',
+      bordered: 'border border-gray-200 dark:border-gray-700',
+      elevated: 'border border-gray-200 dark:border-gray-800',
     };
 
     const paddings = {

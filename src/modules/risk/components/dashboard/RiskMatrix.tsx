@@ -32,7 +32,7 @@ export function RiskMatrix({ risks }: RiskMatrixProps) {
       </CardHeader>
 
       <div className="px-6 pb-6">
-        <div className="relative">
+        <div className="relative risk-matrix-content">
           {/* Y-axis label */}
           <div className="absolute -left-2 top-1/2 -translate-y-1/2 -rotate-90 text-xs font-medium text-slate-400 dark:text-slate-500 whitespace-nowrap">
             Probability
@@ -48,8 +48,8 @@ export function RiskMatrix({ risks }: RiskMatrixProps) {
                     <div
                       key={`${prob}-${impact}`}
                       className={`
-                        aspect-square rounded-lg ${getCellColor(prob, impact)}
-                        flex items-center justify-center cursor-pointer
+                        aspect-square rounded-sm ${getCellColor(prob, impact)}
+                        flex items-center justify-center cursor-default
                         transition-colors duration-200 relative group
                       `}
                       title={
@@ -100,7 +100,7 @@ export function RiskMatrix({ risks }: RiskMatrixProps) {
         </div>
 
         {/* Legend */}
-        <div className="flex items-center justify-center gap-4 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-center gap-4 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-1.5">
             <div className="w-3 h-3 rounded bg-emerald-200 dark:bg-emerald-700" />
             <span className="text-xs text-slate-500 dark:text-slate-400">Low</span>

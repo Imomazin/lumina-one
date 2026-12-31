@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import {
@@ -106,7 +107,7 @@ const initialMessages: Message[] = [
   {
     id: '1',
     role: 'assistant',
-    content: `Hello! I'm **Lumina R AI Risk Advisor**, your intelligent partner for risk management. I'm trained on industry best practices, regulatory frameworks, and your organization's risk data.
+    content: `Hello! I'm the **Lumina Risk Coach demonstration**. I provide example, rule-based risk guidance using the illustrative portfolio; I do not access your organisation's live data.
 
 **What I can help you with:**
 
@@ -130,7 +131,8 @@ How can I assist you today?`,
 
 export function AICoach() {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
-  const [input, setInput] = useState('');
+  const [searchParams] = useSearchParams();
+  const [input, setInput] = useState(() => searchParams.get('prompt') || '');
   const [isTyping, setIsTyping] = useState(false);
   const [activeTab, setActiveTab] = useState<'chat' | 'insights' | 'history'>('chat');
   const messagesEndRef = useRef<HTMLDivElement>(null);

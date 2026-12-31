@@ -3,12 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lumina One</title>
+    <title>Lumina One — Decision Intelligence</title>
+    <meta name="theme-color" content="#080807"/>
+    <meta name="description" content="Connect strategic decisions, risk exposure and financial implications in one intelligence workspace."/>
     <script>
       // Dark mode boot logic - runs before React to prevent flash
       (function() {
-        const theme = localStorage.getItem('theme') || 'dark';
-        if (theme === 'dark') {
+        const theme = localStorage.getItem('theme') || localStorage.getItem('lumina_r_theme') || 'black';
+        if (theme === 'dark' || theme === 'black' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.add('dark');
         }
       })();

@@ -16,7 +16,7 @@ interface CardProps {
  */
 export function Card({ children, className = '' }: CardProps) {
   return (
-    <div className={`rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm p-6 ${className}`}>
+    <div className={`lumina-panel rounded-md border border-gray-200 dark:border-gray-800 p-5 ${className}`}>
       {children}
     </div>
   )

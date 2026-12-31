@@ -1,4 +1,5 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation, Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 // Protected pages
@@ -15,9 +16,14 @@ import { Admin } from './pages/Admin';
 import { DataAnalysis } from './pages/DataAnalysis';
 import { APIGateway } from './pages/APIGateway';
 
+const riskHeadings: Record<string, string> = { register: 'Risk register', alerts: 'Alerts', analytics: 'Analytics', reports: 'Reports', 'ai-coach': 'Risk coach', frameworks: 'Risk frameworks', team: 'Team', settings: 'Settings', admin: 'Administration', 'data-analysis': 'Data analysis', 'api-gateway': 'API gateway' };
 export function RiskRoutes() {
+  const { pathname } = useLocation();
+  const section = pathname.split('/')[3] || '';
   return (
-    <Routes>
+    <div className="work-page work-page-wide risk-workspace">
+      <div className="page-heading"><div><p className="section-label">Risk intelligence</p><h1>{riskHeadings[section] || 'Risk'}</h1><p>{section === 'ai-coach' ? 'Rule-based example guidance; no connected AI service.' : section === 'register' ? 'Manage locally recorded risks for your active scenario, or inspect the sample register.' : section === 'alerts' || section === 'analytics' || section === 'reports' ? 'Illustrative risk records and analysis.' : section ? 'Specialist risk management workspace.' : 'Inspect strategic exposure, indicators and risk assessment tools.'}</p></div><Link className="outline-button" to="/app/control-plane">Control plane <ArrowUpRight size={18}/></Link></div>
+      <Routes>
       {/* All routes are relative to /risk */}
       <Route
         path="/"
@@ -115,6 +121,7 @@ export function RiskRoutes() {
           </ProtectedRoute>
         }
       />
-    </Routes>
+      </Routes>
+    </div>
   );
 }
