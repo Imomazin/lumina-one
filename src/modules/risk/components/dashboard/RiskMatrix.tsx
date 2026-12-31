@@ -1,3 +1,4 @@
+import {riskLevelForScore} from '../../lib/scoring';
 import { Card, CardHeader, CardTitle } from '../ui/Card';
 
 interface RiskPoint {
@@ -13,10 +14,10 @@ interface RiskMatrixProps {
 
 export function RiskMatrix({ risks }: RiskMatrixProps) {
   const getCellColor = (prob: number, impact: number) => {
-    const score = prob * impact;
-    if (score >= 15) return 'bg-red-100 dark:bg-red-900/40 hover:bg-red-200 dark:hover:bg-red-900/60';
-    if (score >= 8) return 'bg-amber-100 dark:bg-amber-900/40 hover:bg-amber-200 dark:hover:bg-amber-900/60';
-    if (score >= 4) return 'bg-yellow-100 dark:bg-yellow-900/40 hover:bg-yellow-200 dark:hover:bg-yellow-900/60';
+    const severity = riskLevelForScore(prob * impact);
+    if (severity === 'critical') return 'bg-red-100 dark:bg-red-900/40 hover:bg-red-200 dark:hover:bg-red-900/60';
+    if (severity === 'high') return 'bg-amber-100 dark:bg-amber-900/40 hover:bg-amber-200 dark:hover:bg-amber-900/60';
+    if (severity === 'medium') return 'bg-yellow-100 dark:bg-yellow-900/40 hover:bg-yellow-200 dark:hover:bg-yellow-900/60';
     return 'bg-emerald-100 dark:bg-emerald-900/40 hover:bg-emerald-200 dark:hover:bg-emerald-900/60';
   };
 

@@ -1314,19 +1314,19 @@ export function Dashboard() {
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded bg-emerald-200 dark:bg-emerald-700" />
-                      <span className="text-sm text-slate-600 dark:text-slate-400">Low (1-4)</span>
+                      <span className="text-sm text-slate-600 dark:text-slate-400">Low (1-5)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded bg-yellow-200 dark:bg-yellow-700" />
-                      <span className="text-sm text-slate-600 dark:text-slate-400">Medium (5-9)</span>
+                      <span className="text-sm text-slate-600 dark:text-slate-400">Medium (6-11)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded bg-amber-200 dark:bg-amber-700" />
-                      <span className="text-sm text-slate-600 dark:text-slate-400">High (10-14)</span>
+                      <span className="text-sm text-slate-600 dark:text-slate-400">High (12-15)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded bg-red-200 dark:bg-red-700" />
-                      <span className="text-sm text-slate-600 dark:text-slate-400">Critical (15-25)</span>
+                      <span className="text-sm text-slate-600 dark:text-slate-400">Critical (16-25)</span>
                     </div>
                   </div>
                 </div>

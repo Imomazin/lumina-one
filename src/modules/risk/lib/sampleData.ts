@@ -1,13 +1,14 @@
 import type { Risk, RiskStats } from '../types';
 
-export const sampleRisks: Risk[] = [
+import {riskLevelForScore} from './scoring.ts';
+
+const illustrativeRisks: Omit<Risk,'level'>[] = [
   {
     id: '1',
     title: 'Supply Chain Disruption',
     description:
       'Potential delays or interruptions in key supplier deliveries affecting production timelines and customer commitments.',
     category: 'operational',
-    level: 'high',
     probability: 4,
     impact: 5,
     status: 'mitigating',
@@ -22,7 +23,6 @@ export const sampleRisks: Risk[] = [
     description:
       'Risk of unauthorized access to sensitive customer data and proprietary business information through system vulnerabilities.',
     category: 'technology',
-    level: 'critical',
     probability: 3,
     impact: 5,
     status: 'mitigating',
@@ -37,7 +37,6 @@ export const sampleRisks: Risk[] = [
     description:
       'Potential non-compliance with new industry regulations taking effect Q1 next year requiring updated processes.',
     category: 'compliance',
-    level: 'medium',
     probability: 3,
     impact: 4,
     status: 'assessing',
@@ -52,7 +51,6 @@ export const sampleRisks: Risk[] = [
     description:
       'Risk of losing critical technical knowledge if senior engineers leave without proper knowledge transfer.',
     category: 'human-capital',
-    level: 'medium',
     probability: 3,
     impact: 3,
     status: 'identified',
@@ -67,7 +65,6 @@ export const sampleRisks: Risk[] = [
     description:
       'Exposure to foreign exchange fluctuations affecting international revenue and supplier payments.',
     category: 'financial',
-    level: 'low',
     probability: 2,
     impact: 3,
     status: 'accepted',
@@ -81,7 +78,6 @@ export const sampleRisks: Risk[] = [
     description:
       'Competitive pressure from new market entrants offering similar services at lower price points.',
     category: 'strategic',
-    level: 'high',
     probability: 4,
     impact: 4,
     status: 'assessing',
@@ -96,7 +92,6 @@ export const sampleRisks: Risk[] = [
     description:
       'New sustainability requirements may require significant operational changes and investments.',
     category: 'environmental',
-    level: 'low',
     probability: 2,
     impact: 2,
     status: 'identified',
@@ -110,7 +105,6 @@ export const sampleRisks: Risk[] = [
     description:
       'Potential negative publicity from customer complaints or incidents going viral on social platforms.',
     category: 'reputational',
-    level: 'medium',
     probability: 3,
     impact: 4,
     status: 'mitigating',
@@ -120,6 +114,8 @@ export const sampleRisks: Risk[] = [
     updatedAt: '2025-12-13',
   },
 ];
+
+export const sampleRisks: Risk[] = illustrativeRisks.map(r=>({...r,level:riskLevelForScore(r.probability*r.impact)}));
 
 export const riskStats: RiskStats = {
   total: sampleRisks.length,
