@@ -1,231 +1,50 @@
-import { Card, CardHeader, CardTitle } from '../components/ui/Card';
+import { useMemo, useState } from 'react';
+import { Download, Filter } from 'lucide-react';
+import { sampleRisks } from '../lib/sampleData';
 import { Button } from '../components/ui/Button';
-import { sampleRisks, riskStats } from '../lib/sampleData';
-import {
-  TrendingUp,
-  TrendingDown,
-  BarChart3,
-  PieChart,
-  Download,
-  RefreshCw,
-} from 'lucide-react';
+
+const levels = ['low', 'medium', 'high', 'critical'] as const;
+const colors = { low: '#76a98c', medium: '#d4b271', high: '#d68c56', critical: '#ce6965' };
+const label = (s: string) => s.replace(/-/g, ' ');
+const score = (r: typeof sampleRisks[number]) => r.probability * r.impact;
 
 export function Analytics() {
-  const totalScore = sampleRisks.reduce((sum, r) => sum + r.probability * r.impact, 0);
-  const avgScore = (totalScore / sampleRisks.length).toFixed(1);
-
-  return (
-    <>
-      {/* Time Period Selector */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2 bg-slate-100 rounded-xl p-1">
-          {['7D', '30D', '90D', '1Y', 'All'].map((period) => (
-            <button
-              key={period}
-              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                period === '30D'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {period}
-            </button>
-          ))}
+  const [filter, setFilter] = useState('all');
+  const records = useMemo(() => sampleRisks.filter(r => filter === 'all' || r.level === filter).sort((a, b) => score(b) - score(a)), [filter]);
+  const total = records.reduce((sum, r) => sum + score(r), 0);
+  const average = records.length ? (total / records.length).toFixed(1) : '—';
+  const mitigating = records.filter(r => r.status === 'mitigating').length;
+  const resolved = records.filter(r => r.status === 'resolved').length;
+  const categories = [...new Set(records.map(r => r.category))].map(name => ({name, count: records.filter(r => r.category === name).length}));
+  const exportRecords = () => {
+    const csv = ['Title,Category,Level,Probability,Impact,Score,Status', ...records.map(r => [r.title, r.category, r.level, r.probability, r.impact, score(r), r.status].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','))].join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a'); link.href = url; link.download = 'lumina-illustrative-risk-analytics.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  return <>
+    <div className="risk-analytics-toolbar">
+      <div><span className="section-label">Illustrative dataset</span><p>{records.length} of {sampleRisks.length} example records · Probability × impact, maximum 25 per record</p></div>
+      <div className="risk-analytics-actions"><label className="risk-filter"><Filter size={15}/><select aria-label="Filter risk severity" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">All severities</option>{levels.map(l => <option key={l} value={l}>{l.charAt(0).toUpperCase() + l.slice(1)}</option>)}</select></label><Button variant="secondary" size="sm" onClick={exportRecords}><Download size={15}/> Export CSV</Button></div>
+    </div>
+    <div className="metric-strip mb-5">
+      <div><span>Aggregate score</span><strong>{total}</strong><small>Across selected risks</small></div>
+      <div><span>Average score</span><strong>{average}</strong><small>Out of 25</small></div>
+      <div><span>Under mitigation</span><strong>{mitigating}</strong><small>{records.length ? Math.round(mitigating / records.length * 100) : 0}% of selected risks</small></div>
+      <div><span>Resolved</span><strong>{resolved}</strong><small>Selected records</small></div>
+    </div>
+    <div className="risk-analytics-grid">
+      <section className="work-panel">
+        <div className="panel-heading"><div><h2>Exposure by risk</h2><p>Ranked by probability × impact</p></div><span className="section-label">0–25</span></div>
+        <div className="risk-analytics-series">{records.map(r => <div key={r.id} className="risk-analytics-record"><div><span>{r.title}</span><strong>{score(r)}<small> / 25</small></strong></div><div className="risk-analytics-track"><i style={{width: `${score(r)/25*100}%`, background: colors[r.level]}}/></div><small className="capitalize" style={{color: 'var(--muted)'}}>{label(r.category)} · {r.level}</small></div>)}</div>
+      </section>
+      <section className="work-panel">
+        <div className="panel-heading"><div><h2>Risk composition</h2><p>Record distribution by category</p></div></div>
+        <div className="risk-composition">
+          <div className="risk-composition-ring" style={{background: `conic-gradient(${categories.map((c, i) => { const start = categories.slice(0,i).reduce((n,x) => n+x.count,0)/records.length*100; const end = start+c.count/records.length*100; return `${['var(--gold-fill)', '#9b8766', '#817155', '#c0a57c', '#71664f', '#ab9576', '#94826e', '#594c38'][i%8]} ${start}% ${end}%`; }).join(',')})`}}><div><strong>{records.length}</strong><span>Records</span></div></div>
+          <div className="risk-category-list">{categories.map((c,i) => <div key={c.name}><i style={{background: ['var(--gold-fill)', '#9b8766', '#817155', '#c0a57c', '#71664f', '#ab9576', '#94826e', '#594c38'][i%8]}}/><span className="capitalize">{label(c.name)}</span><strong>{c.count}</strong></div>)}</div>
         </div>
-
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm">
-            <RefreshCw className="w-4 h-4" />
-            Refresh
-          </Button>
-          <Button variant="secondary" size="sm">
-            <Download className="w-4 h-4" />
-            Export Report
-          </Button>
-        </div>
-      </div>
-
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <Card padding="md">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500 mb-1">Total Risk Score</p>
-              <p className="text-3xl font-bold text-slate-900">{totalScore}</p>
-            </div>
-            <div className="flex items-center gap-1 text-red-500 text-sm">
-              <TrendingUp className="w-4 h-4" />
-              +12%
-            </div>
-          </div>
-          <div className="mt-3 h-1 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full w-3/4 bg-gradient-to-r from-lumina-500 to-lumina-600 rounded-full" />
-          </div>
-        </Card>
-
-        <Card padding="md">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500 mb-1">Average Risk Score</p>
-              <p className="text-3xl font-bold text-slate-900">{avgScore}</p>
-            </div>
-            <div className="flex items-center gap-1 text-emerald-500 text-sm">
-              <TrendingDown className="w-4 h-4" />
-              -5%
-            </div>
-          </div>
-          <div className="mt-3 h-1 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full w-1/2 bg-gradient-to-r from-amber-500 to-amber-600 rounded-full" />
-          </div>
-        </Card>
-
-        <Card padding="md">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500 mb-1">Mitigation Rate</p>
-              <p className="text-3xl font-bold text-slate-900">67%</p>
-            </div>
-            <div className="flex items-center gap-1 text-emerald-500 text-sm">
-              <TrendingUp className="w-4 h-4" />
-              +8%
-            </div>
-          </div>
-          <div className="mt-3 h-1 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full w-2/3 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full" />
-          </div>
-        </Card>
-
-        <Card padding="md">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500 mb-1">Risks Resolved</p>
-              <p className="text-3xl font-bold text-slate-900">24</p>
-            </div>
-            <div className="flex items-center gap-1 text-emerald-500 text-sm">
-              <TrendingUp className="w-4 h-4" />
-              +15%
-            </div>
-          </div>
-          <div className="mt-3 h-1 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full w-4/5 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full" />
-          </div>
-        </Card>
-      </div>
-
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        {/* Risk Trend Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Risk Score Trend</CardTitle>
-            <BarChart3 className="w-5 h-5 text-slate-400" />
-          </CardHeader>
-          <div className="h-64 flex items-end justify-between gap-2 px-4">
-            {[65, 72, 58, 80, 75, 68, 82, 70, 65, 78, 72, 68].map((value, i) => (
-              <div key={i} className="flex-1 flex flex-col items-center gap-2">
-                <div
-                  className="w-full bg-gradient-to-t from-lumina-600 to-lumina-400 rounded-t-lg transition-all hover:from-lumina-700 hover:to-lumina-500"
-                  style={{ height: `${value}%` }}
-                />
-                <span className="text-[10px] text-slate-400">
-                  {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i]}
-                </span>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        {/* Risk by Category */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Risk Distribution</CardTitle>
-            <PieChart className="w-5 h-5 text-slate-400" />
-          </CardHeader>
-          <div className="flex items-center justify-center gap-8">
-            {/* Simple Donut Visualization */}
-            <div className="relative w-48 h-48">
-              <svg viewBox="0 0 100 100" className="transform -rotate-90">
-                {(() => {
-                  const categories = Object.entries(riskStats.byCategory).filter(([, v]) => v > 0);
-                  const colors = ['#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#3b82f6', '#ec4899', '#6366f1', '#14b8a6'];
-                  let offset = 0;
-                  return categories.map(([cat, count], i) => {
-                    const percentage = (count / riskStats.total) * 100;
-                    const dashArray = `${percentage} ${100 - percentage}`;
-                    const element = (
-                      <circle
-                        key={cat}
-                        cx="50"
-                        cy="50"
-                        r="40"
-                        fill="none"
-                        stroke={colors[i % colors.length]}
-                        strokeWidth="20"
-                        strokeDasharray={dashArray}
-                        strokeDashoffset={-offset}
-                      />
-                    );
-                    offset += percentage;
-                    return element;
-                  });
-                })()}
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center">
-                  <p className="text-3xl font-bold text-slate-900">{riskStats.total}</p>
-                  <p className="text-xs text-slate-500">Total Risks</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Legend */}
-            <div className="space-y-2">
-              {Object.entries(riskStats.byCategory)
-                .filter(([, v]) => v > 0)
-                .map(([category, count], i) => {
-                  const colors = ['bg-lumina-500', 'bg-amber-500', 'bg-emerald-500', 'bg-red-500', 'bg-blue-500', 'bg-pink-500', 'bg-indigo-500', 'bg-teal-500'];
-                  return (
-                    <div key={category} className="flex items-center gap-2">
-                      <div className={`w-3 h-3 rounded-full ${colors[i % colors.length]}`} />
-                      <span className="text-sm text-slate-600 capitalize">
-                        {category.replace('-', ' ')}
-                      </span>
-                      <span className="text-sm font-medium text-slate-900">{count}</span>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      {/* Risk Level Distribution */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Risk Level Distribution</CardTitle>
-        </CardHeader>
-        <div className="grid grid-cols-4 gap-4">
-          {[
-            { level: 'Low', count: riskStats.byLevel.low, color: 'emerald', percentage: 25 },
-            { level: 'Medium', count: riskStats.byLevel.medium, color: 'amber', percentage: 37 },
-            { level: 'High', count: riskStats.byLevel.high, color: 'red', percentage: 25 },
-            { level: 'Critical', count: riskStats.byLevel.critical, color: 'red', percentage: 13 },
-          ].map((item) => (
-            <div key={item.level} className="text-center p-4 rounded-xl bg-slate-50">
-              <p className={`text-4xl font-bold ${
-                item.color === 'emerald' ? 'text-emerald-600' :
-                item.color === 'amber' ? 'text-amber-600' : 'text-red-600'
-              }`}>
-                {item.count}
-              </p>
-              <p className="text-sm font-medium text-slate-700 mt-1">{item.level}</p>
-              <p className="text-xs text-slate-400">
-                {((item.count / riskStats.total) * 100).toFixed(0)}% of total
-              </p>
-            </div>
-          ))}
-        </div>
-      </Card>
-    </>
-  );
+        <div className="risk-severity-section"><h3>Severity breakdown</h3><div className="risk-severity-grid">{levels.map(l => {const n = records.filter(r => r.level === l).length; return <div key={l}><span className="capitalize">{l}</span><strong style={{color: colors[l]}}>{n}</strong><small>{records.length ? Math.round(n/records.length*100) : 0}%</small></div>})}</div></div>
+      </section>
+    </div>
+  </>;
 }

@@ -176,15 +176,16 @@ export const useFinanceStore = create<FinanceState>()((set, get) => ({
     const strategyScenario = useStrategyStore.getState().scenario
     const riskProfile = useRiskStore.getState().profile
 
-    if (!strategyScenario || !riskProfile) {
+    if (!strategyScenario || !riskProfile || riskProfile.sourceScenarioId !== strategyScenario.id) {
       set({ model: null, isComputing: false })
       return
     }
 
-    set({ isComputing: true })
+    set({ model: null, isComputing: true })
 
     // Simulate computation delay
     setTimeout(() => {
+      if (useStrategyStore.getState().scenario !== strategyScenario || useRiskStore.getState().profile !== riskProfile) return
       const model = deriveFinancialModel(strategyScenario, riskProfile)
       set({ model, isComputing: false })
 
@@ -205,10 +206,13 @@ export const useFinanceStore = create<FinanceState>()((set, get) => ({
 }))
 
 // Auto-compute when risk changes
-useRiskStore.subscribe((state) => {
+useRiskStore.subscribe((state, previous) => {
+  if (state.profile === previous.profile) return
   if (state.profile) {
     useFinanceStore.getState().computeFinanceFromStrategyAndRisk()
   } else {
     useFinanceStore.getState().clearFinance()
   }
 })
+
+if (useRiskStore.getState().profile) useFinanceStore.getState().computeFinanceFromStrategyAndRisk()

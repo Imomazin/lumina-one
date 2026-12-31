@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   StatsCard,
   RiskMatrix,
@@ -8,6 +9,7 @@ import {
 import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { useStrategyStore, useRiskStore } from '../../../store';
+import { Severity } from '../../../components/DecisionFlow';
 import {
   Shield,
   AlertTriangle,
@@ -115,7 +117,7 @@ const caseStudies = [
     challenge: 'Manual credit risk assessment causing $50M annual losses',
     solution: 'Implemented AI-powered KRI monitoring with real-time credit scoring',
     results: ['68% reduction in credit losses', '45% faster loan processing', 'ROI achieved in 8 months'],
-    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400',
+    image: '/images/customer-financefirst-risk.jpg',
   },
   {
     id: 2,
@@ -125,7 +127,7 @@ const caseStudies = [
     challenge: 'HIPAA violations resulting in $2M fines over 3 years',
     solution: 'Deployed comprehensive compliance tracking with automated KRIs',
     results: ['Zero violations post-implementation', '90% audit preparation time saved', '$1.5M annual savings'],
-    image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=400',
+    image: '/images/office-plant.jpg',
   },
   {
     id: 3,
@@ -135,7 +137,7 @@ const caseStudies = [
     challenge: 'COVID-19 exposed critical supplier dependencies',
     solution: 'Built multi-tier supplier risk monitoring with early warning KRIs',
     results: ['95% supply disruption prediction accuracy', '40% reduction in stockouts', 'Diversified supplier base by 3x'],
-    image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=400',
+    image: '/images/presentation-blue.jpg',
   },
   {
     id: 4,
@@ -145,7 +147,7 @@ const caseStudies = [
     challenge: 'Increasing cyber threats with limited visibility',
     solution: 'Integrated cyber KRIs with threat intelligence and SIEM',
     results: ['85% faster threat detection', '60% reduction in incident response time', 'Zero breaches in 24 months'],
-    image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400',
+    image: '/images/data-analysis.jpg',
   },
   {
     id: 5,
@@ -155,7 +157,7 @@ const caseStudies = [
     challenge: 'Fragmented operational risk data across 50+ business units',
     solution: 'Unified risk register with automated RCSA and loss event tracking',
     results: ['360° risk visibility achieved', '$25M identified risk exposure', '30% OpEx reduction'],
-    image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400',
+    image: '/images/coffee-discussion.jpg',
   },
   {
     id: 6,
@@ -165,7 +167,7 @@ const caseStudies = [
     challenge: 'Investor pressure on ESG transparency and reporting',
     solution: 'Developed ESG risk framework with 50+ sustainability KRIs',
     results: ['ESG rating improved from B to AA', '$500M green bond issued', 'Carbon neutral by 2030 roadmap'],
-    image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=400',
+    image: '/images/conference-speaker.jpg',
   },
 ];
 
@@ -321,7 +323,7 @@ const riskAppetiteCategories = [
   },
 ];
 
-// Platform Integrations
+// Example platform integrations
 const platformIntegrations = [
   {
     id: 1,
@@ -575,7 +577,7 @@ export function Dashboard() {
   const getRiskActivity = useRiskStore(state => state.getRecentActivity);
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [currentCaseIndex, setCurrentCaseIndex] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [toolFilter, setToolFilter] = useState('All');
   const [selectedCaseStudy, setSelectedCaseStudy] = useState<CaseStudy | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -615,6 +617,7 @@ export function Dashboard() {
 
   return (
     <>
+      {strategyScenario && <section className="work-panel risk-signal-feature"><div><span className="section-label"><Shield size={16}/> Scenario-derived risk</span><h2>{strategyScenario.name}</h2><p>{strategyScenario.objective}</p></div><div className="risk-signal-value"><span>Exposure</span><Severity value={risk?.overallExposure}/><small>{risk ? `${risk.exposureCategories.length} identified categories` : 'Awaiting calculation'}</small></div></section>}
       {/* Dashboard Tabs */}
       <div className="mb-6 border-b border-slate-200 dark:border-slate-700">
         <nav className="flex gap-1 -mb-px overflow-x-auto scrollbar-hide">
@@ -679,6 +682,7 @@ export function Dashboard() {
           {/* ==================== OVERVIEW TAB ==================== */}
           {activeTab === 'overview' && (
         <>
+          <div className="risk-demo-caption"><strong>Illustrative risk portfolio</strong><span>Sample records and indicators · scenario-derived exposures are shown separately below.</span></div>
           {/* Stats Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
             <StatsCard
@@ -864,7 +868,7 @@ export function Dashboard() {
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-display font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <FileText className="w-5 h-5 text-lumina-600" />
-                Success Stories & Case Studies
+                Illustrative case studies
               </h3>
               <div className="flex items-center gap-2">
                 <button
@@ -889,7 +893,7 @@ export function Dashboard() {
             </div>
 
             <div
-              className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 cursor-pointer group"
+              className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 cursor-pointer group" role="button" tabIndex={0} aria-label="Open illustrative case study" onKeyDown={e => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setSelectedCaseStudy(caseStudies[currentCaseIndex]) } }}
               onClick={() => setSelectedCaseStudy(caseStudies[currentCaseIndex])}
             >
               {/* Click hint overlay */}
@@ -965,11 +969,11 @@ export function Dashboard() {
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-display font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <Link2 className="w-5 h-5 text-lumina-600" />
-                Platform Integrations
+                Example platform integrations
               </h3>
-              <button className="text-sm text-lumina-600 dark:text-lumina-400 hover:underline flex items-center gap-1">
-                View All <ExternalLink className="w-4 h-4" />
-              </button>
+              <Link to="/app/risk/api-gateway" className="text-sm text-lumina-600 dark:text-lumina-400 hover:underline flex items-center gap-1">
+                API gateway <ExternalLink className="w-4 h-4" />
+              </Link>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -1369,11 +1373,11 @@ export function Dashboard() {
             </div>
           </div>
 
-          {/* All Case Studies Grid */}
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">All Case Studies</h3>
+          {/* All illustrative case studies Grid */}
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">All illustrative case studies</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {caseStudies.map((study) => (
-              <Card key={study.id} padding="none" className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
+              <Card key={study.id} padding="none" className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer" role="button" tabIndex={0} onClick={() => setSelectedCaseStudy(study)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedCaseStudy(study) } }}>
                 <img
                   src={study.image}
                   alt={study.title}

@@ -8,10 +8,12 @@ import { LuminaProvider } from './context/LuminaContext'
 import { AuthProvider } from './auth/AuthContext'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { LandingPage } from './landing/LandingPage'
+import { ThemeProvider } from './modules/risk/contexts/ThemeContext'
 import { LoginPage } from './auth/LoginPage'
 
 export default function App() {
   return (
+    <ThemeProvider>
     <AuthProvider>
       <LuminaProvider>
         <BrowserRouter>
@@ -53,6 +55,7 @@ export default function App() {
         </BrowserRouter>
       </LuminaProvider>
     </AuthProvider>
+    </ThemeProvider>
   )
 }
 

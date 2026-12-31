@@ -1,23 +1,27 @@
-import { ReactNode } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 import Footer from './Footer'
 
-interface LayoutProps {
-  children: ReactNode
-}
+export default function Layout({ children }: { children: ReactNode }) {
+  const [mobileNav, setMobileNav] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => { setMobileNav(false) }, [pathname])
+  useEffect(() => {
+    if (!mobileNav) return
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileNav(false) }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [mobileNav])
 
-export default function Layout({ children }: LayoutProps) {
-  return (
-    <div className="flex h-screen bg-white dark:bg-gray-900">
-      <Sidebar />
-      <div className="flex flex-col flex-1 overflow-hidden">
-        <Topbar />
-        <main className="flex-1 overflow-y-auto">
-          {children}
-        </main>
-        <Footer />
-      </div>
+  return <div className="lumina-workspace">
+    {mobileNav && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)}/>}
+    <Sidebar mobileOpen={mobileNav} onClose={() => setMobileNav(false)}/>
+    <div className="workspace-body">
+      <Topbar onOpenNav={() => setMobileNav(true)}/>
+      <main id="main-content" className="workspace-main" tabIndex={-1}>{children}</main>
+      <Footer/>
     </div>
-  )
+  </div>
 }

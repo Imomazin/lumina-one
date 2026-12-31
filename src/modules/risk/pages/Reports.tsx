@@ -118,8 +118,8 @@ export function Reports() {
   return (
     <>
       {/* Actions */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div className="relative w-full sm:flex-1 sm:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
@@ -185,7 +185,7 @@ export function Reports() {
               key={report.id}
               className="p-4 hover:bg-slate-50 transition-colors"
             >
-              <div className="flex items-center gap-4">
+              <div className="report-list-row flex flex-wrap lg:flex-nowrap items-center gap-3">
                 {/* Icon */}
                 <div className={`p-3 rounded-xl ${
                   report.format === 'pdf' ? 'bg-red-50 text-red-600' :
@@ -196,9 +196,9 @@ export function Reports() {
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 report-title">
                   <h4 className="font-medium text-slate-900">{report.title}</h4>
-                  <div className="flex items-center gap-4 mt-1">
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
                     <span className="text-sm text-slate-500 capitalize">{report.type}</span>
                     <span className="text-sm text-slate-400">•</span>
                     <span className="text-sm text-slate-500 uppercase">{report.format}</span>
@@ -208,7 +208,7 @@ export function Reports() {
                 </div>
 
                 {/* Meta */}
-                <div className="text-right">
+                <div className="text-left lg:text-right">
                   <div className="flex items-center gap-1.5 text-sm text-slate-500">
                     {report.status === 'scheduled' ? (
                       <Clock className="w-4 h-4" />
