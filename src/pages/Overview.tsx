@@ -1,4 +1,4 @@
-import { ArrowUpRight, ArrowRight, Plus, Target, Shield, Landmark, Clock, Network, Workflow, SlidersHorizontal, Plug } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Plus, Target, Shield, Landmark, Clock, Network, Workflow, SlidersHorizontal, Plug, Activity, Globe2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getAllModules } from '../modules'
 import { PageContainer } from '../core/layout'
@@ -25,6 +25,7 @@ export default function Overview() {
     </section>
     <DecisionObservatory/>
     <div className="workspace-tools"><Link to={ROUTES.app.scenarioLab}><SlidersHorizontal size={24}/><div><strong>Scenario lab</strong><small>Compare alternatives, live</small></div><ArrowUpRight size={17}/></Link><Link to={ROUTES.app.agents}><Workflow size={24}/><div><strong>Agent studio</strong><small>{review?review.findings.length+" specialist reviews ready":"Review your decision"}</small></div><ArrowUpRight size={17}/></Link><Link to={ROUTES.app.integrations}><Plug size={24}/><div><strong>Integration studio</strong><small>Import evidence, export models</small></div><ArrowUpRight size={17}/></Link></div>
+    <div className="workspace-tools ops-overview-links"><Link to={ROUTES.app.operations}><Globe2 size={24}/><div><strong>Intelligence exchange</strong><small>Connected evidence, actions and playbooks</small></div><ArrowUpRight size={17}/></Link><Link to={ROUTES.app.simulation}><Activity size={24}/><div><strong>Uncertainty lab</strong><small>Monte Carlo decision modelling</small></div><ArrowUpRight size={17}/></Link></div>
     <section className="work-panel flow-panel"><div className="panel-heading"><div><h2>Decision flow</h2><p>Follow the dependencies from strategic intent to capital implications.</p></div><Link className="text-link" to={ROUTES.app.controlPlane}>Control plane <ArrowRight size={17}/></Link></div><DecisionFlow/></section>
     <div className="overview-lower">
       <section className="work-panel modules-panel"><div className="panel-heading"><div><h2>Module workspace</h2><p>Open the discipline you need.</p></div></div>
