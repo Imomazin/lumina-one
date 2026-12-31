@@ -1,4 +1,7 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
+import {useSearchParams} from 'react-router-dom';
+import {parseCsv} from '../../../core/intelligence/interoperability';
+import {downloadFile,csvCell} from '../../../core/intelligence/workbench';
 import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import {
@@ -25,6 +28,7 @@ import {
 // Monte Carlo Simulation Component - FULLY DYNAMIC
 function MonteCarloSimulation() {
   const [isRunning, setIsRunning] = useState(false);
+  const [simulationError,setSimulationError]=useState('');
   const [iterations, setIterations] = useState(10000);
   const [distribution, setDistribution] = useState('normal');
 
@@ -47,6 +51,8 @@ function MonteCarloSimulation() {
 
   // Actual Monte Carlo simulation
   const runSimulation = useCallback(() => {
+    setSimulationError('');
+    if(![minValue,maxValue,mostLikely,stdDev].every(Number.isFinite)||Math.max(Math.abs(minValue),Math.abs(maxValue),Math.abs(mostLikely),Math.abs(stdDev))>1e12||((distribution==='uniform'||distribution==='triangular')&&minValue>=maxValue)||(distribution==='triangular'&&(mostLikely<minValue||mostLikely>maxValue))||((distribution==='normal'||distribution==='lognormal')&&stdDev<0)||(distribution==='lognormal'&&(mostLikely<=0||stdDev/mostLikely>10))){setSimulationError('Enter finite, valid distribution parameters (minimum < maximum; triangular mode inside bounds; nonnegative deviation; positive lognormal centre).');return;}
     setIsRunning(true);
 
     // Run in setTimeout to not block UI
@@ -61,7 +67,7 @@ function MonteCarloSimulation() {
             // Box-Muller transform for normal distribution
             const u1 = Math.random();
             const u2 = Math.random();
-            const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+            const z = Math.sqrt(-2 * Math.log(Math.max(u1,Number.MIN_VALUE))) * Math.cos(2 * Math.PI * u2);
             value = mostLikely + z * stdDev;
             break;
           case 'triangular':
@@ -80,7 +86,7 @@ function MonteCarloSimulation() {
           case 'lognormal':
             const u3 = Math.random();
             const u4 = Math.random();
-            const z2 = Math.sqrt(-2 * Math.log(u3)) * Math.cos(2 * Math.PI * u4);
+            const z2 = Math.sqrt(-2 * Math.log(Math.max(u3,Number.MIN_VALUE))) * Math.cos(2 * Math.PI * u4);
             const logMean = Math.log(mostLikely);
             const logStd = stdDev / mostLikely;
             value = Math.exp(logMean + z2 * logStd);
@@ -108,7 +114,7 @@ function MonteCarloSimulation() {
       const binCount = 20;
       const histMin = sorted[0];
       const histMax = sorted[sorted.length - 1];
-      const binWidth = (histMax - histMin) / binCount;
+      const binWidth = (histMax - histMin) / binCount || 1;
       const histogram = Array(binCount).fill(0);
 
       samples.forEach(val => {
@@ -244,7 +250,7 @@ function MonteCarloSimulation() {
               </div>
             </div>
 
-            <div className="pt-4 space-y-2">
+            <div className="pt-4 space-y-2">{simulationError&&<p role="alert" className="form-errors">{simulationError}</p>}
               <Button
                 variant="primary"
                 className="w-full"
@@ -264,7 +270,7 @@ function MonteCarloSimulation() {
                 )}
               </Button>
               {results && (
-                <Button variant="secondary" className="w-full">
+                <Button variant="secondary" className="w-full" onClick={()=>downloadFile("lumina-risk-simulation.csv",["Outcome (USD)",...results.rawData].join("\n"),"text/csv;charset=utf-8")}>
                   <Download className="w-4 h-4" />
                   Export Results (CSV)
                 </Button>
@@ -405,6 +411,8 @@ function BowTieAnalysis() {
   });
 
   const risk = risks[selectedRisk as keyof typeof risks];
+  const bowFile=useRef<HTMLInputElement>(null); const [bowError,setBowError]=useState('');
+  const importBow=async(file?:File)=>{if(!file)return;try{if(file.size>100000)throw Error('File exceeds 100 KB.');const x=JSON.parse(await file.text());if(!x||typeof x.name!=='string'||x.name.length>150||!['causes','preventiveControls','consequences','mitigatingControls'].every(k=>Array.isArray(x[k])&&x[k].length<=30&&x[k].every((v:unknown)=>typeof v==='string'&&v.length<=500)))throw Error('Invalid diagram JSON. Export a diagram to see the format.');setRisks(prev=>({...prev,[selectedRisk]:{...prev[selectedRisk as keyof typeof prev],name:x.name,causes:x.causes,preventiveControls:x.preventiveControls,consequences:x.consequences,mitigatingControls:x.mitigatingControls}}));setBowError('Diagram imported.')}catch(e){setBowError(e instanceof Error?e.message:'Invalid diagram')}};
 
   const updateRiskField = (field: 'causes' | 'preventiveControls' | 'consequences' | 'mitigatingControls', index: number, value: string) => {
     setRisks(prev => ({
@@ -632,14 +640,15 @@ function BowTieAnalysis() {
       </Card>
 
       <div className="flex gap-4">
-        <Button variant="primary">
+        <Button variant="primary" onClick={()=>downloadFile("lumina-bowtie.json",JSON.stringify(risk,null,2),"application/json")}>
           <Download className="w-4 h-4" />
-          Export Diagram
+          Export Diagram JSON
         </Button>
-        <Button variant="secondary">
+        <input ref={bowFile} type="file" accept=".json" hidden onChange={e=>{void importBow(e.target.files?.[0]);e.target.value=""}}/><Button variant="secondary" onClick={()=>bowFile.current?.click()}>
           <Upload className="w-4 h-4" />
-          Import Data
+          Import Diagram JSON
         </Button>
+        {bowError&&<p role="status">{bowError}</p>}
       </div>
     </div>
   );
@@ -657,6 +666,9 @@ function FMEAAnalysis() {
 
   const [editingId, setEditingId] = useState<number | null>(null);
 
+  const fmeaFile=useRef<HTMLInputElement>(null);const [fmeaError,setFmeaError]=useState('');
+  const headers=['process','failureMode','effect','severity','occurrence','detection','action','owner'] as const;
+  const importFmea=async(file?:File)=>{if(!file)return;try{if(file.size>500000)throw Error('File exceeds 500 KB.');const {header,rows}=parseCsv(await file.text());if(headers.some(h=>!header.includes(h)))throw Error('CSV must use the exported column headers.');const result=rows.map((r,i)=>{const get=(h:string)=>r[header.indexOf(h)];const scores=['severity','occurrence','detection'].map(h=>Number(get(h)));if(scores.some(x=>!Number.isInteger(x)||x<1||x>10))throw Error('Severity, occurrence and detection must be integers 1–10.');return {id:i+1,process:get('process'),failureMode:get('failureMode'),effect:get('effect'),severity:scores[0],occurrence:scores[1],detection:scores[2],action:get('action'),owner:get('owner')}});setFmeaData(result);setEditingId(null);setFmeaError('Imported '+result.length+' rows.')}catch(e){setFmeaError(e instanceof Error?e.message:'Invalid CSV')}};
   const getRPNColor = (rpn: number) => {
     if (rpn >= 150) return 'bg-red-500 text-white';
     if (rpn >= 100) return 'bg-amber-500 text-white';
@@ -671,7 +683,7 @@ function FMEAAnalysis() {
   };
 
   const addRow = () => {
-    const newId = Math.max(...fmeaData.map(d => d.id)) + 1;
+    const newId = Math.max(0,...fmeaData.map(d => d.id)) + 1;
     setFmeaData(prev => [...prev, {
       id: newId,
       process: 'New Process',
@@ -705,15 +717,15 @@ function FMEAAnalysis() {
           <Plus className="w-4 h-4" />
           Add Failure Mode
         </Button>
-        <Button variant="secondary" size="sm">
+        <input ref={fmeaFile} type="file" accept=".csv" hidden onChange={e=>{void importFmea(e.target.files?.[0]);e.target.value=""}}/><Button variant="secondary" size="sm" onClick={()=>fmeaFile.current?.click()}>
           <Upload className="w-4 h-4" />
           Import CSV
         </Button>
-        <Button variant="secondary" size="sm">
+        <Button variant="secondary" size="sm" onClick={()=>downloadFile("lumina-fmea.csv",[headers,...fmeaData.map(r=>headers.map(h=>r[h]))].map(r=>r.map(csvCell).join(",")).join("\n"),"text/csv;charset=utf-8")}>
           <Download className="w-4 h-4" />
           Export CSV
         </Button>
-      </div>
+      </div>{fmeaError&&<p role="status" className="integration-feedback">{fmeaError}</p>}
 
       <Card padding="none">
         <div className="overflow-x-auto">
@@ -1260,7 +1272,9 @@ const frameworks = [
 ];
 
 export function RiskFrameworks() {
-  const [activeFramework, setActiveFramework] = useState<FrameworkTab>('montecarlo');
+  const [params,setParams]=useSearchParams();
+  const activeFramework:FrameworkTab=frameworks.find(f=>f.id===params.get('tool'))?.id||'montecarlo';
+  const setActiveFramework=(id:FrameworkTab)=>setParams({tool:id});
 
   return (
     <>

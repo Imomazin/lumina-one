@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation, Link } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
@@ -22,7 +22,7 @@ export function RiskRoutes() {
   const section = pathname.split('/')[3] || '';
   return (
     <div className="work-page work-page-wide risk-workspace">
-      <div className="page-heading"><div><p className="section-label">Risk intelligence</p><h1>{riskHeadings[section] || 'Risk'}</h1><p>{section === 'ai-coach' ? 'Rule-based example guidance; no connected AI service.' : section === 'register' ? 'Manage locally recorded risks for your active scenario, or inspect the sample register.' : section === 'alerts' || section === 'analytics' || section === 'reports' ? 'Illustrative risk records and analysis.' : section ? 'Specialist risk management workspace.' : 'Inspect strategic exposure, indicators and risk assessment tools.'}</p></div><Link className="outline-button" to="/app/control-plane">Control plane <ArrowUpRight size={18}/></Link></div>
+      <div className="page-heading"><div><p className="section-label">Risk intelligence</p><h1>{riskHeadings[section] || 'Risk'}</h1><p>{section === 'ai-coach' ? 'Rule-based guidance from the active scenario and actual local risk register.' : section === 'register' ? 'Manage locally recorded risks for your active scenario, or inspect the sample register.' : section === 'alerts' ? 'Illustrative alert workflow.' : section === 'analytics' ? 'Risk portfolio analysis.' : section === 'reports' ? 'Create and export risk reports.' : section ? 'Specialist risk management workspace.' : 'Inspect strategic exposure, indicators and risk assessment tools.'}</p></div><Link className="outline-button" to="/app/control-plane">Control plane <ArrowUpRight size={18}/></Link></div>
       <Routes>
       {/* All routes are relative to /risk */}
       <Route
@@ -121,6 +121,7 @@ export function RiskRoutes() {
           </ProtectedRoute>
         }
       />
+      <Route path="*" element={<Navigate to="/app/risk" replace/>}/>
       </Routes>
     </div>
   );

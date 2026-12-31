@@ -8,6 +8,7 @@ import {
 } from '../components/dashboard';
 import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import {downloadFile,csvCell} from '../../../core/intelligence/workbench';
 import { useStrategyStore, useRiskStore } from '../../../store';
 import { RiskInstrument } from '../../../components/RiskInstrument';
 import {
@@ -29,7 +30,6 @@ import {
   GitBranch,
   Zap,
   Download,
-  Settings,
   Bell,
   Database,
   Lock,
@@ -87,24 +87,24 @@ const riskTools = [
   { id: 4, name: 'Scenario Analysis', description: 'What-if risk scenarios', icon: Layers, color: 'bg-amber-500', category: 'Planning' },
   { id: 5, name: 'Risk Register', description: 'Comprehensive risk database', icon: Database, color: 'bg-emerald-500', category: 'Documentation' },
   { id: 6, name: 'KRI Dashboard', description: 'Key Risk Indicator monitoring', icon: Gauge, color: 'bg-cyan-500', category: 'Monitoring' },
-  { id: 7, name: 'Control Assessment', description: 'Control effectiveness testing', icon: Shield, color: 'bg-indigo-500', category: 'Controls' },
+  { id: 7, name: 'FMEA analysis', description: 'Assess failure modes and detection', icon: Shield, color: 'bg-indigo-500', category: 'Controls' },
   { id: 8, name: 'RCSA Tool', description: 'Risk Control Self-Assessment', icon: CheckCircle2, color: 'bg-green-500', category: 'Assessment' },
   { id: 9, name: 'Loss Event Database', description: 'Historical loss tracking', icon: AlertTriangle, color: 'bg-orange-500', category: 'Documentation' },
   { id: 10, name: 'Risk Appetite Manager', description: 'Appetite threshold management', icon: Thermometer, color: 'bg-pink-500', category: 'Governance' },
   { id: 11, name: 'Compliance Tracker', description: 'Regulatory compliance monitoring', icon: Scale, color: 'bg-violet-500', category: 'Compliance' },
   { id: 12, name: 'Vendor Risk Portal', description: 'Third-party risk management', icon: Building, color: 'bg-slate-500', category: 'Third Party' },
   { id: 13, name: 'Cyber Risk Analyzer', description: 'Cybersecurity risk assessment', icon: Lock, color: 'bg-red-600', category: 'Technology' },
-  { id: 14, name: 'Financial Risk Model', description: 'Market & credit risk analysis', icon: DollarSign, color: 'bg-emerald-600', category: 'Financial' },
+  { id: 14, name: 'Financial Risk Model', description: 'Scenario financial pressure', icon: DollarSign, color: 'bg-emerald-600', category: 'Financial' },
   { id: 15, name: 'Operational Risk Tool', description: 'Operational risk management', icon: Zap, color: 'bg-amber-600', category: 'Operational' },
   { id: 16, name: 'Strategic Risk Radar', description: 'Strategic risk visualization', icon: Radar, color: 'bg-blue-600', category: 'Strategic' },
   { id: 17, name: 'ESG Risk Monitor', description: 'Environmental & social governance', icon: Globe, color: 'bg-teal-500', category: 'ESG' },
   { id: 18, name: 'Incident Manager', description: 'Risk incident response', icon: AlertCircle, color: 'bg-rose-500', category: 'Response' },
   { id: 19, name: 'Risk Reporting Suite', description: 'Automated risk reports', icon: FileText, color: 'bg-sky-500', category: 'Reporting' },
-  { id: 20, name: 'Trend Analytics', description: 'Risk trend analysis', icon: LineChart, color: 'bg-fuchsia-500', category: 'Analytics' },
+  { id: 20, name: 'Risk Analytics', description: 'Risk portfolio composition', icon: LineChart, color: 'bg-fuchsia-500', category: 'Analytics' },
   { id: 21, name: 'Risk Aggregation', description: 'Enterprise risk aggregation', icon: PieChart, color: 'bg-lime-500', category: 'Enterprise' },
   { id: 22, name: 'Early Warning System', description: 'Predictive risk alerts', icon: Bell, color: 'bg-yellow-500', category: 'Monitoring' },
   { id: 23, name: 'Business Continuity', description: 'BCP & disaster recovery', icon: HeartPulse, color: 'bg-red-400', category: 'Resilience' },
-  { id: 24, name: 'AI Risk Coach', description: 'AI-powered risk guidance', icon: Sparkles, color: 'bg-violet-600', category: 'AI' },
+  { id: 24, name: 'Risk Coach', description: 'Rule-based guidance from recorded risks', icon: Sparkles, color: 'bg-violet-600', category: 'AI' },
 ];
 
 // Case Studies Data
@@ -560,10 +560,7 @@ function CaseStudyModal({ study, onClose }: { study: CaseStudy | null; onClose: 
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Want similar results for your organization?
             </p>
-            <Button variant="primary" size="md">
-              Contact Us
-              <ArrowRight className="w-4 h-4" />
-            </Button>
+            <Link className="gold-button" to="/app/scenario-lab" onClick={onClose}>Explore scenario lab <ArrowRight className="w-4 h-4"/></Link>
           </div>
         </div>
       </div>
@@ -594,9 +591,10 @@ export function Dashboard() {
     (r) => r.status !== 'resolved' && r.status !== 'accepted'
   );
 
-  const toolRoutes:Record<number,string>={1:'/app/risk#risk-matrix',4:'/app/scenario-lab',5:'/app/risk/register',16:'/app/control-plane'};
-  const toolCategories = ['All', ...new Set(riskTools.map(t => t.category))];
-  const filteredTools = toolFilter === 'All' ? riskTools : riskTools.filter(t => t.category === toolFilter);
+  const toolRoutes:Record<number,string>={1:'/app/risk/frameworks?tool=matrix',2:'/app/risk/frameworks?tool=bowtie',3:'/app/simulation',4:'/app/scenario-lab',5:'/app/risk/register',7:'/app/risk/frameworks?tool=fmea',14:'/app/finance',16:'/app/control-plane',19:'/app/risk/reports',20:'/app/risk/analytics',24:'/app/risk/ai-coach'};
+  const availableTools=riskTools.filter(t=>toolRoutes[t.id]);
+  const toolCategories = ['All', ...new Set(availableTools.map(t => t.category))];
+  const filteredTools = toolFilter === 'All' ? availableTools : availableTools.filter(t => t.category === toolFilter);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -1083,16 +1081,12 @@ export function Dashboard() {
             <div className="bg-gradient-to-r from-violet-600 to-purple-600 rounded-2xl p-6 text-white">
               <h2 className="text-2xl font-display font-bold mb-2">Risk Appetite Framework</h2>
               <p className="text-white/80 max-w-2xl">
-                Our risk appetite framework defines the amount and type of risk the organization is willing
-                to pursue or retain to achieve strategic objectives. Aligned with ISO 31000 standards.
+                This illustrative risk appetite framework defines the amount and type of risk an organization may be willing
+                to pursue or retain to achieve strategic objectives. Adapt the example to your governance requirements.
               </p>
               <div className="mt-4 flex gap-4">
-                <Button variant="secondary" size="sm" className="bg-white/20 border-white/30 text-white hover:bg-white/30">
-                  <Download className="w-4 h-4" /> Export Statement
-                </Button>
-                <Button variant="secondary" size="sm" className="bg-white/20 border-white/30 text-white hover:bg-white/30">
-                  <Settings className="w-4 h-4" /> Configure
-                </Button>
+                <Button variant="secondary" size="sm" onClick={()=>downloadFile("lumina-example-risk-appetite.csv",[["Category","Appetite","Tolerance","Current illustrative percent"],...riskAppetiteCategories.map(c=>[c.category,c.appetite,c.tolerance,c.current])].map(r=>r.map(csvCell).join(",")).join("\n"),"text/csv;charset=utf-8")}><Download className="w-4 h-4" /> Export example CSV</Button>
+                <Link className="outline-button" to="/app/risk/register">Assess actual risks</Link>
               </div>
             </div>
           </div>
@@ -1100,7 +1094,7 @@ export function Dashboard() {
           {/* Overall Appetite Statement */}
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>Enterprise Risk Appetite Statement</CardTitle>
+              <CardTitle>Illustrative Risk Appetite Statement</CardTitle>
             </CardHeader>
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border-l-4 border-lumina-500">
               <p className="text-slate-700 dark:text-slate-300 italic">

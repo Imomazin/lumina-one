@@ -11,7 +11,7 @@ import {csvCell,downloadFile} from '../../../core/intelligence/workbench'
 const categories:RiskCategory[]=['operational','financial','strategic','compliance','technology','reputational','environmental','human-capital']
 type LocalRisk=Risk&{scenarioId:string}
 type RegisterState={items:LocalRisk[];save:(r:LocalRisk)=>void;remove:(id:string)=>void}
-const useRegister=create<RegisterState>()(persist(set=>({items:[],save:r=>set(s=>({items:s.items.some(i=>i.id===r.id)?s.items.map(i=>i.id===r.id?r:i):[r,...s.items]})),remove:id=>set(s=>({items:s.items.filter(i=>i.id!==id)}))}),{name:'lumina-local-risk-register-v1'}))
+export const useRegister=create<RegisterState>()(persist(set=>({items:[],save:r=>set(s=>({items:s.items.some(i=>i.id===r.id)?s.items.map(i=>i.id===r.id?r:i):[r,...s.items]})),remove:id=>set(s=>({items:s.items.filter(i=>i.id!==id)}))}),{name:'lumina-local-risk-register-v1'}))
 const level=(score:number):RiskLevel=>score>=16?'critical':score>=12?'high':score>=6?'medium':'low'
 const makeForm=()=>({title:'',description:'',category:'operational' as RiskCategory,probability:3,impact:3,status:'identified' as Risk['status'],owner:''})
 export function RiskRegister(){

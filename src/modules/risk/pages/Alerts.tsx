@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import {useDeviceState} from '../../../core/intelligence/deviceStorage';
+import {useAuth} from '../../../auth/AuthContext';
+import {Link} from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { RiskBadge } from '../components/ui/Badge';
@@ -8,8 +11,7 @@ import {
   Clock,
   CheckCircle2,
   XCircle,
-  ChevronRight,
-  Settings,
+  Info,
 } from 'lucide-react';
 
 interface Alert {
@@ -91,7 +93,8 @@ const alertColors = {
 };
 
 export function Alerts() {
-  const [alerts, setAlerts] = useState(sampleAlerts);
+  const {user}=useAuth();
+  const [alerts,setAlerts,error]=useDeviceState('lumina-risk-alerts-v2-'+(user?.id||'guest'),sampleAlerts);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
   const filteredAlerts = alerts.filter(
@@ -114,6 +117,7 @@ export function Alerts() {
 
   return (
     <>
+      <div className="release-notice"><Info size={18}/><span>Illustrative alerts only. Read and dismissal states persist locally. See <Link className="text-link" to="/app/operations">Intelligence Exchange</Link> for actual decision tasks.</span></div>{error&&<p role="alert">{error}</p>}
       {/* Header Actions */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4">
@@ -148,10 +152,7 @@ export function Alerts() {
               Mark all as read
             </Button>
           )}
-          <Button variant="secondary" size="sm">
-            <Settings className="w-4 h-4" />
-            Alert Settings
-          </Button>
+          <Link className="outline-button" to="/app/operations">Decision tasks</Link>
         </div>
       </div>
 
@@ -215,6 +216,7 @@ export function Alerts() {
                   !alert.read ? 'bg-lumina-50/30' : ''
                 }`}
                 onClick={() => markAsRead(alert.id)}
+                onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();markAsRead(alert.id)}}} tabIndex={0}
               >
                 <div className="flex items-start gap-4">
                   <div className={`p-2 rounded-lg ${alertColors[alert.type]}`}>
@@ -249,11 +251,11 @@ export function Alerts() {
                         e.stopPropagation();
                         dismissAlert(alert.id);
                       }}
-                      className="p-1 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                      aria-label={"Dismiss "+alert.title} className="p-1 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-100"
                     >
                       <XCircle className="w-4 h-4" />
                     </button>
-                    <ChevronRight className="w-4 h-4 text-slate-300" />
+
                   </div>
                 </div>
               </div>

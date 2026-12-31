@@ -1,266 +1,30 @@
-import { useState } from 'react';
-import { Card } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
-import {
-  FileText,
-  Download,
-  Calendar,
-  Clock,
-  Plus,
-  Search,
-  Eye,
-  Trash2,
-  Share2,
-  FileBarChart,
-  FileSpreadsheet,
-  FilePieChart,
-} from 'lucide-react';
-
-interface Report {
-  id: string;
-  title: string;
-  type: 'summary' | 'detailed' | 'executive' | 'compliance';
-  format: 'pdf' | 'excel' | 'ppt';
-  createdAt: string;
-  createdBy: string;
-  size: string;
-  status: 'ready' | 'generating' | 'scheduled';
-}
-
-const sampleReports: Report[] = [
-  {
-    id: '1',
-    title: 'Q4 2025 Risk Summary Report',
-    type: 'summary',
-    format: 'pdf',
-    createdAt: 'Dec 15, 2025',
-    createdBy: 'John Doe',
-    size: '2.4 MB',
-    status: 'ready',
-  },
-  {
-    id: '2',
-    title: 'Annual Risk Assessment 2025',
-    type: 'detailed',
-    format: 'pdf',
-    createdAt: 'Dec 10, 2025',
-    createdBy: 'Sarah Chen',
-    size: '8.1 MB',
-    status: 'ready',
-  },
-  {
-    id: '3',
-    title: 'Executive Board Presentation',
-    type: 'executive',
-    format: 'ppt',
-    createdAt: 'Dec 8, 2025',
-    createdBy: 'Mike Johnson',
-    size: '5.2 MB',
-    status: 'ready',
-  },
-  {
-    id: '4',
-    title: 'Compliance Audit Report',
-    type: 'compliance',
-    format: 'pdf',
-    createdAt: 'Dec 5, 2025',
-    createdBy: 'Lisa Wang',
-    size: '3.7 MB',
-    status: 'ready',
-  },
-  {
-    id: '5',
-    title: 'Weekly Risk Dashboard Export',
-    type: 'summary',
-    format: 'excel',
-    createdAt: 'Scheduled',
-    createdBy: 'System',
-    size: '—',
-    status: 'scheduled',
-  },
-];
-
-const reportTemplates = [
-  {
-    id: 'summary',
-    title: 'Risk Summary',
-    description: 'High-level overview of all risks with key metrics',
-    icon: FileText,
-  },
-  {
-    id: 'detailed',
-    title: 'Detailed Analysis',
-    description: 'Comprehensive report with full risk details and history',
-    icon: FileBarChart,
-  },
-  {
-    id: 'executive',
-    title: 'Executive Summary',
-    description: 'Board-ready presentation with key insights',
-    icon: FilePieChart,
-  },
-  {
-    id: 'compliance',
-    title: 'Compliance Report',
-    description: 'Regulatory compliance status and audit trail',
-    icon: FileSpreadsheet,
-  },
-];
-
-export function Reports() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [showNewReport, setShowNewReport] = useState(false);
-
-  const filteredReports = sampleReports.filter((report) =>
-    report.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  return (
-    <>
-      {/* Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <div className="relative w-full sm:flex-1 sm:max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search reports..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white
-                     text-sm text-slate-900 placeholder-slate-400
-                     focus:outline-none focus:ring-2 focus:ring-lumina-500/20 focus:border-lumina-500"
-          />
-        </div>
-
-        <Button variant="primary" onClick={() => setShowNewReport(true)}>
-          <Plus className="w-4 h-4" />
-          Generate Report
-        </Button>
-      </div>
-
-      {/* New Report Modal/Section */}
-      {showNewReport && (
-        <Card className="mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display font-semibold text-lg text-slate-900">
-              Generate New Report
-            </h3>
-            <button
-              onClick={() => setShowNewReport(false)}
-              className="text-slate-400 hover:text-slate-600"
-            >
-              ×
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {reportTemplates.map((template) => {
-              const Icon = template.icon;
-              return (
-                <button
-                  key={template.id}
-                  className="p-4 rounded-xl border border-slate-200 hover:border-lumina-300 hover:bg-lumina-50 text-left transition-colors group"
-                >
-                  <div className="p-2 rounded-lg bg-slate-100 text-slate-600 w-fit group-hover:bg-lumina-100 group-hover:text-lumina-600 transition-colors">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h4 className="font-medium text-slate-900 mt-3">{template.title}</h4>
-                  <p className="text-sm text-slate-500 mt-1">{template.description}</p>
-                </button>
-              );
-            })}
-          </div>
-        </Card>
-      )}
-
-      {/* Reports List */}
-      <Card padding="none">
-        <div className="p-4 border-b border-slate-100">
-          <h3 className="font-medium text-slate-900">Recent Reports</h3>
-        </div>
-
-        <div className="divide-y divide-slate-100">
-          {filteredReports.map((report) => (
-            <div
-              key={report.id}
-              className="p-4 hover:bg-slate-50 transition-colors"
-            >
-              <div className="report-list-row flex flex-wrap lg:flex-nowrap items-center gap-3">
-                {/* Icon */}
-                <div className={`p-3 rounded-xl ${
-                  report.format === 'pdf' ? 'bg-red-50 text-red-600' :
-                  report.format === 'excel' ? 'bg-emerald-50 text-emerald-600' :
-                  'bg-amber-50 text-amber-600'
-                }`}>
-                  <FileText className="w-6 h-6" />
-                </div>
-
-                {/* Content */}
-                <div className="flex-1 min-w-0 report-title">
-                  <h4 className="font-medium text-slate-900">{report.title}</h4>
-                  <div className="flex flex-wrap items-center gap-2 mt-1">
-                    <span className="text-sm text-slate-500 capitalize">{report.type}</span>
-                    <span className="text-sm text-slate-400">•</span>
-                    <span className="text-sm text-slate-500 uppercase">{report.format}</span>
-                    <span className="text-sm text-slate-400">•</span>
-                    <span className="text-sm text-slate-500">{report.size}</span>
-                  </div>
-                </div>
-
-                {/* Meta */}
-                <div className="text-left lg:text-right">
-                  <div className="flex items-center gap-1.5 text-sm text-slate-500">
-                    {report.status === 'scheduled' ? (
-                      <Clock className="w-4 h-4" />
-                    ) : (
-                      <Calendar className="w-4 h-4" />
-                    )}
-                    {report.createdAt}
-                  </div>
-                  <p className="text-xs text-slate-400 mt-1">by {report.createdBy}</p>
-                </div>
-
-                {/* Status Badge */}
-                <span className={`px-2.5 py-1 text-xs font-medium rounded-full ${
-                  report.status === 'ready' ? 'bg-emerald-50 text-emerald-700' :
-                  report.status === 'generating' ? 'bg-blue-50 text-blue-700' :
-                  'bg-slate-100 text-slate-600'
-                }`}>
-                  {report.status === 'ready' ? 'Ready' :
-                   report.status === 'generating' ? 'Generating...' : 'Scheduled'}
-                </span>
-
-                {/* Actions */}
-                <div className="flex items-center gap-1">
-                  {report.status === 'ready' && (
-                    <>
-                      <button className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-                        <Eye className="w-4 h-4" />
-                      </button>
-                      <button className="p-2 rounded-lg text-slate-400 hover:text-lumina-600 hover:bg-lumina-50">
-                        <Download className="w-4 h-4" />
-                      </button>
-                      <button className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-                        <Share2 className="w-4 h-4" />
-                      </button>
-                    </>
-                  )}
-                  <button className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {filteredReports.length === 0 && (
-          <div className="py-12 text-center">
-            <FileText className="w-12 h-12 text-slate-200 mx-auto mb-3" />
-            <p className="text-slate-500">No reports found</p>
-          </div>
-        )}
-      </Card>
-    </>
-  );
+import {useState} from 'react'
+import {Download,FileText,Plus,Trash2,Eye,Info} from 'lucide-react'
+import {useRegister} from './RiskRegister'
+import {useStrategyStore} from '../../../store'
+import {sampleRisks} from '../lib/sampleData'
+import {csvCell,downloadFile} from '../../../core/intelligence/workbench'
+import {useDeviceState} from '../../../core/intelligence/deviceStorage'
+import {useAuth} from '../../../auth/AuthContext'
+type SavedReport={id:string;title:string;created:string;source:string;body:string;csv:string;count:number}
+export function Reports(){
+ const {user}=useAuth(),scenario=useStrategyStore(s=>s.scenario),items=useRegister(s=>s.items)
+ const [reports,save,error]=useDeviceState<SavedReport[]>('lumina-risk-reports-v2-'+(user?.id||'guest'),[])
+ const [source,setSource]=useState('scenario'),[kind,setKind]=useState('summary'),[title,setTitle]=useState(''),[query,setQuery]=useState(''),[preview,setPreview]=useState<string|null>(null),[remove,setRemove]=useState<string|null>(null),[message,setMessage]=useState('')
+ const rows=source==='example'?sampleRisks:items.filter(r=>r.scenarioId===scenario?.id)
+ const selected=reports.find(r=>r.id===preview)
+ const create=(e:React.FormEvent)=>{e.preventDefault();if(!rows.length)return
+ const created=new Date().toISOString(),name=title.trim()||(`${kind==='summary'?'Risk summary':kind==='detailed'?'Detailed assessment':'Executive brief'} — ${source==='example'?'Example portfolio':scenario?.name||'Scenario'}`)
+ const records=[...rows].sort((a,b)=>b.probability*b.impact-a.probability*a.impact)
+ const counts=['low','medium','high','critical'].map(l=>l+': '+records.filter(r=>r.level===l).length).join(' · ')
+ const lines=records.map(r=>`• ${r.title} | ${r.level} | ${r.probability*r.impact}/25 | ${r.status}${kind==='detailed'?'\n  '+r.description+'\n  Owner: '+(r.owner||'Unassigned'):''}`)
+ const body=[name,'Created '+new Date(created).toLocaleString(),'Source: '+(source==='example'?'Illustrative portfolio':scenario?.name||'Scenario register'),'',`${records.length} recorded risks · ${counts}`,`Mean score: ${(records.reduce((s,r)=>s+r.probability*r.impact,0)/records.length).toFixed(1)}/25`,'',...(kind==='executive'?['Priority risks (highest scores first)',...lines.slice(0,5)]:lines),'','Scores reflect recorded likelihood × impact, not independently verified probabilities.'].join('\n')
+ const csv=[['Title','Description','Category','Level','Likelihood','Impact','Score','Status','Owner'],...records.map(r=>[r.title,r.description,r.category,r.level,r.probability,r.impact,r.probability*r.impact,r.status,r.owner||''])].map(r=>r.map(csvCell).join(',')).join('\n')
+ const report={id:crypto.randomUUID(),title:name,created,source:source==='example'?'Illustrative':'Scenario',body,csv,count:records.length}
+ if(save([report,...reports])){setPreview(report.id);setTitle('');setMessage('Report generated and saved to this browser.')}
+ }
+ return <><div className="release-notice"><Info size={18}/><span>Generate real, downloadable reports from recorded risks. Reports are saved in this browser; no scheduled or cloud delivery is implied.</span></div>
+ <div className="risk-analytics-grid"><section className="work-panel"><div className="panel-heading"><div><h2>Generate report</h2><p>Choose data and format</p></div><FileText size={22}/></div><form className="report-form" onSubmit={create}><label>Data source<select value={source} onChange={e=>setSource(e.target.value)}><option value="scenario">Active scenario register</option><option value="example">Illustrative risk portfolio</option></select></label><label>Report type<select value={kind} onChange={e=>setKind(e.target.value)}><option value="summary">Risk summary</option><option value="detailed">Detailed assessment</option><option value="executive">Executive brief</option></select></label><label>Report title (optional)<input maxLength={120} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Quarterly risk review"/></label><p className="muted-note">{rows.length} records available.</p><button className="gold-button" disabled={!rows.length} type="submit"><Plus size={16}/> Generate report</button></form></section>
+ <section className="work-panel"><div className="panel-heading"><div><h2>Report preview</h2><p>{selected?selected.source+' · '+selected.count+' risk records':'Select or generate a report'}</p></div></div>{selected?<><pre className="report-preview">{selected.body}</pre><div className="local-row-actions mt-3"><button className="outline-button" onClick={()=>downloadFile('lumina-risk-report.txt',selected.body,'text/plain;charset=utf-8')}><Download size={16}/> Text report</button><button className="outline-button" onClick={()=>downloadFile('lumina-risk-appendix.csv',selected.csv,'text/csv;charset=utf-8')}><Download size={16}/> CSV appendix</button></div></>:<div className="register-empty"><FileText size={30}/><p>No report selected.</p></div>}</section></div>
+ <section className="work-panel mt-4"><div className="display-toolbar"><div><h2 className="font-semibold">Saved reports</h2><p className="muted-note">{reports.length} local reports</p></div><input aria-label="Search reports" placeholder="Search reports…" value={query} onChange={e=>setQuery(e.target.value)}/></div>{(message||error)&&<p role="status" className="integration-feedback">{error||message}</p>}<div className="table-scroll"><table className="data-table"><thead><tr><th>Report</th><th>Source</th><th>Date</th><th>Records</th><th>Actions</th></tr></thead><tbody>{reports.filter(r=>r.title.toLowerCase().includes(query.toLowerCase())).map(r=><tr key={r.id}><td>{r.title}</td><td>{r.source}</td><td>{new Date(r.created).toLocaleDateString()}</td><td>{r.count}</td><td><div className="local-row-actions"><button className="icon-button" aria-label={'Preview '+r.title} onClick={()=>setPreview(r.id)}><Eye size={16}/></button><button className="icon-button" aria-label={'Delete '+r.title} onClick={()=>setRemove(r.id)}><Trash2 size={16}/></button>{remove===r.id&&<><button className="outline-button" onClick={()=>{if(save(reports.filter(x=>x.id!==r.id))){setRemove(null);if(preview===r.id)setPreview(null);setMessage('Report removed.')}}}>Remove</button><button className="outline-button" onClick={()=>setRemove(null)}>Cancel</button></>}</div></td></tr>)}</tbody></table></div>{!reports.filter(r=>r.title.toLowerCase().includes(query.toLowerCase())).length&&<p className="muted-note py-5">No matching reports.</p>}</section></>
 }

@@ -10,7 +10,7 @@ export function StrategyDashboard() {
     scenario: strategyScenario,
     createScenario: createStrategy,
     updateScenario: updateStrategy,
-    getRecentActivity
+    getRecentActivity,scenarios,setActiveScenario
   } = useStrategyStore()
 
   const [name, setName] = useState('')
@@ -79,7 +79,7 @@ export function StrategyDashboard() {
   return (
     <PageShell>
       <div className="page-heading"><div><p className="section-label">Source of intelligence</p><h1>Strategy</h1><p>Set the objectives and assumptions that drive your decision.</p></div><div className="page-heading-actions">{strategyScenario && <button className="gold-button" onClick={() => { setCreatingNew(true); setSaved(false); setErrors([]); setName(''); setObjective(''); setTimeHorizon(3); setAssumptions(['']) }}><Plus size={18}/> New scenario</button>}<Link className="outline-button" to="/app/scenario-lab">Scenario lab <ArrowUpRight size={17}/></Link><Link className="outline-button" to="/app/control-plane">Control plane <ArrowUpRight size={18}/></Link></div></div>
-      <div className="strategy-grid">
+      <div className="display-toolbar"><label className="risk-filter">Active scenario <select aria-label="Switch active scenario" disabled={!scenarios.length||creatingNew} value={strategyScenario?.id||""} onChange={e=>{setActiveScenario(e.target.value);setSaved(false);setErrors([])}}>{!scenarios.length&&<option value="">No scenario</option>}{scenarios.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><span className="muted-note">{scenarios.length} locally saved scenario{scenarios.length===1?"":"s"}</span></div><div className="strategy-grid">
         <section className="work-panel strategy-editor">
           <div className="panel-heading"><div><h2>{strategyScenario && !creatingNew ? 'Edit strategic scenario' : 'Define strategic scenario'}</h2><p>Changes propagate to the Risk and Finance workspaces.</p></div></div>
           {errors.length > 0 && <div className="form-errors" role="alert"><strong>Review these fields</strong><ul>{errors.map(error => <li key={error}>{error}</li>)}</ul></div>}

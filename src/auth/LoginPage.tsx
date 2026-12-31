@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Mail, ArrowLeft, ArrowUpRight, Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useAuth } from './AuthContext'
+import { useAuth, isConfiguredAuth } from './AuthContext'
 import { ROUTES } from '../routes'
 import { Brand } from '../components/Brand'
 import { ThemeToggle, OpticImage } from '../components/ThemeToggle'
@@ -12,7 +12,7 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
-  const demo = !import.meta.env.VITE_SUPABASE_URL
+  const demo = !isConfiguredAuth
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); setLoading(true); setError('')
     try { await signInWithEmail(email); setSent(true) }

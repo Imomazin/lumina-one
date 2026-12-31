@@ -2,8 +2,9 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { createClient, SupabaseClient, User, Session } from '@supabase/supabase-js'
 
 // Supabase client - will be configured with environment variables
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co'
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-key'
+export const isConfiguredAuth=Boolean(import.meta.env.VITE_SUPABASE_URL&&import.meta.env.VITE_SUPABASE_ANON_KEY)
+const supabaseUrl = isConfiguredAuth?import.meta.env.VITE_SUPABASE_URL:'https://placeholder.supabase.co'
+const supabaseAnonKey = isConfiguredAuth?import.meta.env.VITE_SUPABASE_ANON_KEY:'placeholder-key'
 
 const supabase: SupabaseClient = createClient(supabaseUrl, supabaseAnonKey)
 
@@ -23,16 +24,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   // Check if we're in demo mode (no real Supabase credentials)
-  const isDemoMode = supabaseUrl === 'https://placeholder.supabase.co'
+  const isDemoMode = !isConfiguredAuth
 
   useEffect(() => {
     if (isDemoMode) {
       // Demo mode: Check for demo session in localStorage
-      const demoSession = localStorage.getItem('lumina-demo-session')
-      if (demoSession) {
+      let demoEmail: string|undefined; try { const raw=localStorage.getItem('lumina-demo-session'); if(raw){ const parsed=JSON.parse(raw); if(typeof parsed.email==='string')demoEmail=parsed.email; } } catch { /* ignore malformed local session */ }
+      if (demoEmail) {
         const mockUser = {
           id: 'demo-user',
-          email: JSON.parse(demoSession).email,
+          email: demoEmail,
           app_metadata: {},
           user_metadata: {},
           aud: 'authenticated',
@@ -50,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(session)
       setUser(session?.user ?? null)
       setLoading(false)
-    })
+    }).catch(()=>setLoading(false))
 
     const {
       data: { subscription },

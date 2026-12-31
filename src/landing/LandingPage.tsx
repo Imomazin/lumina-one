@@ -17,6 +17,8 @@ export function LandingPage() {
   const navigate = useNavigate()
   const createScenario = useStrategyStore(state => state.createScenario)
   const handleTryDemo = () => {
+    const existing=useStrategyStore.getState().scenarios.find(s=>s.name==="Demo: Asia-Pacific Expansion");
+    if(existing){useStrategyStore.getState().setActiveScenario(existing.id);navigate(ROUTES.app.overview);return;}
     createScenario({ name: 'Demo: Asia-Pacific Expansion', objective: 'Establish market leadership in APAC region through strategic partnerships and localized product offerings', timeHorizon: 5, assumptions: ['APAC market will grow 12% annually over next 5 years', 'Strategic partnerships reduce market entry costs by 40%', 'Localized products increase customer acquisition by 60%', 'Competitive landscape remains stable with 3 major players', 'Regulatory environment favorable for foreign investment'] })
     navigate(ROUTES.app.overview)
   }

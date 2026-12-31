@@ -59,12 +59,14 @@ export default function App() {
                             />
                           )
                         })}
+                        <Route path="*" element={<Navigate to="/app/overview" replace/>}/>
                       </Routes>
                     </Suspense>
                   </Layout>
                 </ProtectedRoute>
               }
             />
+            <Route path="*" element={<Navigate to="/" replace/>}/>
           </Routes>
         </BrowserRouter>
       </LuminaProvider>

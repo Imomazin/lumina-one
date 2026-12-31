@@ -7,7 +7,7 @@ import Footer from './Footer'
 export default function Layout({ children }: { children: ReactNode }) {
   const [mobileNav, setMobileNav] = useState(false)
   const { pathname } = useLocation()
-  useEffect(() => { setMobileNav(false) }, [pathname])
+  useEffect(() => { setMobileNav(false); window.scrollTo({top:0,behavior:"instant"}); }, [pathname])
   useEffect(() => {
     if (!mobileNav) return
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileNav(false) }
@@ -15,7 +15,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', close)
   }, [mobileNav])
 
-  return <div className="lumina-workspace">
+  return <div className="lumina-workspace"><a className="skip-link" href="#main-content">Skip to content</a>
     {mobileNav && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)}/>}
     <Sidebar mobileOpen={mobileNav} onClose={() => setMobileNav(false)}/>
     <div className="workspace-body">

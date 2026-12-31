@@ -14,8 +14,8 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const stored = localStorage.getItem('theme') || localStorage.getItem('lumina_r_theme');
-    return stored === 'light' || stored === 'dark' || stored === 'black' || stored === 'system' ? stored : 'black';  // Default to black theme
+    let stored: string | null = null; try { stored = localStorage.getItem('theme') || localStorage.getItem('lumina_r_theme'); } catch { /* storage unavailable */ }
+    return stored === 'light' || stored === 'dark' || stored === 'black' || stored === 'system' ? stored : 'light';  // White mode is the default for new visitors
   });
 
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark' | 'black'>(() => theme === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme);
@@ -33,10 +33,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }
 
       setResolvedTheme(effectiveTheme);
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content',effectiveTheme==='light'?'#f6f4ee':'#080807');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content',effectiveTheme==='light'?'#ffffff':'#080807');
 
       // Remove all theme classes first
       root.classList.remove('dark', 'black');
+      root.dataset.theme = effectiveTheme === 'light' ? 'white' : 'black';
 
       if (effectiveTheme === 'dark') {
         root.classList.add('dark');
@@ -61,7 +62,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
-    localStorage.setItem('theme', newTheme);
+    try { localStorage.setItem('theme', newTheme); } catch { /* preference remains active for this session */ }
   };
 
   const toggleTheme = () => {

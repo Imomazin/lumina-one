@@ -69,13 +69,13 @@ function analyzeColumn(data: Record<string, unknown>[], columnName: string): Dat
   let type: DataColumn['type'] = 'string';
 
   if (nonNullValues.length > 0) {
-    const allNumbers = nonNullValues.every(v => typeof v === 'number' || !isNaN(Number(v)));
+    const allNumbers = nonNullValues.every(v => typeof v === 'number' || Number.isFinite(Number(v)));
     const allBooleans = nonNullValues.every(v => typeof v === 'boolean' || v === 'true' || v === 'false');
-    const allDates = nonNullValues.every(v => !isNaN(Date.parse(String(v))));
+    const allDates = nonNullValues.every(v => /^\d{4}-\d{2}-\d{2}/.test(String(v)) && !isNaN(Date.parse(String(v))));
 
     if (allBooleans) type = 'boolean';
     else if (allNumbers) type = 'number';
-    else if (allDates && uniqueValues.size > 10) type = 'date';
+    else if (allDates) type = 'date';
   }
 
   const column: DataColumn = {
@@ -97,7 +97,7 @@ function analyzeColumn(data: Record<string, unknown>[], columnName: string): Dat
       min: Math.min(...numbers),
       max: Math.max(...numbers),
       mean,
-      median: sorted[Math.floor(sorted.length / 2)],
+      median: (sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.floor(sorted.length/2)])/2,
       stdDev: Math.sqrt(variance),
     };
   }
@@ -122,13 +122,14 @@ function generateInsights(file: UploadedFile): AnalysisResult[] {
 
     if (riskCol.stats) {
       const highRiskThreshold = (riskCol.stats.mean || 0) + (riskCol.stats.stdDev || 0);
-      const highRiskCount = file.data.filter(row => Number(row[riskCol.name]) > highRiskThreshold).length;
-      const highRiskPercentage = (highRiskCount / file.data.length) * 100;
+      const validRows=file.data.filter(row=>row[riskCol.name]!==null&&row[riskCol.name]!==undefined&&row[riskCol.name]!==''&&Number.isFinite(Number(row[riskCol.name])));
+      const highRiskCount = validRows.filter(row => Number(row[riskCol.name]) > highRiskThreshold).length;
+      const highRiskPercentage = validRows.length? (highRiskCount / validRows.length) * 100:0;
 
       insights.push({
         type: 'risk_distribution',
         title: 'Risk Distribution Analysis',
-        description: `${highRiskPercentage.toFixed(1)}% of records (${highRiskCount} items) exceed the high-risk threshold based on ${riskCol.name}. Mean: ${riskCol.stats.mean?.toFixed(2)}, Std Dev: ${riskCol.stats.stdDev?.toFixed(2)}.`,
+        description: `${highRiskPercentage.toFixed(1)}% of records (${highRiskCount} items) of nonmissing records exceed the descriptive mean-plus-one-SD threshold based on ${riskCol.name}. Mean: ${riskCol.stats.mean?.toFixed(2)}, Std Dev: ${riskCol.stats.stdDev?.toFixed(2)}.`,
         data: {
           column: riskCol.name,
           highRiskCount,
@@ -164,15 +165,11 @@ function generateInsights(file: UploadedFile): AnalysisResult[] {
     });
   }
 
-  // Correlation hints
-  if (numericCols.length >= 2) {
-    insights.push({
-      type: 'correlation',
-      title: 'Correlation Analysis Available',
-      description: `${numericCols.length} numeric columns found. Correlation analysis can reveal relationships between variables like ${numericCols.slice(0, 3).map(c => c.name).join(', ')}.`,
-      data: { columns: numericCols.map(c => c.name) },
-      severity: 'low',
-    });
+  // Pairwise Pearson correlation (complete pairs only).
+  if(numericCols.length>=2){
+    const [x,y]=numericCols;
+    const pairs=file.data.filter(r=>[r[x.name],r[y.name]].every(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v)))).map(r=>[Number(r[x.name]),Number(r[y.name])]);
+    if(pairs.length>=2){const mx=pairs.reduce((s,r)=>s+r[0],0)/pairs.length,my=pairs.reduce((s,r)=>s+r[1],0)/pairs.length;const a=pairs.reduce((s,r)=>s+(r[0]-mx)*(r[1]-my),0),b=Math.sqrt(pairs.reduce((s,r)=>s+(r[0]-mx)**2,0)*pairs.reduce((s,r)=>s+(r[1]-my)**2,0));insights.push({type:'correlation',title:'Pearson correlation',description:b?[`r = ${(a/b).toFixed(3)} between ${x.name} and ${y.name} (${pairs.length} complete pairs).`, 'Association does not establish causation.'].join(' '):'Correlation is undefined because one selected column has zero variance.',data:{r:b?a/b:null,n:pairs.length}});}
   }
 
   return insights;
@@ -247,7 +244,7 @@ export function DataAnalysis() {
     setActiveTab('insights');
 
     // Simulate AI analysis delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    // Computation is local and synchronous; no provider call.
 
     const insights = generateInsights(selectedFile);
     setAnalysisResults(insights);
@@ -372,7 +369,7 @@ export function DataAnalysis() {
                   files.map(file => (
                     <div
                       key={file.id}
-                      onClick={() => setSelectedFile(file)}
+                      onClick={() => {setSelectedFile(file);setAnalysisResults(file.analyzed?generateInsights(file):[]);setSearchQuery('');setSortColumn(null);}}
                       className={`
                         p-3 flex items-center gap-3 cursor-pointer border-b border-slate-100 dark:border-slate-700 last:border-0
                         ${selectedFile?.id === file.id
@@ -446,7 +443,7 @@ export function DataAnalysis() {
                       ) : (
                         <Sparkles className="w-4 h-4" />
                       )}
-                      {isAnalyzing ? 'Analyzing...' : 'Run AI Analysis'}
+                      {isAnalyzing ? 'Analyzing...' : 'Run local analysis'}
                     </button>
                   </div>
                 </div>
@@ -601,7 +598,7 @@ export function DataAnalysis() {
                           <div className="w-16 h-16 rounded-full bg-lumina-100 dark:bg-lumina-900/30 flex items-center justify-center mb-4">
                             <RefreshCw className="w-8 h-8 text-lumina-600 animate-spin" />
                           </div>
-                          <p className="text-slate-600 dark:text-slate-400">Analyzing your data with AI...</p>
+                          <p className="text-slate-600 dark:text-slate-400">Computing descriptive statistics…</p>
                           <p className="text-sm text-slate-500 dark:text-slate-500 mt-1">This may take a moment</p>
                         </div>
                       ) : analysisResults.length > 0 ? (
@@ -656,7 +653,7 @@ export function DataAnalysis() {
                           </div>
                           <p className="text-slate-600 dark:text-slate-400">No analysis results yet</p>
                           <p className="text-sm text-slate-500 dark:text-slate-500 mt-1">
-                            Click "Run AI Analysis" to get insights
+                            Click "Run local analysis" to get insights
                           </p>
                         </div>
                       )}
