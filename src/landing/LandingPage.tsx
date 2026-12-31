@@ -4,7 +4,8 @@ import { useStrategyStore } from '../store'
 import { ROUTES } from '../routes'
 import { BuildStamp } from '../components/BuildStamp'
 import { Brand } from '../components/Brand'
-import { ThemeToggle } from '../components/ThemeToggle'
+import { DecisionShowcase } from '../components/DecisionShowcase'
+import { ThemeToggle, OpticImage } from '../components/ThemeToggle'
 
 const disciplines = [
   { title: 'Strategy', description: 'Establish objectives, test assumptions and define a scenario before decisions are committed.', image: '/images/team-collaboration.jpg', icon: Target, route: ROUTES.app.strategy },
@@ -20,7 +21,7 @@ export function LandingPage() {
     navigate(ROUTES.app.overview)
   }
   return <div className="lumina-marketing">
-    <header className="marketing-header"><div className="marketing-width marketing-nav"><Brand/><nav aria-label="Main navigation"><a href="#platform">Platform</a><a href="#workflow">How it works</a></nav><div className="marketing-actions"><ThemeToggle/><Link className="quiet-link" to={ROUTES.login}>Sign in</Link><Link className="gold-button header-cta" to={ROUTES.app.overview}>Open workspace <ArrowUpRight size={17}/></Link></div></div></header>
+    <header className="marketing-header"><div className="marketing-width marketing-nav"><Brand/><nav aria-label="Main navigation"><a href="#platform">Platform</a><a href="#workflow">How it works</a><a href="#experience">Try it</a></nav><div className="marketing-actions"><ThemeToggle/><Link className="quiet-link" to={ROUTES.login}>Sign in</Link><Link className="gold-button header-cta" to={ROUTES.app.overview}>Open workspace <ArrowUpRight size={17}/></Link></div></div></header>
     <main>
       <section className="hero marketing-width">
         <div className="hero-copy">
@@ -30,7 +31,7 @@ export function LandingPage() {
           <div className="hero-actions"><button className="gold-button" onClick={handleTryDemo}>Explore a sample scenario <ArrowUpRight size={19}/></button><Link className="outline-button" to={ROUTES.app.overview}>Open workspace <ArrowRight size={18}/></Link></div>
         </div>
         <div className="hero-visual">
-          <img src="/images/lumina-optic.webp" alt="Precision brass optical instrument with three concentric rings" fetchPriority="high"/>
+          <OpticImage alt="Precision brass and glass optical instrument" priority/>
           <div className="hero-caption"><span className="caption-line"/><span>Strategy / Risk / Finance</span></div>
         </div>
       </section>
@@ -39,6 +40,7 @@ export function LandingPage() {
         <div className="section-intro"><div><p className="overline"><span/> The platform</p><h2>Three disciplines.<br/><em>One decision.</em></h2></div><p>Move between specialist workspaces without losing the context of your original strategy.</p></div>
         <div className="discipline-grid">{disciplines.map(({title,description,image,icon:Icon,route}) => <Link className="discipline-card" to={route} key={title}><div className="discipline-photo"><img src={image} alt="" loading="lazy"/><span><Icon size={26}/></span></div><div className="discipline-content"><h3>{title}</h3><ArrowUpRight size={22}/><p>{description}</p></div></Link>)}</div>
       </section>
+      <DecisionShowcase onExplore={handleTryDemo}/>
       <section id="workflow" className="workflow-section">
         <div className="marketing-width workflow-grid">
           <div><p className="overline"><span/> The decision flow</p><h2>Connected by<br/><em>design.</em></h2><p>Start with a strategic scenario. Lumina derives its risk exposure, then calculates its financial implications. Review the entire chain in the control plane.</p><button className="gold-button" onClick={handleTryDemo}>Walk through an example <ArrowRight size={19}/></button></div>

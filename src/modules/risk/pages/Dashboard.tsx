@@ -9,7 +9,7 @@ import {
 import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { useStrategyStore, useRiskStore } from '../../../store';
-import { Severity } from '../../../components/DecisionFlow';
+import { RiskInstrument } from '../../../components/RiskInstrument';
 import {
   Shield,
   AlertTriangle,
@@ -573,7 +573,6 @@ function CaseStudyModal({ study, onClose }: { study: CaseStudy | null; onClose: 
 
 export function Dashboard() {
   const strategyScenario = useStrategyStore(state => state.scenario);
-  const risk = useRiskStore(state => state.profile);
   const getRiskActivity = useRiskStore(state => state.getRecentActivity);
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [currentCaseIndex, setCurrentCaseIndex] = useState(0);
@@ -595,6 +594,7 @@ export function Dashboard() {
     (r) => r.status !== 'resolved' && r.status !== 'accepted'
   );
 
+  const toolRoutes:Record<number,string>={1:'/app/risk#risk-matrix',4:'/app/scenario-lab',5:'/app/risk/register',16:'/app/control-plane'};
   const toolCategories = ['All', ...new Set(riskTools.map(t => t.category))];
   const filteredTools = toolFilter === 'All' ? riskTools : riskTools.filter(t => t.category === toolFilter);
 
@@ -617,9 +617,9 @@ export function Dashboard() {
 
   return (
     <>
-      {strategyScenario && <section className="work-panel risk-signal-feature"><div><span className="section-label"><Shield size={16}/> Scenario-derived risk</span><h2>{strategyScenario.name}</h2><p>{strategyScenario.objective}</p></div><div className="risk-signal-value"><span>Exposure</span><Severity value={risk?.overallExposure}/><small>{risk ? `${risk.exposureCategories.length} identified categories` : 'Awaiting calculation'}</small></div></section>}
+      {strategyScenario && <RiskInstrument/>}
       {/* Dashboard Tabs */}
-      <div className="mb-6 border-b border-slate-200 dark:border-slate-700">
+      <div className="risk-library-tabs mb-6 border-b border-slate-200 dark:border-slate-700">
         <nav className="flex gap-1 -mb-px overflow-x-auto scrollbar-hide">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -682,119 +682,38 @@ export function Dashboard() {
           {/* ==================== OVERVIEW TAB ==================== */}
           {activeTab === 'overview' && (
         <>
-          <div className="risk-demo-caption"><strong>Illustrative risk portfolio</strong><span>Sample records and indicators · scenario-derived exposures are shown separately below.</span></div>
+          <div className="risk-demo-caption"><strong>Example portfolio library</strong><span>Sample records and indicators · scenario-derived exposures are shown above.</span></div>
           {/* Stats Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
             <StatsCard
               title="Total Risks"
               value={riskStats.total}
-              change={-8}
-              changeLabel="vs last month"
+
               icon={Shield}
               iconColor="violet"
             />
             <StatsCard
               title="High Priority"
               value={riskStats.byLevel.high + riskStats.byLevel.critical}
-              change={15}
-              changeLabel="vs last month"
+
               icon={AlertTriangle}
               iconColor="red"
             />
             <StatsCard
               title="KRIs in Alert"
               value={4}
-              change={-2}
-              changeLabel="vs last week"
+
               icon={Gauge}
               iconColor="amber"
             />
             <StatsCard
               title="Appetite Breaches"
               value={1}
-              change={-50}
-              changeLabel="vs last month"
+
               icon={Thermometer}
               iconColor="emerald"
             />
           </div>
-
-          {/* Strategy-Derived Risks Section */}
-          {strategyScenario && risk && (
-            <Card className="mb-6">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle>Strategy-Derived Risk Exposure</CardTitle>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                      Automatically derived from Strategy assumptions
-                    </p>
-                  </div>
-                  <div className={`px-3 py-1 rounded-full text-sm font-medium ${
-                    risk.overallExposure === 'High'
-                      ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
-                      : risk.overallExposure === 'Medium'
-                      ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
-                      : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                  }`}>
-                    Overall Exposure: {risk.overallExposure}
-                  </div>
-                </div>
-              </CardHeader>
-              <div className="space-y-3">
-                <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-                  <p className="text-sm font-medium text-blue-800 dark:text-blue-300 mb-1">
-                    Strategy Context
-                  </p>
-                  <p className="text-sm text-blue-700 dark:text-blue-400">
-                    {strategyScenario.objective} • {strategyScenario.timeHorizon} year horizon
-                  </p>
-                </div>
-                {risk.exposureCategories.map((exposure, index) => (
-                  <div
-                    key={index}
-                    className={`p-4 rounded-lg border ${
-                      exposure.level === 'High'
-                        ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
-                        : exposure.level === 'Medium'
-                        ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
-                        : 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <p className={`text-sm font-semibold ${
-                        exposure.level === 'High'
-                          ? 'text-red-800 dark:text-red-300'
-                          : exposure.level === 'Medium'
-                          ? 'text-amber-800 dark:text-amber-300'
-                          : 'text-green-800 dark:text-green-300'
-                      }`}>
-                        {exposure.category}
-                      </p>
-                      <span className={`px-2 py-1 rounded text-xs font-medium ${
-                        exposure.level === 'High'
-                          ? 'bg-red-200 dark:bg-red-800 text-red-800 dark:text-red-200'
-                          : exposure.level === 'Medium'
-                          ? 'bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200'
-                          : 'bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200'
-                      }`}>
-                        {exposure.level}
-                      </span>
-                    </div>
-                    <p className={`text-sm ${
-                      exposure.level === 'High'
-                        ? 'text-red-700 dark:text-red-400'
-                        : exposure.level === 'Medium'
-                        ? 'text-amber-700 dark:text-amber-400'
-                        : 'text-green-700 dark:text-green-400'
-                    }`}>
-                      Derived from: "{exposure.derivedFrom}"
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
 
           {/* Main Content Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -802,7 +721,7 @@ export function Dashboard() {
               <RiskMatrix risks={riskMatrixData} />
               <RiskList
                 risks={activeRisks.slice(0, 5)}
-                title="Active Risks"
+                title="Example active risks"
                 showViewAll
               />
             </div>
@@ -971,8 +890,8 @@ export function Dashboard() {
                 <Link2 className="w-5 h-5 text-lumina-600" />
                 Example platform integrations
               </h3>
-              <Link to="/app/risk/api-gateway" className="text-sm text-lumina-600 dark:text-lumina-400 hover:underline flex items-center gap-1">
-                API gateway <ExternalLink className="w-4 h-4" />
+              <Link to="/app/integrations" className="text-sm text-lumina-600 dark:text-lumina-400 hover:underline flex items-center gap-1">
+                Integration studio <ExternalLink className="w-4 h-4" />
               </Link>
             </div>
 
@@ -993,14 +912,12 @@ export function Dashboard() {
                       </p>
                       <div className="flex items-center justify-center gap-1">
                         <span className={`w-2 h-2 rounded-full ${
-                          platform.status === 'connected' ? 'bg-emerald-500' : 'bg-amber-500'
+                          'bg-slate-400'
                         }`} />
                         <span className={`text-xs ${
-                          platform.status === 'connected'
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : 'text-amber-600 dark:text-amber-400'
+                          'text-slate-500 dark:text-slate-400'
                         }`}>
-                          {platform.lastSync}
+                          Not connected in this preview
                         </span>
                       </div>
                     </div>
@@ -1055,34 +972,13 @@ export function Dashboard() {
                     </p>
                   </div>
                   <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-                    <button className="text-sm font-medium text-lumina-600 dark:text-lumina-400 flex items-center gap-1 hover:gap-2 transition-all">
-                      Launch Tool <ArrowRight className="w-4 h-4" />
-                    </button>
+                    {toolRoutes[tool.id] ? <Link to={toolRoutes[tool.id]} onClick={()=>{if(toolRoutes[tool.id].includes('#')){document.getElementById('risk-matrix')?.scrollIntoView({behavior:'smooth'})}}} className="text-sm font-medium text-lumina-600 dark:text-lumina-400 flex items-center gap-1">Open workspace <ArrowRight className="w-4 h-4"/></Link> : <span className="text-xs text-slate-500 dark:text-slate-400">Example tool · not implemented</span>}
                   </div>
                 </Card>
               );
             })}
           </div>
 
-          {/* Tool Stats */}
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card className="text-center">
-              <p className="text-3xl font-bold text-lumina-600 dark:text-lumina-400">24</p>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Total Tools</p>
-            </Card>
-            <Card className="text-center">
-              <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">12</p>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Active Daily</p>
-            </Card>
-            <Card className="text-center">
-              <p className="text-3xl font-bold text-amber-600 dark:text-amber-400">156</p>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Users This Week</p>
-            </Card>
-            <Card className="text-center">
-              <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">98%</p>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Satisfaction</p>
-            </Card>
-          </div>
         </>
       )}
 

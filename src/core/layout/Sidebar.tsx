@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { LayoutGrid, Network, X, ChevronRight, FileText, Bell, ChartNoAxesCombined, Database, Bot, BookOpen, Users, Settings2, ShieldCheck, Plug, ListChecks } from 'lucide-react'
+import { LayoutGrid, Network, X, ChevronRight, FileText, Bell, ChartNoAxesCombined, Database, Bot, BookOpen, Users, Settings2, ShieldCheck, Plug, ListChecks, SlidersHorizontal, Workflow } from 'lucide-react'
 import { getAllModules } from '../../modules'
 import { ROUTES } from '../../routes'
 import { BuildStamp } from '../../components/BuildStamp'
@@ -13,7 +13,7 @@ const riskLinks = [
   ['ai-coach', 'Risk coach', Bot],
   ['frameworks', 'Frameworks', BookOpen],
   ['data-analysis', 'Data analysis', Database],
-  ['api-gateway', 'API gateway', Plug],
+
   ['team', 'Team', Users],
   ['settings', 'Settings', Settings2],
   ['admin', 'Administration', ShieldCheck],
@@ -29,6 +29,9 @@ export default function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: 
       <span className="nav-section-label">Workspace</span>
       <NavLink to={ROUTES.app.overview} end className="nav-link"><LayoutGrid size={19}/><span>Overview</span></NavLink>
       <NavLink to={ROUTES.app.controlPlane} className="nav-link"><Network size={19}/><span>Control plane</span></NavLink>
+      <NavLink to={ROUTES.app.scenarioLab} className="nav-link"><SlidersHorizontal size={19}/><span>Scenario lab</span></NavLink>
+      <NavLink to={ROUTES.app.agents} className="nav-link"><Workflow size={19}/><span>Agent studio</span></NavLink>
+      <NavLink to={ROUTES.app.integrations} className="nav-link"><Plug size={19}/><span>Integration studio</span></NavLink>
       <span className="nav-section-label nav-spaced">Decision modules</span>
       {getAllModules().map(module => {
         const Icon = module.icon

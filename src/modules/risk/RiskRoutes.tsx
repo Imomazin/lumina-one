@@ -22,7 +22,7 @@ export function RiskRoutes() {
   const section = pathname.split('/')[3] || '';
   return (
     <div className="work-page work-page-wide risk-workspace">
-      <div className="page-heading"><div><p className="section-label">Risk intelligence</p><h1>{riskHeadings[section] || 'Risk'}</h1><p>{section === 'ai-coach' ? 'Rule-based example guidance; no connected AI service.' : section === 'register' || section === 'alerts' || section === 'analytics' || section === 'reports' ? 'Illustrative risk records and analysis.' : section ? 'Specialist risk management workspace.' : 'Inspect strategic exposure, indicators and risk assessment tools.'}</p></div><Link className="outline-button" to="/app/control-plane">Control plane <ArrowUpRight size={18}/></Link></div>
+      <div className="page-heading"><div><p className="section-label">Risk intelligence</p><h1>{riskHeadings[section] || 'Risk'}</h1><p>{section === 'ai-coach' ? 'Rule-based example guidance; no connected AI service.' : section === 'register' ? 'Manage locally recorded risks for your active scenario, or inspect the sample register.' : section === 'alerts' || section === 'analytics' || section === 'reports' ? 'Illustrative risk records and analysis.' : section ? 'Specialist risk management workspace.' : 'Inspect strategic exposure, indicators and risk assessment tools.'}</p></div><Link className="outline-button" to="/app/control-plane">Control plane <ArrowUpRight size={18}/></Link></div>
       <Routes>
       {/* All routes are relative to /risk */}
       <Route

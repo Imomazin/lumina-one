@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import { parseCsv } from '../../../core/intelligence/interoperability';
 import {
   Upload,
   FileSpreadsheet,
@@ -53,25 +54,8 @@ interface AnalysisResult {
 
 // Parse CSV string to array of objects
 function parseCSV(csvText: string): { data: Record<string, unknown>[]; columns: string[] } {
-  const lines = csvText.trim().split('\n');
-  if (lines.length < 2) return { data: [], columns: [] };
-
-  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-  const data: Record<string, unknown>[] = [];
-
-  for (let i = 1; i < lines.length; i++) {
-    const values = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, ''));
-    const row: Record<string, unknown> = {};
-    headers.forEach((header, idx) => {
-      const value = values[idx] || '';
-      // Try to parse as number
-      const num = parseFloat(value);
-      row[header] = !isNaN(num) && value !== '' ? num : value;
-    });
-    data.push(row);
-  }
-
-  return { data, columns: headers };
+  const {header,rows}=parseCsv(csvText);
+  return {columns:header, data:rows.map(row=>Object.fromEntries(header.map((h,i)=>[h,row[i].trim()!==''&&Number.isFinite(Number(row[i]))?Number(row[i]):row[i]])))};
 }
 
 // Analyze column data
@@ -205,6 +189,7 @@ export function DataAnalysis() {
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [importError,setImportError]=useState('');
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -217,58 +202,24 @@ export function DataAnalysis() {
   }, []);
 
   const processFile = useCallback(async (file: File) => {
-    const reader = new FileReader();
-
-    reader.onload = (e) => {
-      const content = e.target?.result as string;
-      let fileType: 'csv' | 'excel' | 'json' = 'csv';
-
-      if (file.name.endsWith('.json')) {
-        fileType = 'json';
-      } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
-        fileType = 'excel';
-      }
-
-      let parsedData: Record<string, unknown>[] = [];
-      let columnNames: string[] = [];
-
-      if (fileType === 'csv') {
-        const result = parseCSV(content);
-        parsedData = result.data;
-        columnNames = result.columns;
-      } else if (fileType === 'json') {
-        try {
-          const jsonData = JSON.parse(content);
-          parsedData = Array.isArray(jsonData) ? jsonData : [jsonData];
-          if (parsedData.length > 0) {
-            columnNames = Object.keys(parsedData[0]);
-          }
-        } catch {
-          console.error('Invalid JSON');
-          return;
-        }
-      }
-
-      // Analyze columns
-      const columns = columnNames.map(name => analyzeColumn(parsedData, name));
-
-      const uploadedFile: UploadedFile = {
-        id: Date.now().toString(),
-        name: file.name,
-        size: file.size,
-        type: fileType,
-        uploadedAt: new Date(),
-        rows: parsedData.length,
-        columns,
-        data: parsedData,
-        analyzed: false,
-      };
-
-      setFiles(prev => [...prev, uploadedFile]);
-      setSelectedFile(uploadedFile);
-    };
-
-    reader.readAsText(file);
+    setImportError('');
+    try {
+      if(file.size>500_000)throw Error('File exceeds 500 KB.');
+      const content=await file.text();
+      let parsedData:Record<string,unknown>[], columnNames:string[], fileType:'csv'|'json';
+      if(file.name.toLowerCase().endsWith('.csv')){
+        fileType='csv';const parsed=parseCSV(content);parsedData=parsed.data;columnNames=parsed.columns;
+      }else if(file.name.toLowerCase().endsWith('.json')){
+        fileType='json';const raw=JSON.parse(content);const rows=Array.isArray(raw)?raw:[raw];
+        if(!rows.length||rows.length>1000||rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)))throw Error('JSON must contain 1 to 1,000 objects.');
+        columnNames=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+        if(!columnNames.length||columnNames.length>40)throw Error('Maximum 40 nonempty columns.');
+        if(rows.some(r=>Object.values(r).some(v=>v!==null&&typeof v==='object')))throw Error('JSON values must be scalar; flatten nested objects before importing.');
+        parsedData=rows;
+      }else throw Error('Save Excel workbooks as CSV before importing. Only CSV and JSON are supported.');
+      const uploadedFile:UploadedFile={id:crypto.randomUUID(), name:file.name,size:file.size,type:fileType,uploadedAt:new Date(),rows:parsedData.length,columns:columnNames.map(n=>analyzeColumn(parsedData,n)),data:parsedData,analyzed:false};
+      setFiles(prev=>[...prev,uploadedFile]);setSelectedFile(uploadedFile);setAnalysisResults([]);
+    }catch(e){setImportError(e instanceof Error?e.message:'Could not import file.');}
   }, []);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
@@ -277,9 +228,7 @@ export function DataAnalysis() {
 
     const droppedFiles = Array.from(e.dataTransfer.files);
     droppedFiles.forEach(file => {
-      if (file.name.endsWith('.csv') || file.name.endsWith('.json') || file.name.endsWith('.xlsx')) {
-        processFile(file);
-      }
+      void processFile(file);
     });
   }, [processFile]);
 
@@ -360,7 +309,7 @@ export function DataAnalysis() {
               Data Analysis
             </h1>
             <p className="text-slate-600 dark:text-slate-400">
-              Upload and analyze risk data from CSV, Excel, or JSON files
+              Analyze CSV or JSON records locally. Export Excel sheets to CSV first.
             </p>
           </div>
           <div className="flex gap-3">
@@ -374,7 +323,7 @@ export function DataAnalysis() {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,.json,.xlsx,.xls"
+              accept=".csv,.json"
               onChange={handleFileSelect}
               className="hidden"
               multiple
@@ -382,6 +331,7 @@ export function DataAnalysis() {
           </div>
         </div>
 
+        {importError&&<div role="alert" className="form-errors">{importError}</div>}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* File List Sidebar */}
           <div className="lg:col-span-1 space-y-4">
@@ -404,7 +354,7 @@ export function DataAnalysis() {
                 {isDragging ? 'Drop files here' : 'Drag & drop or click to upload'}
               </p>
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
-                CSV, JSON, XLSX supported
+                CSV and JSON supported
               </p>
             </div>
 
@@ -723,7 +673,7 @@ export function DataAnalysis() {
                   No File Selected
                 </h3>
                 <p className="text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                  Upload a CSV, JSON, or Excel file to start analyzing your risk data.
+                  Upload a CSV or JSON file to start analysing your data.
                   Drag and drop or click the upload button.
                 </p>
               </div>

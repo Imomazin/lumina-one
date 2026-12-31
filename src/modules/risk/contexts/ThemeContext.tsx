@@ -18,7 +18,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return stored === 'light' || stored === 'dark' || stored === 'black' || stored === 'system' ? stored : 'black';  // Default to black theme
   });
 
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark' | 'black'>('black');
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark' | 'black'>(() => theme === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme);
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -33,6 +33,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }
 
       setResolvedTheme(effectiveTheme);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content',effectiveTheme==='light'?'#f6f4ee':'#080807');
 
       // Remove all theme classes first
       root.classList.remove('dark', 'black');

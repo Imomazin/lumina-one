@@ -3,6 +3,7 @@ import { ArrowUpRight, AlertCircle, Shield, Landmark, Target, ArrowDownRight } f
 import { useStrategyStore } from '../store'
 import { PageContainer } from '../core/layout'
 import { DecisionFlow, Severity, useDecisionState } from '../components/DecisionFlow'
+import { DecisionObservatory } from '../components/DecisionObservatory'
 import { ROUTES } from '../routes'
 
 export default function ControlPlane() {
@@ -17,6 +18,7 @@ export default function ControlPlane() {
   ]
   return <PageContainer maxWidth="wide">
     <div className="page-heading"><div><p className="section-label">Cross-module intelligence</p><h1>Control plane</h1><p>Trace what drives a decision and inspect its downstream effects.</p></div>{scenarios.length > 0 && <label className="scenario-select"><span>Switch scenario</span><select value={scenario?.id || ''} onChange={e => setActiveScenario(e.target.value)}><option value="" disabled>Select scenario</option>{scenarios.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}</div>
+    <DecisionObservatory/>
     <section className="work-panel flow-panel"><div className="panel-heading"><div><h2>Intelligence lineage</h2><p>{scenario?.name || 'No scenario configured'}</p></div><span className="node-state"><i className={`status-dot ${scenario ? 'ready' : ''}`}/>{scenario ? 'Active scenario' : 'Awaiting strategy'}</span></div><DecisionFlow/></section>
     {!scenario ? <section className="work-panel no-scenario"><Target size={40}/><h2>Start with strategic intent.</h2><p>Define a scenario to derive risk exposure and financial implications.</p><Link className="gold-button" to={ROUTES.app.strategy}>Define strategy <ArrowUpRight size={18}/></Link></section> : <>
       <div className="control-detail-grid">

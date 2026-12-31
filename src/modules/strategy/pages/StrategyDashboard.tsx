@@ -78,7 +78,7 @@ export function StrategyDashboard() {
 
   return (
     <PageShell>
-      <div className="page-heading"><div><p className="section-label">Source of intelligence</p><h1>Strategy</h1><p>Set the objectives and assumptions that drive your decision.</p></div><div className="page-heading-actions">{strategyScenario && <button className="gold-button" onClick={() => { setCreatingNew(true); setSaved(false); setErrors([]); setName(''); setObjective(''); setTimeHorizon(3); setAssumptions(['']) }}><Plus size={18}/> New scenario</button>}<Link className="outline-button" to="/app/control-plane">Control plane <ArrowUpRight size={18}/></Link></div></div>
+      <div className="page-heading"><div><p className="section-label">Source of intelligence</p><h1>Strategy</h1><p>Set the objectives and assumptions that drive your decision.</p></div><div className="page-heading-actions">{strategyScenario && <button className="gold-button" onClick={() => { setCreatingNew(true); setSaved(false); setErrors([]); setName(''); setObjective(''); setTimeHorizon(3); setAssumptions(['']) }}><Plus size={18}/> New scenario</button>}<Link className="outline-button" to="/app/scenario-lab">Scenario lab <ArrowUpRight size={17}/></Link><Link className="outline-button" to="/app/control-plane">Control plane <ArrowUpRight size={18}/></Link></div></div>
       <div className="strategy-grid">
         <section className="work-panel strategy-editor">
           <div className="panel-heading"><div><h2>{strategyScenario && !creatingNew ? 'Edit strategic scenario' : 'Define strategic scenario'}</h2><p>Changes propagate to the Risk and Finance workspaces.</p></div></div>

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { useStrategyStore } from './strategyStore'
+import { useStrategyStore, type StrategyScenario } from './strategyStore'
 
 export interface RiskExposure {
   category: string
@@ -36,7 +36,7 @@ interface RiskState {
 }
 
 // Risk derivation logic
-function deriveRiskProfile(strategyScenario: any): RiskProfile {
+export function deriveRiskProfile(strategyScenario: StrategyScenario): RiskProfile {
   const exposures: RiskExposure[] = []
 
   // Derive risk exposures from strategy assumptions

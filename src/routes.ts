@@ -15,6 +15,9 @@ export const ROUTES = {
     root: '/app',
     overview: '/app/overview',
     controlPlane: '/app/control-plane',
+    scenarioLab: '/app/scenario-lab',
+    agents: '/app/agents',
+    integrations: '/app/integrations',
 
     // Intelligence modules
     strategy: '/app/strategy',

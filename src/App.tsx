@@ -3,6 +3,10 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Layout } from './core/layout'
 import Overview from './pages/Overview'
 import ControlPlane from './pages/ControlPlane'
+import ScenarioLab from './pages/ScenarioLab'
+import AgentStudio from './pages/AgentStudio'
+import IntegrationStudio from './pages/IntegrationStudio'
+import { AgentRuntime } from './components/AgentRuntime'
 import { moduleRegistry } from './modules'
 import { LuminaProvider } from './context/LuminaContext'
 import { AuthProvider } from './auth/AuthContext'
@@ -16,6 +20,7 @@ export default function App() {
     <ThemeProvider>
     <AuthProvider>
       <LuminaProvider>
+        <AgentRuntime/>
         <BrowserRouter>
           <Routes>
             {/* Public routes */}
@@ -33,6 +38,9 @@ export default function App() {
                         <Route path="/" element={<Navigate to="/app/overview" replace />} />
                         <Route path="/overview" element={<Overview />} />
                         <Route path="/control-plane" element={<ControlPlane />} />
+                        <Route path="/scenario-lab" element={<ScenarioLab />} />
+                        <Route path="/agents" element={<AgentStudio />} />
+                        <Route path="/integrations" element={<IntegrationStudio />} />
 
                         {/* Dynamically generate routes from module registry */}
                         {moduleRegistry.map((module) => {
