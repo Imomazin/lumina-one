@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { TrendingUp, Shield, DollarSign, AlertCircle, Activity, RefreshCw, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { useStrategyStore, useRiskStore, useFinanceStore } from '../store'
@@ -116,14 +117,14 @@ export default function ControlPlane() {
             No Active Intelligence Flow
           </h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-            The Control Plane will display live data from Strategy → Risk → Finance once you define a strategyScenario?.
+            The Control Plane will display live data from Strategy → Risk → Finance once you define a strategy scenario.
           </p>
-          <a
-            href="/strategy"
+          <Link
+            to="/app/strategic-studio"
             className="inline-block px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
           >
             Define Strategy
-          </a>
+          </Link>
         </div>
       )}
 

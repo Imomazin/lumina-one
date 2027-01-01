@@ -138,10 +138,11 @@ export function StrategyDashboard() {
         <Card>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label htmlFor="scenario-name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Scenario Name
               </label>
               <input
+                id="scenario-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -152,10 +153,11 @@ export function StrategyDashboard() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label htmlFor="scenario-objective" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Strategic Objective
               </label>
               <input
+                id="scenario-objective"
                 type="text"
                 value={objective}
                 onChange={(e) => setObjective(e.target.value)}
@@ -166,10 +168,11 @@ export function StrategyDashboard() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label htmlFor="scenario-horizon" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Time Horizon (years)
               </label>
               <input
+                id="scenario-horizon"
                 type="number"
                 min="1"
                 max="10"
@@ -213,6 +216,7 @@ export function StrategyDashboard() {
                       value={assumption}
                       onChange={(e) => handleAssumptionChange(index, e.target.value)}
                       placeholder={`Assumption ${index + 1}`}
+                      aria-label={`Assumption ${index + 1}`}
                       className="flex-1 px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
                     {assumptions.length > 1 && (

@@ -1,0 +1,53 @@
+path,resolves_to,discovered_by,heading,buttons,links,tabs,inputs,forms,tables,charts,images,external_images,console_errors,mobile_overflow,tablet_overflow,illustrative_labels,words,unlabelled_inputs
+/,/,router,"Strategy.
+Risk. Finance.
+One intelligence.",5,15,0,0,0,0,0,3,3,1,false,false,0,267,0
+/login,/login,router,Welcome back,2,1,0,1,1,0,0,0,0,0,false,false,0,42,0
+/app/overview,/app/overview,router,Command centre,6,23,0,2,0,0,0,0,0,0,false,false,0,457,0
+/app/control-plane,/app/control-plane,router,Control Plane,4,21,0,0,0,0,0,0,0,0,false,false,0,124,0
+/app/strategic-studio,/app/strategic-studio,router,Opportunity portfolio,10,27,0,8,0,0,2,0,0,1,false,false,1,276,0
+/app/risk-studio,/app/risk-studio,router,Exposure & controls,33,32,0,13,0,0,2,0,0,1,false,false,1,341,0
+/app/financial-studio,/app/financial-studio,router,Capital appraisal,39,28,0,13,0,2,3,0,0,1,false,false,1,459,0
+/app/business,/app/business,router,Business register,6,21,0,9,0,0,0,0,0,0,false,false,0,216,0
+/app/collaboration,/app/collaboration,router,Cloud command centre,8,22,0,0,0,0,0,0,0,0,false,false,0,145,0
+/app/corporate-intelligence,/app/corporate-intelligence,router,Corporate intelligence,7,21,0,9,1,1,0,1,1,1,false,false,0,220,0
+/app/decision-execution,/app/decision-execution,router,Decision to execution,13,21,0,71,0,0,0,0,0,0,false,false,0,448,0
+/app/enterprise-workspace,/app/enterprise-workspace,router,Enterprise workspace,6,22,0,3,1,0,0,0,0,0,false,false,0,134,0
+/app/exchange,/app/exchange,router,Intelligence exchange,5,21,0,10,0,0,0,0,0,0,false,false,0,141,0
+/app/external-intelligence,/app/external-intelligence,router,Market observatory,6,21,0,29,0,0,0,0,0,0,false,false,0,408,0
+/app/framework-registry,/app/framework-registry,router,Authorised proprietary frameworks,5,21,0,0,0,1,0,0,0,0,false,false,0,201,0
+/app/frameworks,/app/frameworks/strategy,router,Strategy framework library,93,24,0,18,0,0,1,0,0,1,false,false,0,1373,0
+/app/global-risk,/app/global-risk,router,Global risk intelligence,7,22,0,8,0,0,0,0,0,0,false,false,0,321,0
+/app/integrations,/app/overview,router,Command centre,6,23,0,2,0,0,0,0,0,0,false,false,0,457,0
+/app/recommendations,/app/recommendations,router,Qualitative screening,6,21,0,12,0,0,0,0,0,0,false,false,0,203,0
+/app/reporting-studio,/app/reporting-studio,router,Reporting studio,7,21,0,5,0,0,0,0,0,0,false,false,0,195,0
+/app/simulation-lab,/app/simulation-lab,router,Monte Carlo scenario laboratory,5,21,0,6,0,0,0,0,0,0,false,false,0,174,0
+/app/workflow,/app/workflow,router,Decision workflow,6,22,0,4,1,0,0,0,0,0,false,false,0,147,0
+/research,/research,router,Research edition,2,2,0,6,1,1,0,0,0,0,false,false,4,529,0
+/research/workbench,/research/workbench,router,Decision workbench,3,2,0,72,1,1,0,0,0,0,false,false,4,906,0
+/app/frameworks/strategy,/app/frameworks/strategy,link crawl,Strategy framework library,93,24,0,18,0,0,1,0,0,1,false,false,0,1373,0
+/app/strategic-studio/integrations,/app/strategic-studio/integrations,link crawl,Opportunity portfolio,26,27,0,10,0,0,1,0,0,1,false,false,0,581,0
+/app/frameworks/risk,/app/frameworks/risk,link crawl,Risk framework library,84,24,0,17,0,0,1,0,0,1,false,false,0,1295,0
+/app/risk-studio/integrations,/app/risk-studio/integrations,link crawl,Exposure & controls,20,32,0,7,0,0,1,0,0,1,false,false,0,492,0
+/app/frameworks/finance,/app/frameworks/finance,link crawl,Finance framework library,99,24,0,17,0,0,1,0,0,1,false,false,0,1620,0
+/app/financial-studio/integrations,/app/financial-studio/integrations,link crawl,Capital appraisal,16,28,0,4,0,0,1,0,0,1,false,false,0,454,0
+/app/assistant,/app/assistant,link crawl,Lumina Assistant,8,21,0,2,1,0,0,0,0,0,false,false,4,181,0
+/app/scenario,/app/scenario,link crawl,Scenario Intelligence,50,21,0,13,0,1,2,1,1,1,false,false,0,472,0
+/app/strategy,/app/strategy,link crawl,Strategy,6,21,0,4,2,0,0,0,0,0,false,false,0,154,0
+/app/strategic-studio/diagnosis,/app/strategic-studio/diagnosis,link crawl,Opportunity portfolio,7,27,0,2,0,0,1,0,0,1,false,false,0,213,0
+/app/strategic-studio/options,/app/strategic-studio/options,link crawl,Opportunity portfolio,7,27,0,2,0,0,1,0,0,1,false,false,0,215,0
+/app/strategic-studio/execution,/app/strategic-studio/execution,link crawl,Opportunity portfolio,7,27,0,2,0,0,1,0,0,1,false,false,0,212,0
+/app/risk-studio/register,/app/risk-studio/register,link crawl,Exposure & controls,38,32,0,16,0,1,1,0,0,1,false,false,0,343,0
+/app/risk-studio/matrix,/app/risk-studio/matrix,link crawl,Exposure & controls,6,32,0,8,0,0,2,0,0,1,false,false,0,324,0
+/app/risk-studio/bowtie,/app/risk-studio/bowtie,link crawl,Exposure & controls,7,32,0,5,0,0,1,0,0,1,false,false,0,239,0
+/app/risk-studio/quantitative,/app/risk-studio/quantitative,link crawl,Exposure & controls,8,32,0,9,0,1,1,0,0,1,false,false,0,254,0
+/app/risk-studio/controls,/app/risk-studio/controls,link crawl,Exposure & controls,7,32,0,3,0,1,1,0,0,1,false,false,0,292,0
+/app/risk-studio/indicators,/app/risk-studio/indicators,link crawl,Exposure & controls,7,32,0,2,0,1,1,0,0,1,false,false,0,258,0
+/app/risk-studio/incidents,/app/risk-studio/incidents,link crawl,Exposure & controls,11,32,0,9,0,1,1,0,0,1,false,false,0,272,0
+/app/risk,/app/risk-studio,link crawl,Exposure & controls,33,32,0,13,0,0,2,0,0,1,false,false,1,341,0
+/app/financial-studio/data,/app/financial-studio/data,link crawl,Capital appraisal,7,28,0,6,0,0,1,0,0,1,false,false,0,265,0
+/app/financial-studio/statements,/app/financial-studio/statements,link crawl,Capital appraisal,8,28,0,2,0,0,1,0,0,1,false,false,1,220,0
+/app/financial-studio/analysis,/app/financial-studio/analysis,link crawl,Capital appraisal,6,28,0,2,0,0,1,0,0,1,false,false,0,226,0
+/app/financial-studio/variance,/app/financial-studio/variance,link crawl,Capital appraisal,8,28,0,6,0,0,1,0,0,1,false,false,0,300,0
+/app/financial-studio/appraisal,/app/financial-studio/appraisal,link crawl,Capital appraisal,7,28,0,6,0,0,1,0,0,1,false,false,0,245,0
+/app/finance,/app/finance,link crawl,Finance,4,22,0,0,0,0,0,0,0,0,false,false,0,132,0

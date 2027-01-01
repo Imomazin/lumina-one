@@ -1,0 +1,59 @@
+# Commercial transformation
+
+Working record for the commercial transformation mandate of 1 January 2027.
+
+Branch: `transformation/lumina-one-commercial`, started from `e754249` (`integration/lumina-one-vista-grade`).
+
+## Production baseline
+
+The brief names `e754249` as the live deployment. This session could not confirm that.
+
+| Evidence | Finding |
+| --- | --- |
+| GitHub deployments, Production environment | Newest is `47096d6` on `main`, 15 December 2026 |
+| GitHub deployments for `e754249` | One Preview deployment only |
+| Release audit of 23 December 2026 in `docs/transformation` | Names `482a7dc` as the production baseline |
+| https://lumina.ambidexters.com | Not reachable from this session. The host is outside its network allowance |
+
+Vercel can promote a preview to production without a GitHub Production record, so `e754249` may still be live. Work proceeds on `e754249` as the brief instructs. Owner to confirm which commit is live.
+
+## Baseline checks at e754249
+
+Run in this session before any change: `npm ci`, type-check, lint (0 errors, 0 warnings), 302 of 302 tests in 39 files, and a production build with 89 JavaScript chunks. All passed.
+
+## Surface inventory
+
+`scripts/audit/crawl.cjs` starts from the declared routes, follows every same-origin link, and records controls, charts, tables, images, console errors, missing labels and overflow at 1440, 834 and 390 pixels wide. The result for the current branch is in `surface-inventory.csv`.
+
+Current totals across 50 routes: 870 buttons, 486 inputs, 34 charts and 12 tables. About half the routes were found only by following links, mainly the subpages of the three studios and the framework libraries.
+
+| Finding | State |
+| --- | --- |
+| `/strategy` rendered a blank page, reached from the Control plane empty state | Fixed: the link goes to Lumina S |
+| Four scenario form fields on `/app/strategy` had labels not tied to the field | Fixed |
+| No horizontal overflow on any route at tablet or phone width | Confirmed |
+| Five images on three routes are hotlinked from images.unsplash.com and fail when that host is unreachable; they account for every console error found | Open. Needs either network access to fetch and self-host them with their licence record, or original replacements in the public site rebuild |
+| `/app/integrations` redirects to the command centre | Open. Integrations live inside each studio; a register page is planned |
+| The crawler's button check flagged collapsed panels as unnamed buttons | Crawler false positive, not a defect |
+
+## Stage 1: Lumina Assistant
+
+Built and tested. See `assistant.md`. It replaces the browser-only advisor that was the sole AI feature. The hosted model needs a provider key before it can answer.
+
+## Needs the owner
+
+These block further verification. None can be done from this session without your approval or access.
+
+1. Confirm which commit is live on lumina.ambidexters.com, and allow this session to reach that host.
+2. An Anthropic API key set as `ANTHROPIC_API_KEY` in the Vercel server environment, with a monthly spend limit you choose. This is a paid service.
+3. A decision on whether workspace records may be sent to the hosted model (`LUMINA_AI_WORKSPACE_DATA`), after legal review.
+4. Access to a Supabase project, or a branch of it, with two test organisations for the cross-tenant tests. Production data must not be used.
+5. Access to the legacy repositories for Lumina R, Lumina F and the strategy app, for the parity matrix.
+
+## Earlier open decisions
+
+Still open from the research slice: architecture and hosting, customer stories and hero claims, the reduced-motion cube, whether SCI, IRS, SEFS, CSRS, SDI, PSU and REPI are your own constructs, and whether to raise UI_REV to 008.
+
+## Related branch
+
+`redesign/lumina-obsidian` (31 December 2026) branches from `main` and does not contain `e754249`. It holds a black and gold redesign and device-local workflows. It is treated as a design source to reconcile, not merged.
