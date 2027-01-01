@@ -5,6 +5,7 @@ import Topbar from './Topbar'
 import Footer from './Footer'
 import {useOrganisation} from '../../auth/OrganisationContext'
 import '../../pages/pillars.css'
+import {AssistantLauncher} from '../../assistant/AssistantLauncher'
 export default function Layout({children}:{children:ReactNode}){
  const {accountId,organisation,organisations,selectOrganisation,ready}=useOrganisation()
  const {pathname}=useLocation()
@@ -14,5 +15,5 @@ export default function Layout({children}:{children:ReactNode}){
  <nav aria-label="Pillars" className="l-dock">
  {[['overview','ONE'],['strategic-studio','S · Strategy'],['risk-studio','R · Risk'],['financial-studio','F · Finance']].map(([path,label])=><NavLink key={path} to={'/app/'+path}>{label}</NavLink>)}
  {accountId&&<label className="flex items-center gap-2 text-xs">Workspace <select aria-label="Workspace scope" className="bg-[#0b0912] border border-slate-500 rounded-full px-3 py-2 text-sm" value={organisation?.id||''} disabled={!ready} onChange={e=>{selectOrganisation(e.target.value||null)}}><option value="">Private account</option>{organisations.map(o=><option key={o.id} value={o.id}>{o.name} · {o.role}</option>)}</select></label>}
- </nav><main ref={main} className="flex-1 min-w-0 overflow-y-auto">{children}</main><Footer/></div></div>
+ </nav><main ref={main} className="flex-1 min-w-0 overflow-y-auto">{children}</main><Footer/></div><AssistantLauncher/></div>
 }

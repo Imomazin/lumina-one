@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/build-api.mjs && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
@@ -14,9 +14,11 @@
     "replay": "node scripts/run-ts.mjs scripts/replay.ts",
     "rehearsal": "node scripts/run-ts.mjs scripts/rehearsal.ts",
     "visual:check": "node scripts/visual-check.mjs",
-    "validate": "npm run type-check && npm run lint && npm run test"
+    "validate": "npm run type-check && npm run lint && npm run test && node scripts/build-api.mjs --check",
+    "build:api": "node scripts/build-api.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@supabase/supabase-js": "^2.90.1",
     "framer-motion": "^12.27.0",
     "lucide-react": "^0.562.0",

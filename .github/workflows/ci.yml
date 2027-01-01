@@ -36,6 +36,9 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Assistant function bundle is current
+        run: node scripts/build-api.mjs --check
+
       - name: Rehearsal export and replay
         run: |
           npm run rehearsal -- rehearsal-output 12 20270122

@@ -12,6 +12,7 @@ const EnterpriseWorkspace = lazy(() => import('./pages/EnterpriseWorkspace'))
 const WorkflowStudio = lazy(() => import('./pages/WorkflowStudio'))
 const IntelligenceExchange = lazy(() => import('./pages/IntelligenceExchange'))
 const ControlPlane = lazy(() => import('./pages/ControlPlane'))
+const AssistantWorkspace = lazy(() => import('./pages/AssistantWorkspace'))
 import { moduleRegistry } from './modules'
 import { LuminaProvider } from './context/LuminaContext'
 import { AuthProvider } from './auth/AuthContext'
@@ -58,6 +59,7 @@ export default function App() {
                       <Routes>
                         <Route path="/" element={<Navigate to="/app/overview" replace />} />
                         <Route path="/overview" element={<Overview />} />
+                        <Route path="/assistant" element={<AssistantWorkspace />} />
                         <Route path="/business" element={<Business />} />
                         <Route path="/integrations" element={<Navigate to="/app/overview" replace />} />
                         <Route path="/decision-execution" element={<DecisionExecution />} />
