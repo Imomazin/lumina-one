@@ -1,12 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {Pause,Play} from 'lucide-react'
-const photos={
- strategy:['1589523851677-f2a0ac92cc9e','1DgUGcQ-JsU','Los Angeles at night'],
- risk:['1566996675874-f00a61522322','5YryiYcFvtA','Lightning over open ground'],
- finance:['1577493893380-bc2803c78b98','T6vEvurAGE0','Glass towers in Hong Kong']
-}
-export function Prism({id}:{id:keyof typeof photos}){
- const [photo,credit,alt]=photos[id]
+export type PrismId='strategy'|'risk'|'finance'
+export function Prism({id}:{id:PrismId}){
  const svg=useRef<SVGSVGElement>(null)
  const [motion,toggle]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&sessionStorage.getItem('lumina.motion')!=='off')
  useEffect(()=>{
@@ -39,11 +34,9 @@ export function Prism({id}:{id:keyof typeof photos}){
  observer.observe(el)
  return()=>{cancelAnimationFrame(frame);observer.disconnect()}
  },[motion])
- return <div className="prism-art" data-motion={motion}>
- <img alt="" src={'https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w=1600&q=85'} referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true}}/>
+ return <div className="prism-art" data-engine={id} data-motion={motion}>
  <svg ref={svg} aria-hidden="true" viewBox="0 0 260 260" fill="currentColor" stroke="currentColor" strokeWidth=".9">
  <circle cx="130" cy="130" r="117" fill="none" strokeOpacity=".4" strokeDasharray="1 6"/><circle cx="130" cy="130" r="102" fill="none" strokeOpacity=".4"/>
  {Array.from({length:24},(_,i)=><polygon key={i}/>)}</svg>
- <a target="_blank" rel="noreferrer" aria-label={alt+' on Unsplash'} href={'https://unsplash.com/photos/'+credit}>Unsplash ↗</a>
  <button type="button" aria-label={motion?'Pause animation':'Play animation'} onClick={()=>{sessionStorage.setItem('lumina.motion',motion?'off':'on');toggle(!motion)}}>{motion?<Pause size={15}/>:<Play size={15}/>}</button></div>
 }

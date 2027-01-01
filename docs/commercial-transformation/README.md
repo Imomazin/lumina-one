@@ -32,7 +32,8 @@ Current totals across 50 routes: 870 buttons, 486 inputs, 34 charts and 12 table
 | `/strategy` rendered a blank page, reached from the Control plane empty state | Fixed: the link goes to Lumina S |
 | Four scenario form fields on `/app/strategy` had labels not tied to the field | Fixed |
 | No horizontal overflow on any route at tablet or phone width | Confirmed |
-| Five images on three routes are hotlinked from images.unsplash.com and fail when that host is unreachable; they account for every console error found | Open. Needs either network access to fetch and self-host them with their licence record, or original replacements in the public site rebuild |
+| Five images on three routes were hotlinked from images.unsplash.com and failed when that host was unreachable; they accounted for every console error found | Fixed. The Unsplash backdrops behind the engine prisms and the scenario banner are removed, leaving the original SVG prism and a gradient. A crawl of 50 routes on 1 January 2027 found no console errors |
+| Four images on the public landing and corporate intelligence pages still load from assets.science.nasa.gov and upload.wikimedia.org | Open, for the public site rebuild. The NASA images are public domain and can be self-hosted with a credit line; the Wikimedia bridge photo needs its licence checked first. Either needs those hosts allowed for one download, or original replacements |
 | `/app/integrations` redirects to the command centre | Open. Integrations live inside each studio; a register page is planned |
 | The crawler's button check flagged collapsed panels as unnamed buttons | Crawler false positive, not a defect |
 
