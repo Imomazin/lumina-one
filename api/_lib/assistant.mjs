@@ -3292,12 +3292,12 @@ function toolSchemas() {
   return TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: z17.toJSONSchema(t.input, { target: "draft-2020-12" }) }));
 }
 function executeTool(name2, rawInput, ctx) {
-  const tool = toolByName(name2);
-  if (!tool) return { ok: false, error: `Unknown tool ${name2}.`, missing: [] };
-  const parsed = tool.input.safeParse(rawInput);
+  const tool2 = toolByName(name2);
+  if (!tool2) return { ok: false, error: `Unknown tool ${name2}.`, missing: [] };
+  const parsed = tool2.input.safeParse(rawInput);
   if (!parsed.success) return { ok: false, error: "Invalid input: " + parsed.error.issues.map((x) => `${x.path.join(".") || "input"} ${x.message}`).join("; "), missing: [] };
   try {
-    return tool.run(parsed.data, ctx);
+    return tool2.run(parsed.data, ctx);
   } catch (e) {
     return { ok: false, error: "The calculation failed: " + (e instanceof Error ? e.message : String(e)), missing: [] };
   }
@@ -3467,7 +3467,8 @@ async function runAssistant(o) {
 
 // src/assistant/anthropic.ts
 import Anthropic from "@anthropic-ai/sdk";
-var DEFAULT_MODEL = "claude-opus-5-6";
+
+// src/assistant/errors.ts
 var ProviderError = class extends Error {
   constructor(code2, message, status3) {
     super(message);
@@ -3475,6 +3476,9 @@ var ProviderError = class extends Error {
     this.status = status3;
   }
 };
+
+// src/assistant/anthropic.ts
+var DEFAULT_MODEL = "claude-opus-5-6";
 function echoable(content) {
   const last = content.map((b) => b.type).lastIndexOf("fallback");
   if (last < 0) return content;
@@ -3531,6 +3535,186 @@ function anthropicProvider(o) {
   };
 }
 
+// src/assistant/gateway.ts
+import { streamText, jsonSchema, tool } from "ai";
+import { createGateway } from "@ai-sdk/gateway";
+var DEFAULT_GATEWAY_MODEL = "openai/gpt-5-mini";
+function toModelMessages(messages) {
+  const names = /* @__PURE__ */ new Map();
+  const out = [];
+  for (const m of messages) {
+    if (typeof m.content === "string") {
+      out.push(m.role === "user" ? { role: "user", content: m.content } : { role: "assistant", content: m.content });
+      continue;
+    }
+    if (m.role === "assistant") {
+      const parts = [];
+      for (const b of m.content) {
+        if (b.type === "text" && typeof b.text === "string" && b.text) parts.push({ type: "text", text: b.text });
+        if (b.type === "tool_use") {
+          const u = b;
+          names.set(u.id, u.name);
+          parts.push({ type: "tool-call", toolCallId: u.id, toolName: u.name, input: u.input });
+        }
+      }
+      out.push({ role: "assistant", content: parts });
+      continue;
+    }
+    const results = m.content.filter((b) => b.type === "tool_result");
+    const texts = m.content.filter((b) => b.type === "text").map((b) => b.text);
+    if (results.length) out.push({ role: "tool", content: results.map((r2) => ({ type: "tool-result", toolCallId: r2.tool_use_id, toolName: names.get(r2.tool_use_id) ?? "unknown", output: { type: "text", value: r2.content } })) });
+    if (texts.length) out.push({ role: "user", content: texts.join("\n\n") });
+  }
+  return out;
+}
+function stopReasonOf(finish) {
+  switch (finish) {
+    case "tool-calls":
+      return "tool_use";
+    case "length":
+      return "max_tokens";
+    case "content-filter":
+      return "refusal";
+    default:
+      return "end_turn";
+  }
+}
+function classify2(e) {
+  const err = e;
+  const status3 = err.statusCode;
+  const text6 = (err.message ?? "").toLowerCase();
+  if (status3 === 401 || status3 === 403 || err.name === "GatewayAuthenticationError") return new ProviderError("provider_auth", "AI Gateway rejected the server credential. Check that OIDC is enabled for the Vercel project, or set AI_GATEWAY_API_KEY outside Vercel.", status3);
+  if (status3 === 402 || text6.includes("insufficient") || text6.includes("credit")) return new ProviderError("allowance_exhausted", "The AI Gateway credit allowance is used up. The assistant is paused until it renews.", 402);
+  if (status3 === 429) return new ProviderError("provider_rate_limit", "AI Gateway is rate limiting requests. Try again shortly.", 429);
+  if (status3 === 400 || status3 === 404) return new ProviderError("provider_bad_request", "AI Gateway rejected the request: " + (err.message ?? "bad request"), status3);
+  return new ProviderError("provider_unavailable", "AI Gateway is unavailable. Try again shortly.", status3);
+}
+function gatewayProvider(o = {}) {
+  const gw = createGateway(o.apiKey ? { apiKey: o.apiKey } : {});
+  const model = o.model ?? DEFAULT_GATEWAY_MODEL;
+  return {
+    id: model,
+    async turn(req, onText, signal) {
+      const tools = Object.fromEntries(req.tools.map((t) => [t.name, tool({ description: t.description, inputSchema: jsonSchema(t.input_schema) })]));
+      let failure = null;
+      try {
+        const result = streamText({
+          model: o.languageModel ?? gw(model),
+          instructions: req.system.stable + "\n\n" + req.system.context,
+          messages: toModelMessages(req.messages),
+          tools,
+          toolChoice: "auto",
+          maxOutputTokens: o.maxOutputTokens ?? 4e3,
+          reasoning: o.reasoning ?? "low",
+          maxRetries: 1,
+          abortSignal: signal,
+          onError: ({ error }) => {
+            failure = error;
+          }
+        });
+        for await (const delta of result.textStream) onText(delta);
+        if (failure) throw classify2(failure);
+        const [text6, toolCalls, finish, usage, response] = await Promise.all([result.text, result.toolCalls, result.finishReason, result.usage, result.response]);
+        const content = [];
+        if (text6) content.push({ type: "text", text: text6 });
+        for (const c of toolCalls) content.push({ type: "tool_use", id: c.toolCallId, name: c.toolName, input: c.input });
+        if (finish === "error") throw new ProviderError("provider_unavailable", "The model stream ended with an error.");
+        const cacheRead = usage.inputTokenDetails.cacheReadTokens ?? 0;
+        return {
+          content,
+          stopReason: stopReasonOf(finish),
+          model: response.modelId || model,
+          usage: { inputTokens: (usage.inputTokens ?? 0) - cacheRead, outputTokens: usage.outputTokens ?? 0, cacheReadTokens: cacheRead, cacheWriteTokens: usage.inputTokenDetails.cacheWriteTokens ?? 0 }
+        };
+      } catch (e) {
+        if (signal.aborted) throw new ProviderError("cancelled", "Stopped.");
+        if (e instanceof ProviderError) throw e;
+        throw classify2(e);
+      }
+    }
+  };
+}
+async function gatewayBalance(apiKey) {
+  try {
+    const credits = await createGateway(apiKey ? { apiKey } : {}).getCredits();
+    const n = Number(credits.balance);
+    return Number.isFinite(n) ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+// src/assistant/allowance.ts
+function estimateCost(u, p) {
+  return (u.inputTokens + u.cacheWriteTokens) / 1e6 * p.inputPerMillion + u.cacheReadTokens / 1e6 * p.cacheReadPerMillion + u.outputTokens / 1e6 * p.outputPerMillion;
+}
+var DailySpend = class {
+  constructor(now = () => /* @__PURE__ */ new Date()) {
+    this.now = now;
+  }
+  day = "";
+  spent = 0;
+  roll() {
+    const d = this.now().toISOString().slice(0, 10);
+    if (d !== this.day) {
+      this.day = d;
+      this.spent = 0;
+    }
+  }
+  add(usd) {
+    this.roll();
+    this.spent += usd;
+  }
+  total() {
+    this.roll();
+    return this.spent;
+  }
+  allows(capUsd) {
+    return this.total() < capUsd;
+  }
+};
+var BalanceCache = class {
+  constructor(read, ttlMs = 6e4) {
+    this.read = read;
+    this.ttlMs = ttlMs;
+  }
+  value = null;
+  at = Number.NEGATIVE_INFINITY;
+  async get(now = Date.now()) {
+    if (now - this.at < this.ttlMs) return this.value;
+    this.value = await this.read();
+    this.at = now;
+    return this.value;
+  }
+  /** Lowers the cached balance by the estimated cost of an answer until the next read. */
+  spend(usd) {
+    if (this.value !== null) this.value -= usd;
+  }
+};
+var AnswerCache = class {
+  constructor(ttlMs = 864e5, max = 200) {
+    this.ttlMs = ttlMs;
+    this.max = max;
+  }
+  entries = /* @__PURE__ */ new Map();
+  static key(model, demoId, question) {
+    return model + "|" + demoId + "|" + question.trim().toLowerCase().replace(/\s+/g, " ");
+  }
+  get(key, now = Date.now()) {
+    const e = this.entries.get(key);
+    if (!e) return null;
+    if (now - Date.parse(e.at) > this.ttlMs) {
+      this.entries.delete(key);
+      return null;
+    }
+    return e;
+  }
+  set(key, events, now = /* @__PURE__ */ new Date()) {
+    if (this.entries.size >= this.max) this.entries.delete(this.entries.keys().next().value);
+    this.entries.set(key, { events, at: now.toISOString() });
+  }
+};
+
 // src/assistant/server.ts
 var text5 = (max) => z18.string().max(max);
 var requestSchema = z18.strictObject({
@@ -3546,17 +3730,46 @@ var requestSchema = z18.strictObject({
 });
 var intFrom = (v, fallback, lo, hi) => {
   const n = Number(v);
-  return Number.isInteger(n) && n >= lo && n <= hi ? n : fallback;
+  return v !== void 0 && v !== "" && Number.isInteger(n) && n >= lo && n <= hi ? n : fallback;
+};
+var numFrom = (v, fallback, lo, hi) => {
+  const n = Number(v);
+  return v !== void 0 && v !== "" && Number.isFinite(n) && n >= lo && n <= hi ? n : fallback;
 };
 var efforts = ["low", "medium", "high", "xhigh", "max"];
-function status2(env) {
-  const configured = !!env.ANTHROPIC_API_KEY;
-  const workspaceData = env.LUMINA_AI_WORKSPACE_DATA === "enabled";
+var reasonings = ["minimal", "low", "medium", "high"];
+function config(env) {
+  const provider = env.LUMINA_AI_PROVIDER === "anthropic" ? "anthropic" : "gateway";
+  const auth = provider === "anthropic" ? env.ANTHROPIC_API_KEY ? "api-key" : null : env.AI_GATEWAY_API_KEY ? "api-key" : env.VERCEL === "1" || env.VERCEL_OIDC_TOKEN ? "oidc" : null;
   return {
-    hosted: { configured, model: configured ? env.LUMINA_AI_MODEL || DEFAULT_MODEL : null },
-    workspaceData,
-    datasets: workspaceData ? ["demo", "cloud", "guest"] : ["demo"],
-    limits: { requestsPerHour: intFrom(env.LUMINA_AI_REQUESTS_PER_HOUR, 30, 1, 1e3), tokenBudget: intFrom(env.LUMINA_AI_TOKEN_BUDGET, 4e5, 1e4, 2e6) }
+    provider,
+    auth,
+    model: env.LUMINA_AI_MODEL || (provider === "anthropic" ? DEFAULT_MODEL : DEFAULT_GATEWAY_MODEL),
+    disabled: env.LUMINA_AI_DISABLED === "true",
+    workspaceData: env.LUMINA_AI_WORKSPACE_DATA === "enabled",
+    requestsPerHour: intFrom(env.LUMINA_AI_REQUESTS_PER_HOUR, 30, 1, 1e3),
+    anonymousRequestsPerHour: intFrom(env.LUMINA_AI_ANONYMOUS_REQUESTS_PER_HOUR, 10, 1, 1e3),
+    tokenBudget: intFrom(env.LUMINA_AI_TOKEN_BUDGET, 6e4, 5e3, 2e6),
+    maxRounds: 6,
+    maxOutputTokens: 4e3,
+    dailyBudgetUsd: numFrom(env.LUMINA_AI_DAILY_BUDGET_USD, 0.25, 0, 1e3),
+    minBalanceUsd: numFrom(env.LUMINA_AI_MIN_BALANCE_USD, 0.5, 0, 1e3),
+    prices: {
+      inputPerMillion: numFrom(env.LUMINA_AI_PRICE_INPUT_PER_M, 0.25, 0, 1e3),
+      outputPerMillion: numFrom(env.LUMINA_AI_PRICE_OUTPUT_PER_M, 2, 0, 1e3),
+      cacheReadPerMillion: numFrom(env.LUMINA_AI_PRICE_CACHED_INPUT_PER_M, 0.025, 0, 1e3)
+    }
+  };
+}
+function status2(env, allowance = "unknown") {
+  const c = config(env);
+  const configured = !!c.auth && !c.disabled;
+  return {
+    hosted: { configured, provider: c.provider, model: configured ? c.model : null, auth: c.auth },
+    allowance: c.disabled ? "paused" : allowance,
+    workspaceData: c.workspaceData,
+    datasets: c.workspaceData ? ["demo", "cloud", "guest"] : ["demo"],
+    limits: { requestsPerHour: c.requestsPerHour, anonymousRequestsPerHour: c.anonymousRequestsPerHour, tokenBudget: c.tokenBudget }
   };
 }
 var windows = /* @__PURE__ */ new Map();
@@ -3628,14 +3841,24 @@ function json(res, code2, payload) {
   res.end(JSON.stringify(payload));
 }
 function createHandler(deps) {
+  const spend = new DailySpend(() => deps.now?.() ?? /* @__PURE__ */ new Date());
+  const cache = new AnswerCache();
+  const readBalance = deps.balance ?? (() => config(deps.env).provider === "gateway" && config(deps.env).auth ? gatewayBalance(deps.env.AI_GATEWAY_API_KEY) : Promise.resolve(null));
+  const balance2 = new BalanceCache(readBalance);
+  async function allowanceOf(c) {
+    if (c.disabled || !spend.allows(c.dailyBudgetUsd)) return "paused";
+    const b = await balance2.get((deps.now?.() ?? /* @__PURE__ */ new Date()).getTime());
+    return b === null ? "unknown" : b < c.minBalanceUsd ? "low" : "ok";
+  }
   return async function handler(req, res) {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cache-Control", "no-store");
     const env = deps.env;
-    const st = status2(env);
-    if (req.method === "GET") return json(res, 200, st);
+    const c = config(env);
+    if (req.method === "GET") return json(res, 200, status2(env, c.auth ? await allowanceOf(c) : "unknown"));
     if (req.method !== "POST") return json(res, 405, { error: "method_not_allowed" });
-    if (!st.hosted.configured && !deps.provider) return json(res, 503, { error: "hosted_model_not_configured", message: "The hosted assistant is not configured on this deployment. An administrator must set ANTHROPIC_API_KEY as a server environment variable." });
+    if (c.disabled) return json(res, 503, { error: "assistant_paused", message: "The hosted assistant is switched off on this deployment." });
+    if (!c.auth && !deps.provider) return json(res, 503, { error: "hosted_model_not_configured", message: c.provider === "gateway" ? "The hosted assistant has no AI Gateway credential. On Vercel it uses the project OIDC token; elsewhere set AI_GATEWAY_API_KEY as a server environment variable." : "The hosted assistant is set to use Anthropic directly but ANTHROPIC_API_KEY is not set." });
     let raw = req.body;
     if (typeof raw === "string") {
       if (raw.length > 2e6) return json(res, 413, { error: "too_large" });
@@ -3658,8 +3881,15 @@ function createHandler(deps) {
       if (e instanceof RequestError) return json(res, e.status, { error: e.code, message: e.message });
       return json(res, 500, { error: "context_failed", message: "The workspace could not be prepared." });
     }
-    if (!allow(resolved.callerKey, st.limits.requestsPerHour, now.getTime())) return json(res, 429, { error: "rate_limited", message: `The limit of ${st.limits.requestsPerHour} questions an hour has been reached. Try again later.` });
-    const provider = deps.provider ? deps.provider(env) : anthropicProvider({ apiKey: env.ANTHROPIC_API_KEY, model: env.LUMINA_AI_MODEL || DEFAULT_MODEL, effort: efforts.includes(env.LUMINA_AI_EFFORT) ? env.LUMINA_AI_EFFORT : "medium" });
+    const cacheKey = resolved.ctx.dataset === "demo" && parsed.data.history.length === 0 ? AnswerCache.key(c.model, parsed.data.demoId ?? "calder", parsed.data.question) : null;
+    const cached = cacheKey ? cache.get(cacheKey, now.getTime()) : null;
+    if (!cached) {
+      const perHour = resolved.callerKey.startsWith("user:") ? c.requestsPerHour : c.anonymousRequestsPerHour;
+      if (!allow(resolved.callerKey, perHour, now.getTime())) return json(res, 429, { error: "rate_limited", message: `The limit of ${perHour} questions an hour has been reached. Try again later.` });
+      if (!spend.allows(c.dailyBudgetUsd)) return json(res, 429, { error: "daily_budget_reached", message: "The assistant has reached its daily usage limit. It resets at midnight UTC." });
+      const left = await balance2.get(now.getTime());
+      if (left !== null && left < c.minBalanceUsd) return json(res, 503, { error: "allowance_low", message: "The free AI allowance is nearly used up, so the assistant is paused until it renews." });
+    }
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
     res.setHeader("Connection", "keep-alive");
@@ -3672,17 +3902,47 @@ function createHandler(deps) {
       if (!res.writableEnded) res.write("data: " + JSON.stringify(event) + "\n\n");
     };
     send({ type: "context", dataset: resolved.ctx.dataset, label: resolved.ctx.label, organisation: resolved.ctx.organisation, scenarioId: resolved.ctx.scenarioId });
+    if (cached) {
+      send({ type: "notice", message: `Saved answer from ${cached.at.slice(0, 16).replace("T", " ")} UTC for this demonstration question. Ask a follow-up for a new answer.` });
+      for (const e of cached.events) send(e);
+      res.end();
+      return;
+    }
+    const provider = deps.provider ? deps.provider(env) : c.provider === "anthropic" ? anthropicProvider({ apiKey: env.ANTHROPIC_API_KEY, model: c.model, effort: efforts.includes(env.LUMINA_AI_EFFORT) ? env.LUMINA_AI_EFFORT : "medium", maxTokens: c.maxOutputTokens }) : gatewayProvider({ model: c.model, apiKey: env.AI_GATEWAY_API_KEY, maxOutputTokens: c.maxOutputTokens, reasoning: reasonings.includes(env.LUMINA_AI_REASONING) ? env.LUMINA_AI_REASONING : "low" });
+    const recorded = [];
+    let ok = false;
     try {
-      await runAssistant({ provider, ctx: resolved.ctx, history: parsed.data.history, question: parsed.data.question, page: parsed.data.page, emit: send, signal: controller.signal, tokenBudget: st.limits.tokenBudget });
+      await runAssistant({
+        provider,
+        ctx: resolved.ctx,
+        history: parsed.data.history,
+        question: parsed.data.question,
+        page: parsed.data.page,
+        signal: controller.signal,
+        tokenBudget: c.tokenBudget,
+        maxRounds: c.maxRounds,
+        emit: (e) => {
+          send(e);
+          recorded.push(e);
+          if (e.type === "done") {
+            const cost = estimateCost(e.usage, c.prices);
+            spend.add(cost);
+            balance2.spend(cost);
+            ok = !recorded.some((x) => x.type === "error");
+          }
+        }
+      });
     } catch {
       send({ type: "error", code: "internal", message: "The assistant stopped unexpectedly." });
     }
+    if (ok && cacheKey) cache.set(cacheKey, recorded, now);
     res.end();
   };
 }
 export {
   RequestError,
   allow,
+  config,
   createHandler,
   requestSchema,
   resolveContext,

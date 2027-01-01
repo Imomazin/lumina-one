@@ -38,14 +38,14 @@ Current totals across 50 routes: 870 buttons, 486 inputs, 34 charts and 12 table
 
 ## Stage 1: Lumina Assistant
 
-Built and tested. See `assistant.md`. It replaces the browser-only advisor that was the sole AI feature. The hosted model needs a provider key before it can answer.
+Built and tested. See `assistant.md`. It replaces the browser-only advisor that was the sole AI feature. The hosted model is `openai/gpt-5-mini` through Vercel AI Gateway with the project's OIDC token and free allowance controls. An Anthropic key is no longer needed.
 
 ## Needs the owner
 
 These block further verification. None can be done from this session without your approval or access.
 
 1. Confirm which commit is live on lumina.ambidexters.com, and whether the domain should stay behind Vercel sign-in. A public site and demonstration need it lifted for public pages at cutover.
-2. An Anthropic API key set as `ANTHROPIC_API_KEY` in the Vercel server environment, with a monthly spend limit you choose. This is a paid service.
+2. A live run of the assistant against the real model. Either open the branch preview signed in to Vercel and ask the five questions listed in `assistant.md`, or add an AI Gateway API key as a network secret for `ai-gateway.vercel.sh` in this cloud environment's settings so `npm run assistant:live-check` can run here. Also confirm the gateway prices used in the cost estimate.
 3. A decision on whether workspace records may be sent to the hosted model (`LUMINA_AI_WORKSPACE_DATA`), after legal review.
 4. Access to a Supabase project, or a branch of it, with two test organisations for the cross-tenant tests. Production data must not be used.
 5. Access to the legacy repositories for Lumina R, Lumina F and the strategy app, for the parity matrix.

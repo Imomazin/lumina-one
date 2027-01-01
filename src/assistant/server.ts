@@ -20,16 +20,31 @@ import { createClient } from '@supabase/supabase-js'
 import { dossierAdapter, type Project } from '../pages/EnterpriseWorkspaceData'
 import { demoWorkspace, DEMO_PROVENANCE } from './fixtures'
 import { runAssistant, type AssistantEvent, type ModelProvider } from './loop'
-import { anthropicProvider, DEFAULT_MODEL, type Effort } from './anthropic'
+import { anthropicProvider, DEFAULT_MODEL as DEFAULT_ANTHROPIC_MODEL, type Effort } from './anthropic'
+import { gatewayProvider, gatewayBalance, DEFAULT_GATEWAY_MODEL, type Reasoning } from './gateway'
+import { AnswerCache, BalanceCache, DailySpend, estimateCost, type Prices } from './allowance'
 import type { WorkspaceContext } from './context'
 
 export interface Env {
-  ANTHROPIC_API_KEY?: string
+  /** gateway (default) or anthropic */
+  LUMINA_AI_PROVIDER?: string
   LUMINA_AI_MODEL?: string
+  LUMINA_AI_DISABLED?: string
+  LUMINA_AI_REASONING?: string
   LUMINA_AI_EFFORT?: string
   LUMINA_AI_WORKSPACE_DATA?: string
   LUMINA_AI_TOKEN_BUDGET?: string
   LUMINA_AI_REQUESTS_PER_HOUR?: string
+  LUMINA_AI_ANONYMOUS_REQUESTS_PER_HOUR?: string
+  LUMINA_AI_DAILY_BUDGET_USD?: string
+  LUMINA_AI_MIN_BALANCE_USD?: string
+  LUMINA_AI_PRICE_INPUT_PER_M?: string
+  LUMINA_AI_PRICE_OUTPUT_PER_M?: string
+  LUMINA_AI_PRICE_CACHED_INPUT_PER_M?: string
+  AI_GATEWAY_API_KEY?: string
+  VERCEL?: string
+  VERCEL_OIDC_TOKEN?: string
+  ANTHROPIC_API_KEY?: string
   SUPABASE_URL?: string
   SUPABASE_PUBLISHABLE_KEY?: string
   VITE_SUPABASE_URL?: string
@@ -51,24 +66,69 @@ export const requestSchema = z.strictObject({
 })
 export type AssistantRequest = z.infer<typeof requestSchema>
 
-export interface Status {
-  hosted: { configured: boolean; model: string | null }
+export interface Config {
+  provider: 'gateway' | 'anthropic'
+  model: string
+  auth: 'oidc' | 'api-key' | null
+  disabled: boolean
   workspaceData: boolean
-  datasets: ('demo' | 'cloud' | 'guest')[]
-  limits: { requestsPerHour: number; tokenBudget: number }
+  requestsPerHour: number
+  anonymousRequestsPerHour: number
+  tokenBudget: number
+  maxRounds: number
+  maxOutputTokens: number
+  dailyBudgetUsd: number
+  minBalanceUsd: number
+  prices: Prices
 }
 
-const intFrom = (v: string | undefined, fallback: number, lo: number, hi: number) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : fallback }
+const intFrom = (v: string | undefined, fallback: number, lo: number, hi: number) => { const n = Number(v); return v !== undefined && v !== '' && Number.isInteger(n) && n >= lo && n <= hi ? n : fallback }
+const numFrom = (v: string | undefined, fallback: number, lo: number, hi: number) => { const n = Number(v); return v !== undefined && v !== '' && Number.isFinite(n) && n >= lo && n <= hi ? n : fallback }
 const efforts: Effort[] = ['low', 'medium', 'high', 'xhigh', 'max']
+const reasonings: Reasoning[] = ['minimal', 'low', 'medium', 'high']
 
-export function status(env: Env): Status {
-  const configured = !!env.ANTHROPIC_API_KEY
-  const workspaceData = env.LUMINA_AI_WORKSPACE_DATA === 'enabled'
+export function config(env: Env): Config {
+  const provider = env.LUMINA_AI_PROVIDER === 'anthropic' ? 'anthropic' : 'gateway'
+  const auth = provider === 'anthropic' ? (env.ANTHROPIC_API_KEY ? 'api-key' : null)
+    : env.AI_GATEWAY_API_KEY ? 'api-key' : env.VERCEL === '1' || env.VERCEL_OIDC_TOKEN ? 'oidc' : null
   return {
-    hosted: { configured, model: configured ? env.LUMINA_AI_MODEL || DEFAULT_MODEL : null },
-    workspaceData,
-    datasets: workspaceData ? ['demo', 'cloud', 'guest'] : ['demo'],
-    limits: { requestsPerHour: intFrom(env.LUMINA_AI_REQUESTS_PER_HOUR, 30, 1, 1000), tokenBudget: intFrom(env.LUMINA_AI_TOKEN_BUDGET, 400_000, 10_000, 2_000_000) },
+    provider, auth,
+    model: env.LUMINA_AI_MODEL || (provider === 'anthropic' ? DEFAULT_ANTHROPIC_MODEL : DEFAULT_GATEWAY_MODEL),
+    disabled: env.LUMINA_AI_DISABLED === 'true',
+    workspaceData: env.LUMINA_AI_WORKSPACE_DATA === 'enabled',
+    requestsPerHour: intFrom(env.LUMINA_AI_REQUESTS_PER_HOUR, 30, 1, 1000),
+    anonymousRequestsPerHour: intFrom(env.LUMINA_AI_ANONYMOUS_REQUESTS_PER_HOUR, 10, 1, 1000),
+    tokenBudget: intFrom(env.LUMINA_AI_TOKEN_BUDGET, 60_000, 5_000, 2_000_000),
+    maxRounds: 6,
+    maxOutputTokens: 4000,
+    dailyBudgetUsd: numFrom(env.LUMINA_AI_DAILY_BUDGET_USD, 0.25, 0, 1000),
+    minBalanceUsd: numFrom(env.LUMINA_AI_MIN_BALANCE_USD, 0.5, 0, 1000),
+    prices: {
+      inputPerMillion: numFrom(env.LUMINA_AI_PRICE_INPUT_PER_M, 0.25, 0, 1000),
+      outputPerMillion: numFrom(env.LUMINA_AI_PRICE_OUTPUT_PER_M, 2, 0, 1000),
+      cacheReadPerMillion: numFrom(env.LUMINA_AI_PRICE_CACHED_INPUT_PER_M, 0.025, 0, 1000),
+    },
+  }
+}
+
+export interface Status {
+  hosted: { configured: boolean; provider: 'gateway' | 'anthropic'; model: string | null; auth: 'oidc' | 'api-key' | null }
+  /** ok, low (below the floor), paused (switched off or daily cap reached) or unknown (balance not readable) */
+  allowance: 'ok' | 'low' | 'paused' | 'unknown'
+  workspaceData: boolean
+  datasets: ('demo' | 'cloud' | 'guest')[]
+  limits: { requestsPerHour: number; anonymousRequestsPerHour: number; tokenBudget: number }
+}
+
+export function status(env: Env, allowance: Status['allowance'] = 'unknown'): Status {
+  const c = config(env)
+  const configured = !!c.auth && !c.disabled
+  return {
+    hosted: { configured, provider: c.provider, model: configured ? c.model : null, auth: c.auth },
+    allowance: c.disabled ? 'paused' : allowance,
+    workspaceData: c.workspaceData,
+    datasets: c.workspaceData ? ['demo', 'cloud', 'guest'] : ['demo'],
+    limits: { requestsPerHour: c.requestsPerHour, anonymousRequestsPerHour: c.anonymousRequestsPerHour, tokenBudget: c.tokenBudget },
   }
 }
 
@@ -134,17 +194,35 @@ function json(res: Res, code: number, payload: unknown) {
   res.end(JSON.stringify(payload))
 }
 
-export interface HandlerDeps { env: Env; provider?: (env: Env) => ModelProvider; now?: () => Date }
+export interface HandlerDeps {
+  env: Env
+  provider?: (env: Env) => ModelProvider
+  now?: () => Date
+  /** Remaining credit in US dollars. Defaults to the gateway balance when the gateway is the provider. */
+  balance?: () => Promise<number | null>
+}
 
 export function createHandler(deps: HandlerDeps) {
+  const spend = new DailySpend(() => deps.now?.() ?? new Date())
+  const cache = new AnswerCache()
+  const readBalance = deps.balance ?? (() => config(deps.env).provider === 'gateway' && config(deps.env).auth ? gatewayBalance(deps.env.AI_GATEWAY_API_KEY) : Promise.resolve(null))
+  const balance = new BalanceCache(readBalance)
+
+  async function allowanceOf(c: Config): Promise<Status['allowance']> {
+    if (c.disabled || !spend.allows(c.dailyBudgetUsd)) return 'paused'
+    const b = await balance.get((deps.now?.() ?? new Date()).getTime())
+    return b === null ? 'unknown' : b < c.minBalanceUsd ? 'low' : 'ok'
+  }
+
   return async function handler(req: Req, res: Res) {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Cache-Control', 'no-store')
     const env = deps.env
-    const st = status(env)
-    if (req.method === 'GET') return json(res, 200, st)
+    const c = config(env)
+    if (req.method === 'GET') return json(res, 200, status(env, c.auth ? await allowanceOf(c) : 'unknown'))
     if (req.method !== 'POST') return json(res, 405, { error: 'method_not_allowed' })
-    if (!st.hosted.configured && !deps.provider) return json(res, 503, { error: 'hosted_model_not_configured', message: 'The hosted assistant is not configured on this deployment. An administrator must set ANTHROPIC_API_KEY as a server environment variable.' })
+    if (c.disabled) return json(res, 503, { error: 'assistant_paused', message: 'The hosted assistant is switched off on this deployment.' })
+    if (!c.auth && !deps.provider) return json(res, 503, { error: 'hosted_model_not_configured', message: c.provider === 'gateway' ? 'The hosted assistant has no AI Gateway credential. On Vercel it uses the project OIDC token; elsewhere set AI_GATEWAY_API_KEY as a server environment variable.' : 'The hosted assistant is set to use Anthropic directly but ANTHROPIC_API_KEY is not set.' })
 
     let raw = req.body
     if (typeof raw === 'string') { if (raw.length > 2_000_000) return json(res, 413, { error: 'too_large' }); try { raw = JSON.parse(raw) } catch { return json(res, 400, { error: 'invalid_json' }) } }
@@ -160,22 +238,53 @@ export function createHandler(deps: HandlerDeps) {
       if (e instanceof RequestError) return json(res, e.status, { error: e.code, message: e.message })
       return json(res, 500, { error: 'context_failed', message: 'The workspace could not be prepared.' })
     }
-    if (!allow(resolved.callerKey, st.limits.requestsPerHour, now.getTime())) return json(res, 429, { error: 'rate_limited', message: `The limit of ${st.limits.requestsPerHour} questions an hour has been reached. Try again later.` })
 
-    const provider = deps.provider ? deps.provider(env) : anthropicProvider({ apiKey: env.ANTHROPIC_API_KEY!, model: env.LUMINA_AI_MODEL || DEFAULT_MODEL, effort: efforts.includes(env.LUMINA_AI_EFFORT as Effort) ? env.LUMINA_AI_EFFORT as Effort : 'medium' })
+    const cacheKey = resolved.ctx.dataset === 'demo' && parsed.data.history.length === 0 ? AnswerCache.key(c.model, parsed.data.demoId ?? 'calder', parsed.data.question) : null
+    const cached = cacheKey ? cache.get(cacheKey, now.getTime()) : null
+
+    if (!cached) {
+      const perHour = resolved.callerKey.startsWith('user:') ? c.requestsPerHour : c.anonymousRequestsPerHour
+      if (!allow(resolved.callerKey, perHour, now.getTime())) return json(res, 429, { error: 'rate_limited', message: `The limit of ${perHour} questions an hour has been reached. Try again later.` })
+      if (!spend.allows(c.dailyBudgetUsd)) return json(res, 429, { error: 'daily_budget_reached', message: 'The assistant has reached its daily usage limit. It resets at midnight UTC.' })
+      const left = await balance.get(now.getTime())
+      if (left !== null && left < c.minBalanceUsd) return json(res, 503, { error: 'allowance_low', message: 'The free AI allowance is nearly used up, so the assistant is paused until it renews.' })
+    }
+
     res.statusCode = 200
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8')
     res.setHeader('Connection', 'keep-alive')
     res.flushHeaders?.()
     const controller = new AbortController()
     req.on('close', () => { if (!res.writableEnded) controller.abort() })
-    const send = (event: AssistantEvent | { type: 'context'; dataset: string; label: string; organisation: string; scenarioId: string | null }) => { if (!res.writableEnded) res.write('data: ' + JSON.stringify(event) + '\n\n') }
+    type Sent = AssistantEvent | { type: 'context'; dataset: string; label: string; organisation: string; scenarioId: string | null }
+    const send = (event: Sent) => { if (!res.writableEnded) res.write('data: ' + JSON.stringify(event) + '\n\n') }
     send({ type: 'context', dataset: resolved.ctx.dataset, label: resolved.ctx.label, organisation: resolved.ctx.organisation, scenarioId: resolved.ctx.scenarioId })
+
+    if (cached) {
+      send({ type: 'notice', message: `Saved answer from ${cached.at.slice(0, 16).replace('T', ' ')} UTC for this demonstration question. Ask a follow-up for a new answer.` })
+      for (const e of cached.events) send(e)
+      res.end()
+      return
+    }
+
+    const provider = deps.provider ? deps.provider(env)
+      : c.provider === 'anthropic' ? anthropicProvider({ apiKey: env.ANTHROPIC_API_KEY!, model: c.model, effort: efforts.includes(env.LUMINA_AI_EFFORT as Effort) ? env.LUMINA_AI_EFFORT as Effort : 'medium', maxTokens: c.maxOutputTokens })
+        : gatewayProvider({ model: c.model, apiKey: env.AI_GATEWAY_API_KEY, maxOutputTokens: c.maxOutputTokens, reasoning: reasonings.includes(env.LUMINA_AI_REASONING as Reasoning) ? env.LUMINA_AI_REASONING as Reasoning : 'low' })
+    const recorded: AssistantEvent[] = []
+    let ok = false
     try {
-      await runAssistant({ provider, ctx: resolved.ctx, history: parsed.data.history, question: parsed.data.question, page: parsed.data.page, emit: send, signal: controller.signal, tokenBudget: st.limits.tokenBudget })
+      await runAssistant({
+        provider, ctx: resolved.ctx, history: parsed.data.history, question: parsed.data.question, page: parsed.data.page, signal: controller.signal, tokenBudget: c.tokenBudget, maxRounds: c.maxRounds,
+        emit: e => {
+          send(e)
+          recorded.push(e)
+          if (e.type === 'done') { const cost = estimateCost(e.usage, c.prices); spend.add(cost); balance.spend(cost); ok = !recorded.some(x => x.type === 'error') }
+        },
+      })
     } catch {
       send({ type: 'error', code: 'internal', message: 'The assistant stopped unexpectedly.' })
     }
+    if (ok && cacheKey) cache.set(cacheKey, recorded, now)
     res.end()
   }
 }

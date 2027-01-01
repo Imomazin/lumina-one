@@ -6,6 +6,7 @@
  */
 import Anthropic from '@anthropic-ai/sdk'
 import type { Block, ModelProvider, ModelRequest, ModelTurn } from './loop'
+import { ProviderError } from './errors'
 
 export const DEFAULT_MODEL = 'claude-opus-5-6'
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
@@ -19,9 +20,7 @@ export interface AnthropicOptions {
   fallbacks?: boolean
 }
 
-export class ProviderError extends Error {
-  constructor(public code: string, message: string, public status?: number) { super(message) }
-}
+export { ProviderError }
 
 /**
  * Content to send back in the next request. After a mid-output fallback, thinking,

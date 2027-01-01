@@ -98,11 +98,12 @@ export function AssistantPanel({ variant }: { variant: 'drawer' | 'page' }) {
   }, [])
   useEffect(() => { end.current?.scrollIntoView?.({ block: 'end' }) }, [turns])
 
-  const hostedReady = !!status?.hosted.configured
+  const hostedPaused = status?.allowance === 'low' || status?.allowance === 'paused'
+  const hostedReady = !!status?.hosted.configured && !hostedPaused
   const workspaceHosted = !!status?.workspaceData
   const effectiveProvider: 'hosted' | 'local' = provider === 'local' && local !== 'unavailable' ? 'local' : hostedReady ? 'hosted' : local !== 'unavailable' && local !== 'checking' ? 'local' : provider
   const needsConsent = source.kind === 'workspace' && effectiveProvider === 'hosted'
-  const blocked = effectiveProvider === 'hosted' ? (!hostedReady ? 'hosted_off' : needsConsent && !workspaceHosted ? 'workspace_off' : needsConsent && !consent ? 'consent' : null) : local === 'unavailable' ? 'local_off' : null
+  const blocked = effectiveProvider === 'hosted' ? (!hostedReady ? (hostedPaused ? 'allowance' : 'hosted_off') : needsConsent && !workspaceHosted ? 'workspace_off' : needsConsent && !consent ? 'consent' : null) : local === 'unavailable' ? 'local_off' : null
   const suggestions = SUGGESTIONS[pillarOf(pathname)]
 
   const localContext = useMemo((): WorkspaceContext => {
@@ -193,7 +194,8 @@ export function AssistantPanel({ variant }: { variant: 'drawer' | 'page' }) {
 
     <div className="border-t border-slate-800 p-3">
       {blocked && status !== undefined && <p className="mb-2 text-xs text-amber-200" role="status">{
-        blocked === 'hosted_off' ? (local !== 'unavailable' && local !== 'checking' ? 'The hosted model is not configured on this deployment. Use the on-device model.' : 'The hosted model is not configured on this deployment, and this browser has no built-in model. An administrator must set the server credential.')
+        blocked === 'allowance' ? 'The free AI allowance for this deployment is used up or paused, so the hosted model is unavailable until it renews.' + (local !== 'unavailable' && local !== 'checking' ? ' The on-device model still works.' : '')
+          : blocked === 'hosted_off' ? (local !== 'unavailable' && local !== 'checking' ? 'The hosted model is not configured on this deployment. Use the on-device model.' : 'The hosted model is not configured on this deployment, and this browser has no built-in model. An administrator must connect AI Gateway.')
           : blocked === 'workspace_off' ? 'Sending your workspace records to the hosted model has not been approved for this deployment. Use a demonstration workspace, or the on-device model, which keeps records on this device.'
             : blocked === 'consent' ? 'Tick the box above to send your records to the hosted model, or switch to the on-device model.'
               : 'This browser has no built-in model.'}</p>}

@@ -5,7 +5,11 @@ import { loadPillar, type WorkspaceContext } from './context'
 import { runAssistant, historyMessages, type AssistantEvent, type Block, type Message, type ModelProvider, type ModelTurn } from './loop'
 import { untracedFigures, numbersIn } from './trace'
 import { echoable } from './anthropic'
-import { createHandler, requestSchema, status, allow } from './server'
+import { createHandler, requestSchema, status, allow, config } from './server'
+import { estimateCost, BalanceCache, AnswerCache, DailySpend } from './allowance'
+import { gatewayProvider, toModelMessages, stopReasonOf } from './gateway'
+import { MockLanguageModelV4 } from 'ai/test'
+import { simulateReadableStream } from 'ai'
 import { SYSTEM_PROMPT } from './prompt'
 
 const asOf = new Date('2027-01-01T12:00:00Z')
@@ -248,14 +252,25 @@ describe('HTTP handler', () => {
     return handler(req, res).then(() => ({ status: res.statusCode, headers: res.headers, body: chunks.join('') }))
   }
 
-  it('reports configuration without revealing the key', async () => {
-    const r = await call(createHandler({ env: { ANTHROPIC_API_KEY: 'sk-test-secret' } }), 'GET')
+  it('reports configuration without revealing a key', async () => {
+    const r = await call(createHandler({ env: { AI_GATEWAY_API_KEY: 'gw-test-secret' }, balance: () => Promise.resolve(4.2) }), 'GET')
     expect(r.status).toBe(200)
-    expect(r.body).not.toContain('sk-test-secret')
-    expect(JSON.parse(r.body)).toMatchObject({ hosted: { configured: true, model: 'claude-opus-5-6' }, workspaceData: false, datasets: ['demo'] })
+    expect(r.body).not.toContain('gw-test-secret')
+    expect(r.body).not.toContain('4.2')
+    expect(JSON.parse(r.body)).toMatchObject({ hosted: { configured: true, provider: 'gateway', model: 'openai/gpt-5-mini', auth: 'api-key' }, allowance: 'ok', workspaceData: false, datasets: ['demo'] })
   })
 
-  it('says the hosted model is not configured when the key is absent', async () => {
+  it('uses the Vercel OIDC token on Vercel and needs no provider key', async () => {
+    const r = await call(createHandler({ env: { VERCEL: '1' }, balance: () => Promise.resolve(null) }), 'GET')
+    expect(JSON.parse(r.body)).toMatchObject({ hosted: { configured: true, provider: 'gateway', auth: 'oidc' }, allowance: 'unknown' })
+  })
+
+  it('can still be configured for Anthropic directly', () => {
+    expect(status({ LUMINA_AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k' }).hosted).toEqual({ configured: true, provider: 'anthropic', model: 'claude-opus-5-6', auth: 'api-key' })
+    expect(status({ LUMINA_AI_PROVIDER: 'anthropic', VERCEL: '1' }).hosted.configured).toBe(false)
+  })
+
+  it('says the hosted model is not configured without a gateway credential', async () => {
     const r = await call(createHandler({ env: {} }), 'POST', { dataset: 'demo', question: 'Hello' })
     expect(r.status).toBe(503)
     expect((JSON.parse(r.body) as { error: string }).error).toBe('hosted_model_not_configured')
@@ -306,5 +321,146 @@ describe('HTTP handler', () => {
     expect(status({}).datasets).toEqual(['demo'])
     expect(status({ LUMINA_AI_WORKSPACE_DATA: 'enabled' }).datasets).toEqual(['demo', 'cloud', 'guest'])
     expect(requestSchema.safeParse({ dataset: 'demo', question: 'x'.repeat(4001) }).success).toBe(false)
+  })
+})
+
+describe('free allowance controls', () => {
+  const demo = { dataset: 'demo', demoId: 'calder', question: 'Which projects should we fund?' }
+  const env = { VERCEL: '1' }
+  function post(handler: ReturnType<typeof createHandler>, body: unknown, ip: string) {
+    const chunks: string[] = []
+    const res = { statusCode: 0, writableEnded: false, setHeader() {}, write(c: string) { chunks.push(c); return true }, end(c?: string) { if (c) chunks.push(c); this.writableEnded = true } }
+    return handler({ method: 'POST', headers: { 'x-forwarded-for': ip }, body, on() {} }, res).then(() => ({ status: res.statusCode, body: chunks.join('') }))
+  }
+  const costly = { inputTokens: 200_000, outputTokens: 100_000, cacheReadTokens: 0, cacheWriteTokens: 0 }
+
+  it('estimates cost from tokens and configured prices', () => {
+    expect(estimateCost(costly, { inputPerMillion: 0.25, outputPerMillion: 2, cacheReadPerMillion: 0.025 })).toBeCloseTo(0.25, 6)
+  })
+
+  it('refuses new questions when the credit balance is below the floor', async () => {
+    let calls = 0
+    const handler = createHandler({ env, balance: () => Promise.resolve(0.3), provider: () => { calls++; return scripted('get_workspace_overview', {}, () => 'x') } })
+    const r = await post(handler, demo, '198.51.100.1')
+    expect(r.status).toBe(503)
+    expect((JSON.parse(r.body) as { error: string }).error).toBe('allowance_low')
+    expect(calls).toBe(0)
+  })
+
+  it('stops for the day once estimated spend reaches the daily cap', async () => {
+    const expensive = (): ModelProvider => ({ id: 'x', turn: (_r, onText) => { onText('Done.'); return Promise.resolve({ content: [{ type: 'text', text: 'Done.' }], stopReason: 'end_turn', usage: costly, model: 'x' }) } })
+    const handler = createHandler({ env: { ...env, LUMINA_AI_DAILY_BUDGET_USD: '0.2' }, balance: () => Promise.resolve(null), provider: expensive, now: () => asOf })
+    expect((await post(handler, { ...demo, question: 'First question' }, '198.51.100.2')).status).toBe(200)
+    const second = await post(handler, { ...demo, question: 'Second question' }, '198.51.100.2')
+    expect(second.status).toBe(429)
+    expect((JSON.parse(second.body) as { error: string }).error).toBe('daily_budget_reached')
+    const next = createHandler({ env: { ...env, LUMINA_AI_DAILY_BUDGET_USD: '0.2' }, balance: () => Promise.resolve(null), provider: expensive, now: () => new Date('2027-01-02T00:00:01Z') })
+    expect((await post(next, demo, '198.51.100.2')).status).toBe(200)
+  })
+
+  it('answers a repeated demonstration question from the cache without calling the model', async () => {
+    let calls = 0
+    const handler = createHandler({ env, balance: () => Promise.resolve(null), provider: () => { calls++; return scripted('get_finance_analysis', {}, () => 'Cached answer text.') }, now: () => asOf })
+    const first = await post(handler, demo, '198.51.100.3')
+    const again = await post(handler, { ...demo, question: '  which projects SHOULD we fund? ' }, '198.51.100.4')
+    expect(calls).toBe(1)
+    expect(again.body).toContain('Saved answer from')
+    expect(again.body).toContain('Cached answer text.')
+    expect(first.body).not.toContain('Saved answer from')
+  })
+
+  it('gives anonymous callers a lower hourly limit than signed-in users', async () => {
+    const handler = createHandler({ env: { ...env, LUMINA_AI_ANONYMOUS_REQUESTS_PER_HOUR: '2' }, balance: () => Promise.resolve(null), provider: () => scripted('get_workspace_overview', {}, () => 'x') })
+    const ip = '198.51.100.9'
+    expect((await post(handler, { ...demo, question: 'a' }, ip)).status).toBe(200)
+    expect((await post(handler, { ...demo, question: 'b' }, ip)).status).toBe(200)
+    expect((await post(handler, { ...demo, question: 'c' }, ip)).status).toBe(429)
+  })
+
+  it('can be switched off', async () => {
+    const r = await post(createHandler({ env: { ...env, LUMINA_AI_DISABLED: 'true' } }), demo, '198.51.100.10')
+    expect(r.status).toBe(503)
+    expect(status({ ...env, LUMINA_AI_DISABLED: 'true' })).toMatchObject({ allowance: 'paused', hosted: { configured: false } })
+  })
+
+  it('keeps defaults inside a small allowance', () => {
+    const c = config({})
+    expect(c.provider).toBe('gateway')
+    expect(c.model).toBe('openai/gpt-5-mini')
+    expect(c.tokenBudget).toBe(60_000)
+    expect(c.maxOutputTokens).toBe(4000)
+    expect(c.anonymousRequestsPerHour).toBeLessThan(c.requestsPerHour)
+  })
+
+  it('caches the balance for a minute and lowers it by each answer', async () => {
+    let reads = 0
+    const b = new BalanceCache(() => { reads++; return Promise.resolve(1) }, 60_000)
+    expect(await b.get(0)).toBe(1)
+    b.spend(0.25)
+    expect(await b.get(1000)).toBe(0.75)
+    expect(reads).toBe(1)
+    expect(await b.get(61_000)).toBe(1)
+    expect(reads).toBe(2)
+  })
+
+  it('expires cached answers after a day', () => {
+    const c = new AnswerCache(1000)
+    c.set('k', [], new Date(0))
+    expect(c.get('k', 500)).not.toBeNull()
+    expect(c.get('k', 2000)).toBeNull()
+    const d = new DailySpend(() => new Date('2027-01-01T10:00:00Z'))
+    d.add(0.1)
+    expect(d.allows(0.2)).toBe(true)
+    d.add(0.1)
+    expect(d.allows(0.2)).toBe(false)
+  })
+})
+
+describe('AI Gateway provider', () => {
+  const finish = (unified: string, input: number, output: number) => ({ type: 'finish', finishReason: { unified, raw: undefined }, usage: { inputTokens: { total: input, noCache: input, cacheRead: undefined, cacheWrite: undefined }, outputTokens: { total: output, text: output, reasoning: undefined } } })
+
+  it('maps finish reasons', () => {
+    expect(['tool-calls', 'stop', 'length', 'content-filter', 'other'].map(stopReasonOf)).toEqual(['tool_use', 'end_turn', 'max_tokens', 'refusal', 'end_turn'])
+  })
+
+  it('converts tool calls and results into AI SDK messages', () => {
+    const m = toModelMessages([
+      { role: 'user', content: 'q' },
+      { role: 'assistant', content: [{ type: 'text', text: 'Checking.' }, { type: 'tool_use', id: 'c1', name: 'get_finance_analysis', input: {} }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'c1', content: '{"ok":true}' }] },
+    ])
+    expect(m).toEqual([
+      { role: 'user', content: 'q' },
+      { role: 'assistant', content: [{ type: 'text', text: 'Checking.' }, { type: 'tool-call', toolCallId: 'c1', toolName: 'get_finance_analysis', input: {} }] },
+      { role: 'tool', content: [{ type: 'tool-result', toolCallId: 'c1', toolName: 'get_finance_analysis', output: { type: 'text', value: '{"ok":true}' } }] },
+    ])
+  })
+
+  it('runs the tool loop end to end through the AI SDK with real engine results', async () => {
+    const prompts: unknown[] = []
+    let step = 0
+    const model = new MockLanguageModelV4({
+      doStream: (options: { prompt: unknown }) => {
+        prompts.push(options.prompt)
+        step++
+        const chunks: unknown[] = step === 1
+          ? [{ type: 'tool-call', toolCallId: 'c1', toolName: 'get_finance_analysis', input: '{}' }, finish('tool-calls', 900, 40)]
+          : [{ type: 'text-start', id: 't' }, { type: 'text-delta', id: 't', delta: '[Calculation] Total NPV of the funded set is ' }, { type: 'text-delta', id: 't', delta: '1.427 million.' }, { type: 'text-end', id: 't' }, finish('stop', 2500, 60)]
+        return Promise.resolve({ stream: simulateReadableStream({ chunks }) })
+      },
+    } as unknown as ConstructorParameters<typeof MockLanguageModelV4>[0])
+    const events = await collect(gatewayProvider({ model: 'openai/gpt-5-mini', languageModel: model }), ctxFor('fenmoor'), 'What is the NPV of the funded projects?')
+    const done = events.find(e => e.type === 'done') as Extract<AssistantEvent, { type: 'done' }>
+    expect(events.filter(e => e.type === 'tool').map(e => (e as { name: string }).name)).toEqual(['get_finance_analysis'])
+    expect(done.answer).toBe('[Calculation] Total NPV of the funded set is 1.427 million.')
+    expect(done.untraced).toEqual([])
+    expect(done.usage.inputTokens).toBe(3400)
+    expect(JSON.stringify(prompts[1])).toContain('totalNpv')
+  })
+
+  it('reports a missing gateway credential as a configuration problem', async () => {
+    const model = new MockLanguageModelV4({ doStream: () => Promise.reject(Object.assign(new Error('Unauthenticated'), { statusCode: 401 })) })
+    const events = await collect(gatewayProvider({ languageModel: model }), ctxFor('calder'))
+    expect(events[events.length - 1]).toMatchObject({ type: 'error', code: 'provider_auth' })
   })
 })
