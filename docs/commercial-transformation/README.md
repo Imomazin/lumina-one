@@ -13,7 +13,7 @@ The brief names `e754249` as the live deployment. This session could not confirm
 | GitHub deployments, Production environment | Newest is `47096d6` on `main`, 15 December 2026 |
 | GitHub deployments for `e754249` | One Preview deployment only |
 | Release audit of 23 December 2026 in `docs/transformation` | Names `482a7dc` as the production baseline |
-| https://lumina.ambidexters.com | Not reachable from this session. The host is outside its network allowance |
+| https://lumina.ambidexters.com | Redirects every visitor to Vercel sign-in (checked 1 January 2027). The production domain is behind Vercel Authentication, so it is not public and its build cannot be read from outside |
 
 Vercel can promote a preview to production without a GitHub Production record, so `e754249` may still be live. Work proceeds on `e754249` as the brief instructs. Owner to confirm which commit is live.
 
@@ -44,7 +44,7 @@ Built and tested. See `assistant.md`. It replaces the browser-only advisor that 
 
 These block further verification. None can be done from this session without your approval or access.
 
-1. Confirm which commit is live on lumina.ambidexters.com, and allow this session to reach that host.
+1. Confirm which commit is live on lumina.ambidexters.com, and whether the domain should stay behind Vercel sign-in. A public site and demonstration need it lifted for public pages at cutover.
 2. An Anthropic API key set as `ANTHROPIC_API_KEY` in the Vercel server environment, with a monthly spend limit you choose. This is a paid service.
 3. A decision on whether workspace records may be sent to the hosted model (`LUMINA_AI_WORKSPACE_DATA`), after legal review.
 4. Access to a Supabase project, or a branch of it, with two test organisations for the cross-tenant tests. Production data must not be used.
