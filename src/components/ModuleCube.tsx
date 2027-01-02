@@ -8,12 +8,13 @@ interface ModuleCubeProps {
 }
 
 export function ModuleCube({ color, size = 200, className = '', href }: ModuleCubeProps) {
-  const accent = `var(--l1-${color}-visual)`
+  const pigment = `var(--l1-${color}-visual)`
+  const outline = `var(--l1-${color}-accent)`
   const colors = {
-    main: `color-mix(in srgb, ${accent} 40%, transparent)`,
-    light: `color-mix(in srgb, ${accent} 66%, transparent)`,
-    dark: `color-mix(in srgb, color-mix(in srgb, ${accent} 72%, #07101a) 55%, transparent)`,
-    border: accent
+    main: `color-mix(in srgb, ${pigment} 52%, transparent)`,
+    light: `color-mix(in srgb, color-mix(in srgb, ${pigment} 94%, #ffffff) 68%, transparent)`,
+    dark: `color-mix(in srgb, color-mix(in srgb, ${pigment} 76%, #050b18) 68%, transparent)`,
+    border: outline
   }
   const cubeSize = size
 
