@@ -1,0 +1,51 @@
+begin;
+insert into auth.users(id,aud,role,email,email_confirmed_at,created_at,updated_at) values ('11111111-1100-4000-8000-111111111111','authenticated','authenticated','lumina-owner@example.invalid',now(),now(),now()),('22222222-2200-4000-8000-222222222222','authenticated','authenticated','lumina-admin@example.invalid',now(),now(),now()),('33333333-3300-4000-8000-333333333333','authenticated','authenticated','lumina-editor@example.invalid',now(),now(),now()),('44444444-4400-4000-8000-444444444444','authenticated','authenticated','lumina-viewer@example.invalid',now(),now(),now()),('55555555-5500-4000-8000-555555555555','authenticated','authenticated','lumina-outsider@example.invalid',now(),now(),now());
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1100-4000-8000-111111111111',true);
+insert into public.lumina_organisations(id,name) values('66666666-6600-4000-8000-666666666666','Lumina policy test');
+insert into public.lumina_invitations(organisation_id,email,role,token_hash) values ('66666666-6600-4000-8000-666666666666','lumina-admin@example.invalid','admin',encode(sha256(convert_to('1111111111111111111111111111111111111111111111111111111111111111','UTF8')),'hex')),('66666666-6600-4000-8000-666666666666','lumina-editor@example.invalid','editor',encode(sha256(convert_to('2222222222222222222222222222222222222222222222222222222222222222','UTF8')),'hex')),('66666666-6600-4000-8000-666666666666','lumina-viewer@example.invalid','viewer',encode(sha256(convert_to('3333333333333333333333333333333333333333333333333333333333333333','UTF8')),'hex'));
+insert into public.lumina_scenarios(id,organisation_id,snapshot) values('88888888-8800-4000-8000-888888888888','66666666-6600-4000-8000-666666666666',jsonb_build_object('id','88888888-8800-4000-8000-888888888888','name','Policy test','objective','Test','timeHorizon',3,'assumptions',jsonb_build_array('Test assumption'),'createdAt','2026-12-19T12:00:00Z','updatedAt','2026-12-19T12:00:00Z','status','active'));
+select set_config('request.jwt.claim.sub','55555555-5500-4000-8000-555555555555',true);
+do $$ begin
+ if exists(select 1 from public.lumina_scenarios where id='88888888-8800-4000-8000-888888888888') then raise exception 'Outsider read';end if;
+ begin perform public.lumina_accept_invitation('1111111111111111111111111111111111111111111111111111111111111111');raise exception 'Wrong email accepted';exception when raise_exception then if sqlerrm='Wrong email accepted' then raise;end if;end;
+end $$;
+select set_config('request.jwt.claim.sub','22222222-2200-4000-8000-222222222222',true);
+select public.lumina_accept_invitation('1111111111111111111111111111111111111111111111111111111111111111');
+select set_config('request.jwt.claim.sub','33333333-3300-4000-8000-333333333333',true);
+select public.lumina_accept_invitation('2222222222222222222222222222222222222222222222222222222222222222');
+insert into public.lumina_dossiers(id,organisation_id,name,organization,scenario_id) values('99999999-9900-4000-8000-999999999999','66666666-6600-4000-8000-666666666666','Test dossier','Test','88888888-8800-4000-8000-888888888888');
+insert into public.lumina_actions(id,organisation_id,title,assignee,due,assigned_user_id) values('77777777-7700-4000-8000-777777777777','66666666-6600-4000-8000-666666666666','Test action','Editor',current_date,'33333333-3300-4000-8000-333333333333');
+do $$ begin
+ if not lumina_private.org_file_access('66666666-6600-4000-8000-666666666666','99999999-9900-4000-8000-999999999999',true) then raise exception 'Editor file access failed';end if;
+ begin insert into public.lumina_actions(title,assignee,due,scenario_id) values('Cross scope','Test',current_date,'88888888-8800-4000-8000-888888888888');raise exception 'Cross-scope scenario link allowed';exception when check_violation then null;end;
+end $$;
+update public.lumina_scenarios set revision=2 where id='88888888-8800-4000-8000-888888888888';
+select set_config('request.jwt.claim.sub','44444444-4400-4000-8000-444444444444',true);
+select public.lumina_accept_invitation('3333333333333333333333333333333333333333333333333333333333333333');
+do $$ begin
+ if not lumina_private.org_file_access('66666666-6600-4000-8000-666666666666','99999999-9900-4000-8000-999999999999',false) or lumina_private.org_file_access('66666666-6600-4000-8000-666666666666','99999999-9900-4000-8000-999999999999',true) then raise exception 'Viewer file permission incorrect';end if;
+ if not exists(select 1 from public.lumina_scenarios where id='88888888-8800-4000-8000-888888888888' and revision=2) then raise exception 'Viewer could not read';end if;
+ update public.lumina_actions set status='Completed' where id='77777777-7700-4000-8000-777777777777';if found then raise exception 'Viewer update allowed';end if;
+ begin insert into public.lumina_actions(organisation_id,title,assignee,due) values('66666666-6600-4000-8000-666666666666','Bad','Bad',current_date);raise exception 'Viewer create allowed';exception when insufficient_privilege then null;end;
+end $$;
+select set_config('request.jwt.claim.sub','22222222-2200-4000-8000-222222222222',true);
+do $$ begin
+ begin update public.lumina_memberships set role='admin' where organisation_id='66666666-6600-4000-8000-666666666666' and user_id='44444444-4400-4000-8000-444444444444';raise exception 'Admin escalated viewer';exception when insufficient_privilege then null;end;
+ update public.lumina_actions set status='In progress' where id='77777777-7700-4000-8000-777777777777';if not found then raise exception 'Admin edit failed';end if;
+ begin update public.lumina_actions set organisation_id=null where id='77777777-7700-4000-8000-777777777777';raise exception 'Scope mutation allowed';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+do $$ declare a integer; b integer; begin a:=lumina_private.generate_notifications();b:=lumina_private.generate_notifications();if a<1 or b<>0 then raise exception 'Reminder idempotency failed';end if;end $$;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','33333333-3300-4000-8000-333333333333',true);
+do $$ begin if not exists(select 1 from public.lumina_notifications where action_id='77777777-7700-4000-8000-777777777777' and recipient_id='33333333-3300-4000-8000-333333333333') then raise exception 'Recipient notification missing';end if;end $$;
+select set_config('request.jwt.claim.sub','55555555-5500-4000-8000-555555555555',true);
+do $$ begin if exists(select 1 from public.lumina_notifications where action_id='77777777-7700-4000-8000-777777777777') then raise exception 'Outsider reminder visible';end if;end $$;
+select set_config('request.jwt.claim.sub','11111111-1100-4000-8000-111111111111',true);
+delete from public.lumina_memberships where organisation_id='66666666-6600-4000-8000-666666666666' and user_id='44444444-4400-4000-8000-444444444444';
+select set_config('request.jwt.claim.sub','44444444-4400-4000-8000-444444444444',true);
+do $$ begin if exists(select 1 from public.lumina_scenarios where id='88888888-8800-4000-8000-888888888888') then raise exception 'Revoked user read';end if;end $$;
+reset role;
+rollback;
+select 'PASS: email-bound invitations, team read/write permissions, admin limits, immutable scope, revoked member isolation, reminder idempotency and recipient isolation, shared dossier file access and scenario scope validation' as verification;

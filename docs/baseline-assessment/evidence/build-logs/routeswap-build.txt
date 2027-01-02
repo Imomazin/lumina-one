@@ -1,0 +1,24 @@
+
+> lumina-one@0.1.0 build
+> tsc -b && vite build
+
+vite v6.4.1 building for production...
+transforming...
+✓ 2275 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                         1.24 kB │ gzip:   0.63 kB
+dist/assets/index-D36QGKMo.css        125.90 kB │ gzip:  16.24 kB
+dist/assets/save-Dtso52FZ.js            0.78 kB │ gzip:   0.38 kB
+dist/assets/ActivityFeed-B5Tarpv3.js    1.83 kB │ gzip:   0.74 kB
+dist/assets/Button-tObgLTSv.js          2.81 kB │ gzip:   1.23 kB
+dist/assets/index-Bi-cChVK.js           8.86 kB │ gzip:   2.32 kB
+dist/assets/index-ClFcEvXJ.js           9.97 kB │ gzip:   2.34 kB
+dist/assets/index-DBcKPVg-.js         278.58 kB │ gzip:  56.43 kB
+dist/assets/index-DCW2wXH6.js         669.36 kB │ gzip: 191.97 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.09s

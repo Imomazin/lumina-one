@@ -1,0 +1,346 @@
+/* Shared appearance control. Root scheme is set before React mounts. */
+:root { color-scheme: light; }
+:root.dark { color-scheme: dark; }
+.lumina-theme-toggle {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  flex-shrink:0; min-height:36px; padding:7px 10px; border-radius:8px;
+  color:light-dark(#354157,#e5e0f1); background:light-dark(#fff,#191625);
+  border:1px solid light-dark(#cdd4df,#514763); font-size:12px; font-weight:600;
+  cursor:pointer; white-space:nowrap;
+}
+.lumina-theme-toggle:hover { background:light-dark(#eeebf9,#302541); }
+.lumina-theme-toggle:focus-visible { outline:2px solid light-dark(#6342ac,#c5b4fa); outline-offset:3px; }
+@media(max-width:420px){ .lumina-theme-toggle{padding:7px;min-width:36px} .lumina-theme-toggle span{display:none} }
+
+/* Legacy utility surfaces: exact class matches, restricted to light appearance. */
+:root:not(.dark) .lumina-shell [class~="border-slate-700"] { border-color: #d2d7e0; }
+:root:not(.dark) .lumina-shell [class~="text-slate-400"] { color: #526071; }
+:root:not(.dark) .lumina-shell [class~="from-slate-900"] { --tw-gradient-from: #f7f7fa; }
+:root:not(.dark) .lumina-shell [class~="via-slate-800"] { --tw-gradient-via: #ffffff; }
+:root:not(.dark) .lumina-shell [class~="to-slate-900"] { --tw-gradient-to: #f7f7fa; }
+:root:not(.dark) .lumina-shell [class~="bg-slate-900/80"] { background-color: #f7f7fa; }
+:root:not(.dark) .lumina-shell [class~="text-slate-300"] { color: #526071; }
+:root:not(.dark) .lumina-shell [class~="bg-slate-800"] { background-color: #ffffff; }
+:root:not(.dark) .lumina-shell [class~="bg-slate-900"] { background-color: #f7f7fa; }
+:root:not(.dark) .lumina-shell [class~="border-slate-600"] { border-color: #d2d7e0; }
+:root:not(.dark) .lumina-shell [class~="bg-red-900/20"] { background-color: #fff0f1; }
+:root:not(.dark) .lumina-shell [class~="border-red-800"] { border-color: color-mix(in srgb, #992437 30%, white); }
+:root:not(.dark) .lumina-shell [class~="text-red-400"] { color: #992437; }
+:root:not(.dark) .lumina-shell [class~="bg-blue-700"] { background-color: #edf4ff; }
+:root:not(.dark) .lumina-shell [class~="bg-green-900/30"] { background-color: #eaf8ee; }
+:root:not(.dark) .lumina-shell [class~="text-green-400"] { color: #177047; }
+:root:not(.dark) .lumina-shell [class~="text-blue-400"] { color: #184d9c; }
+:root:not(.dark) .lumina-shell [class~="text-blue-300"] { color: #184d9c; }
+:root:not(.dark) .lumina-shell [class~="bg-blue-900/20"] { background-color: #edf4ff; }
+:root:not(.dark) .lumina-shell [class~="border-blue-800"] { border-color: color-mix(in srgb, #184d9c 30%, white); }
+:root:not(.dark) .lumina-shell [class~="text-blue-200"] { color: #184d9c; }
+:root:not(.dark) .lumina-shell [class~="text-gray-400"] { color: #526071; }
+:root:not(.dark) .lumina-shell [class~="bg-gray-900"] { background-color: #f7f7fa; }
+:root:not(.dark) .lumina-shell [class~="bg-gray-800"] { background-color: #ffffff; }
+:root:not(.dark) .lumina-shell [class~="border-amber-800"] { border-color: color-mix(in srgb, #805509 30%, white); }
+:root:not(.dark) .lumina-shell [class~="bg-gray-700"] { background-color: #eceef4; }
+:root:not(.dark) .lumina-shell [class~="text-gray-300"] { color: #526071; }
+:root:not(.dark) .lumina-shell [class~="bg-blue-900/30"] { background-color: #edf4ff; }
+:root:not(.dark) .lumina-shell [class~="border-green-800"] { border-color: color-mix(in srgb, #177047 30%, white); }
+:root:not(.dark) .lumina-shell [class~="bg-amber-900/30"] { background-color: #fff5df; }
+:root:not(.dark) .lumina-shell [class~="text-amber-400"] { color: #805509; }
+:root:not(.dark) .lumina-shell [class~="bg-red-900/30"] { background-color: #fff0f1; }
+:root:not(.dark) .lumina-shell [class~="border-gray-700"] { border-color: #d2d7e0; }
+:root:not(.dark) .lumina-shell [class~="border-gray-800"] { border-color: #d2d7e0; }
+:root:not(.dark) .lumina-shell [class~="text-green-300"] { color: #177047; }
+:root:not(.dark) .lumina-shell [class~="text-red-300"] { color: #992437; }
+:root:not(.dark) .lumina-shell [class~="from-gray-900"] { --tw-gradient-from: #f7f7fa; }
+:root:not(.dark) .lumina-shell [class~="to-gray-800"] { --tw-gradient-to: #ffffff; }
+:root:not(.dark) .lumina-shell [class~="bg-[#0b0912]"] { background-color: hsl(253 13% 97%); }
+:root:not(.dark) .lumina-shell [class~="bg-green-900/20"] { background-color: #eaf8ee; }
+:root:not(.dark) .lumina-shell [class~="text-slate-100"] { color: #242b39; }
+:root:not(.dark) .lumina-shell [class~="bg-[#19272b]"] { background-color: hsl(193 11% 97%); }
+:root:not(.dark) .lumina-shell [class~="bg-slate-700"] { background-color: #eceef4; }
+:root:not(.dark) .lumina-shell [class~="border-slate-800"] { border-color: #d2d7e0; }
+:root:not(.dark) .lumina-shell [class~="bg-slate-900/95"] { background-color: #f7f7fa; }
+:root:not(.dark) .lumina-shell [class~="from-slate-900/90"] { --tw-gradient-from: #f7f7fa; }
+:root:not(.dark) .lumina-shell [class~="via-blue-900/80"] { --tw-gradient-via: #edf4ff; }
+:root:not(.dark) .lumina-shell [class~="bg-slate-950"] { background-color: #f7f7fa; }
+:root:not(.dark) .lumina-shell [class~="to-slate-800"] { --tw-gradient-to: #ffffff; }
+:root:not(.dark) .lumina-shell [class~="via-blue-950"] { --tw-gradient-via: #edf4ff; }
+:root:not(.dark) .lumina-shell [class~="from-slate-800"] { --tw-gradient-from: #ffffff; }
+:root:not(.dark) .lumina-shell [class~="text-blue-100"] { color: #184d9c; }
+:root:not(.dark) .lumina-shell [class~="from-blue-900/95"] { --tw-gradient-from: #edf4ff; }
+:root:not(.dark) .lumina-shell [class~="to-purple-900/95"] { --tw-gradient-to: #f3edff; }
+:root:not(.dark) .lumina-shell [class~="bg-emerald-900/20"] { background-color: #e8f7ef; }
+:root:not(.dark) .lumina-shell [class~="border-emerald-800"] { border-color: color-mix(in srgb, #12684a 30%, white); }
+:root:not(.dark) .lumina-shell [class~="text-emerald-400"] { color: #12684a; }
+:root:not(.dark) .lumina-shell [class~="bg-emerald-900/30"] { background-color: #e8f7ef; }
+:root:not(.dark) .lumina-shell [class~="bg-amber-900/20"] { background-color: #fff5df; }
+:root:not(.dark) .lumina-shell [class~="text-amber-300"] { color: #805509; }
+:root:not(.dark) .lumina-shell [class~="bg-red-800"] { background-color: #fff0f1; }
+:root:not(.dark) .lumina-shell [class~="text-red-200"] { color: #992437; }
+:root:not(.dark) .lumina-shell [class~="bg-amber-800"] { background-color: #fff5df; }
+:root:not(.dark) .lumina-shell [class~="text-amber-200"] { color: #805509; }
+:root:not(.dark) .lumina-shell [class~="bg-green-800"] { background-color: #eaf8ee; }
+:root:not(.dark) .lumina-shell [class~="text-green-200"] { color: #177047; }
+:root:not(.dark) .lumina-shell [class~="from-emerald-900/20"] { --tw-gradient-from: #e8f7ef; }
+:root:not(.dark) .lumina-shell [class~="to-green-900/20"] { --tw-gradient-to: #eaf8ee; }
+:root:not(.dark) .lumina-shell [class~="text-emerald-300"] { color: #12684a; }
+:root:not(.dark) .lumina-shell [class~="border-emerald-700"] { border-color: color-mix(in srgb, #12684a 30%, white); }
+:root:not(.dark) .lumina-shell [class~="bg-[#08111e]"] { background-color: hsl(215 23% 97%); }
+:root:not(.dark) .lumina-shell [class~="bg-rose-900"] { background-color: #fff0f3; }
+:root:not(.dark) .lumina-shell [class~="bg-amber-900"] { background-color: #fff5df; }
+:root:not(.dark) .lumina-shell [class~="bg-emerald-900"] { background-color: #e8f7ef; }
+:root:not(.dark) .lumina-shell [class~="bg-[#101c2c]"] { background-color: hsl(214 19% 97%); }
+:root:not(.dark) .lumina-shell [class~="border-slate-900"] { border-color: #d2d7e0; }
+:root:not(.dark) .lumina-shell [class~="bg-rose-950"] { background-color: #fff0f3; }
+:root:not(.dark) .lumina-shell [class~="text-rose-200"] { color: #a12643; }
+:root:not(.dark) .lumina-shell [class~="bg-emerald-950"] { background-color: #e8f7ef; }
+:root:not(.dark) .lumina-shell [class~="text-emerald-200"] { color: #12684a; }
+:root:not(.dark) .lumina-shell [class~="border-gray-600"] { border-color: #d2d7e0; }
+:root:not(.dark) .lumina-shell [class~="bg-[#10171b]"] { background-color: hsl(202 10% 97%); }
+:root:not(.dark) .lumina-shell [class~="text-[#eeeae2]"] { color: hsl(40 26% 30%); }
+:root:not(.dark) .lumina-shell [class~="border-[#3a565a]"] { border-color: hsl(188 14% 83%); }
+:root:not(.dark) .lumina-shell [class~="border-[#59756d]"] { border-color: hsl(163 12% 83%); }
+:root:not(.dark) .lumina-shell [class~="bg-[#122322]"] { background-color: hsl(176 13% 97%); }
+:root:not(.dark) .lumina-shell [class~="bg-[#36564e]"] { background-color: hsl(165 9% 94%); }
+:root:not(.dark) .lumina-shell [class~="border-[#33494b]"] { border-color: hsl(185 12% 83%); }
+:root:not(.dark) .lumina-shell [class~="border-[#75938d]"] { border-color: hsl(168 12% 83%); }
+:root:not(.dark) .lumina-shell [class~="border-[#53686a]"] { border-color: hsl(185 12% 83%); }
+:root:not(.dark) .lumina-shell [class~="bg-rose-950/50"] { background-color: #fff0f3; }
+:root:not(.dark) .lumina-shell [class~="border-rose-800"] { border-color: color-mix(in srgb, #a12643 30%, white); }
+:root:not(.dark) .lumina-shell [class~="bg-[#213c3b]"] { background-color: hsl(178 12% 94%); }
+:root:not(.dark) .lumina-shell [class~="text-purple-400"] { color: #603ba9; }
+:root:not(.dark) .lumina-shell [class~="bg-purple-900/20"] { background-color: #f3edff; }
+:root:not(.dark) .lumina-shell [class~="border-purple-800"] { border-color: color-mix(in srgb, #603ba9 30%, white); }
+:root:not(.dark) .lumina-shell [class~="bg-orange-900/30"] { background-color: #fff1e7; }
+:root:not(.dark) .lumina-shell [class~="border-orange-800"] { border-color: color-mix(in srgb, #934311 30%, white); }
+:root:not(.dark) .lumina-shell [class~="text-orange-400"] { color: #934311; }
+:root:not(.dark) .lumina-shell [class~="text-orange-300"] { color: #934311; }
+:root:not(.dark) .lumina-shell [class~="text-[#c9ded7]"] { color: hsl(160 24% 30%); }
+:root:not(.dark) .lumina-shell [class~="text-rose-300"] { color: #a12643; }
+:root:not(.dark) .lumina-shell [class~="from-[#213c3b]"] { --tw-gradient-from: hsl(178 12% 94%); }
+:root:not(.dark) .lumina-shell [class~="to-[#19272b]"] { --tw-gradient-to: hsl(193 11% 97%); }
+:root:not(.dark) .lumina-shell [class~="border-rose-700"] { border-color: color-mix(in srgb, #a12643 30%, white); }
+:root:not(.dark) .lumina-shell [class~="border-[#35484b]"] { border-color: hsl(188 12% 83%); }
+:root:not(.dark) .lumina-shell [class~="border-[#3b4c52]"] { border-color: hsl(196 12% 83%); }
+:root:not(.dark) .lumina-shell [class~="bg-[#1b262b]"] { background-color: hsl(199 9% 97%); }
+:root:not(.dark) .lumina-shell [class~="border-amber-600"] { border-color: color-mix(in srgb, #805509 30%, white); }
+:root:not(.dark) .lumina-shell [class~="bg-[#26343a]"] { background-color: hsl(198 8% 94%); }
+:root:not(.dark) .lumina-shell [class~="border-[#24343a]"] { border-color: hsl(196 15% 83%); }
+:root:not(.dark) .lumina-shell [class~="border-[#c9ded7]"] { border-color: hsl(160 16% 83%); }
+:root:not(.dark) .lumina-shell [class~="bg-amber-950"] { background-color: #fff5df; }
+:root:not(.dark) .lumina-shell [class~="bg-[#09070e]"] { background-color: hsl(257 13% 97%); }
+:root:not(.dark) .lumina-shell [class~="bg-cyan-700"] { background-color: #e9f7fa; }
+:root:not(.dark) .lumina-shell [class~="text-cyan-300"] { color: #126477; }
+:root:not(.dark) .lumina-shell [class~="border-[#344659]"] { border-color: hsl(211 17% 79%); }
+:root:not(.dark) .lumina-shell [class~="bg-[#101923]"] { background-color: hsl(212 15% 97%); }
+:root:not(.dark) .lumina-shell [class~="text-teal-200"] { color: #12645e; }
+:root:not(.dark) .lumina-shell [class~="bg-[#1a2634]"] { background-color: hsl(212 13% 97%); }
+:root:not(.dark) .lumina-shell [class~="bg-[#25354a]"] { background-color: hsl(214 13% 94%); }
+:root:not(.dark) .lumina-shell [class~="bg-[#0b1215]"] { background-color: hsl(198 13% 97%); }
+:root:not(.dark) .lumina-shell [class~="text-slate-200"] { color: #242b39; }
+:root:not(.dark) .lumina-shell [class~="bg-[#110e19]"] { background-color: hsl(256 11% 97%); }
+:root:not(.dark) .lumina-shell [class~="border-[#30283e]"] { border-color: hsl(262 14% 83%); }
+:root:not(.dark) .lumina-shell [class~="text-[#65cdbe]"] { color: hsl(171 51% 34%); }
+:root:not(.dark) .lumina-shell [class~="bg-rose-950/40"] { background-color: #fff0f3; }
+:root:not(.dark) .lumina-shell [class~="text-gray-100"] { color: #242b39; }
+:root:not(.dark) .lumina-shell [class~="bg-gray-800/60"] { background-color: #ffffff; }
+:root:not(.dark) .lumina-shell [class~="bg-gray-950"] { background-color: #f7f7fa; }
+:root:not(.dark) .lumina-shell [class~="bg-amber-950/40"] { background-color: #fff5df; }
+:root:not(.dark) .lumina-shell [class~="border-amber-900"] { border-color: color-mix(in srgb, #805509 30%, white); }
+:root:not(.dark) .lumina-shell [class~="text-gray-200"] { color: #242b39; }
+:root:not(.dark) .lumina-shell { background:#f7f7fa; color:#232633; }
+:root:not(.dark) .lumina-shell :is(h1,h2,h3,h4,p,span,div,td,th,label,strong)[class~="text-white"]:not(button *, a *, [class*="bg-gradient"], [class*="bg-blue-"], [class*="bg-red-"], [class*="bg-green-"], [class*="bg-emerald-"], [class*="bg-purple-"]) { color:#232633; }
+:root:not(.dark) .lumina-shell [class~="bg-white/10"] {background:rgba(58,61,79,.06)}
+:root:not(.dark) .lumina-shell [class~="bg-white/20"] {background:rgba(58,61,79,.10)}
+:root:not(.dark) .lumina-shell [class~="border-white/20"], :root:not(.dark) .lumina-shell [class~="border-white/30"], :root:not(.dark) .lumina-shell [class~="border-white/40"] {border-color:#d0d5df}
+:root:not(.dark) .lumina-shell :is(input,select,textarea):not([type=range]):not([type=checkbox]):not([type=radio]) { color-scheme:light; color:#232633; }
+:root:not(.dark) .lumina-shell :is(input,textarea)::placeholder {color:#687588}
+:root:not(.dark) .lumina-shell svg text { fill:#364354; }
+:root:not(.dark) .lumina-shell .obs-primary, :root:not(.dark) .lo-button,
+:root:not(.dark) .prism-button { background:#593ba5; color:white!important; border-color:#593ba5; }
+:root:not(.dark) .lumina-shell .obs-primary:hover, :root:not(.dark) .lo-button:hover, :root:not(.dark) .prism-button:hover { background:#462989; }
+:root:not(.dark) .lp-body button.px-4, :root:not(.dark) .lp-body .lp-btn { color:white; }
+:root:not(.dark) .lp-body button.px-4:hover, :root:not(.dark) .lp-body .lp-btn:hover { color:var(--tone); }
+:root:not(.dark) .prism-hero h1 span { color:#593ba5; background:none; -webkit-text-fill-color:currentColor; }
+/* Photographs and the diamond are intentionally not flattened into light colours. */
+:root:not(.dark) .prism-atlas-photo:after {background:linear-gradient(0deg,#08060ddd,transparent 33%);}
+:root:not(.dark) .prism-atlas-photo-caption, :root:not(.dark) .prism-atlas-photo-caption a, :root:not(.dark) .lo-overview-diamond .overview-diamond-label {color:#fff;}
+
+/* Design-system tokens intentionally shared by shell, editorial and pillar workspaces. */
+:root:not(.dark) { --obs-bg:#f7f7fa; --obs-panel:#fff; --obs-border:#dce0e9; --obs-text:#222431; --obs-muted:#526071; --obs-accent:#593ba5; --obs-blue:#53429b; }
+:root:not(.dark) .lumina-prism { --prism-bg:#faf9fc; --prism-white:#222431; --prism-muted:#526071; --prism-border:#dce0e9; --prism-violet:#593ba5; }
+:root:not(.dark) .lp { --tone:var(--l1-strategy-accent); --wash:var(--l1-strategy-wash); --surface:#fff; --line:#dce0e9; --muted:#526071; color:#222431; background:#f7f7fa; }
+:root:not(.dark) .lp-risk:is(.lp) { --tone:var(--l1-risk-accent); --wash:var(--l1-risk-wash); --surface:#fff; --muted:#59616e; background:#fbf7f8; }
+:root:not(.dark) .lp-finance { --tone:var(--l1-finance-accent); --wash:var(--l1-finance-wash); --surface:#fff; --muted:#526071; background:#faf9f5; }
+:root:not(.dark) .op-root { --op-accent:#593ba5; --op-line:#dce0e9; --op-secondary:#526071; color:#222431; background:#f7f7fa; }
+:root:not(.dark) .fw-library { --fw-bg:#f7f7fa; --fw-surface:#fff; --fw-line:#dce0e9; --fw-text:#222431; --fw-muted:#526071; }
+:root:not(.dark) .lo-sidebar {background:#fff;}
+:root:not(.dark) .lo-engine-switcher {background:#fff;}
+:root:not(.dark) .lo-overview-hero {background:radial-gradient(ellipse at 85% 48%,#e8e1fa,transparent 62%),linear-gradient(120deg,#fff,#f6f4fb);color:#222431;}
+:root:not(.dark) .lumina-shell .lo-engine-switcher [aria-pressed=true] { background:#ede7fb!important;color:#4f3195!important;border-color:#d0c1f3!important;}
+:root:not(.dark) .lumina-shell .lo-sidebar .lo-side-link.active {color:#4f3195;}
+:root:not(.dark) .lumina-shell .obs-eyebrow {color:#593ba5;}
+:root:not(.dark) .prism-stage-detail {background:#fff;}
+:root:not(.dark) .fw-library input, :root:not(.dark) .fw-library select, :root:not(.dark) .fw-library textarea {color-scheme:light;}
+@media(max-width:550px){.prism-header-actions{gap:6px}.prism-header-actions .prism-button{padding:9px;}.prism-header .prism-logo{transform:scale(.78);transform-origin:left center;}}
+
+/* Pillar identity. Text accent and visual pigment are distinct for contrast. */
+:root {
+  --l1-one-accent:#5821ad; --l1-one-visual:#6213c4;
+  --l1-strategy-accent:#0b3397; --l1-strategy-visual:#092ca7; --l1-strategy-wash:#e2ebfa;
+  --l1-risk-accent:#a0001b; --l1-risk-visual:#aa001b; --l1-risk-wash:#fbe2e7;
+  --l1-finance-accent:#795400; --l1-finance-visual:#ca9600; --l1-finance-wash:#fcebc1;
+}
+:root.dark {
+  --l1-one-accent:#a76bff; --l1-one-visual:#6414d6;
+  --l1-strategy-accent:#438aff; --l1-strategy-visual:#0c36b7; --l1-strategy-wash:#102448;
+  --l1-risk-accent:#ff4055; --l1-risk-visual:#b40720; --l1-risk-wash:#3b121d;
+  --l1-finance-accent:#f1c400; --l1-finance-visual:#d49d00; --l1-finance-wash:#3e2b08;
+}
+.lp-strategy {--tone:var(--l1-strategy-accent);--wash:var(--l1-strategy-wash);}
+.lp-risk:is(.lp) {--tone:var(--l1-risk-accent);--wash:var(--l1-risk-wash);}
+.lp-finance {--tone:var(--l1-finance-accent);--wash:var(--l1-finance-wash);}
+[data-pillar="strategy"] {--pillar-accent:var(--l1-strategy-accent);--pillar-visual:var(--l1-strategy-visual);--pillar-wash:var(--l1-strategy-wash);}
+[data-pillar="risk"] {--pillar-accent:var(--l1-risk-accent);--pillar-visual:var(--l1-risk-visual);--pillar-wash:var(--l1-risk-wash);}
+[data-pillar="finance"] {--pillar-accent:var(--l1-finance-accent);--pillar-visual:var(--l1-finance-visual);--pillar-wash:var(--l1-finance-wash);}
+.prism-engine[data-pillar], .lo-overview-engine[data-pillar] {--engine-color:var(--pillar-accent)!important;border-top:3px solid var(--pillar-visual)!important;}
+.fw-library[data-pillar] {--fw-accent:var(--pillar-accent)!important;}
+.fw-pillar-nav a[data-pillar] {--pillar-color:var(--pillar-accent)!important;}
+.op-root[data-pillar] {--op-accent:var(--pillar-accent);}
+:root:not(.dark) .op-root[data-pillar] {--op-accent:var(--pillar-accent);}
+.lp-strategy {--pillar-visual:var(--l1-strategy-visual);}
+.lp-risk {--pillar-visual:var(--l1-risk-visual);}
+.lp-finance {--pillar-visual:var(--l1-finance-visual);}
+.lp .prism-art > svg, .fw-hero .prism-art > svg {
+  color:var(--pillar-visual,var(--tone));
+  stroke:var(--tone,var(--pillar-accent));
+  filter:drop-shadow(0 0 5px color-mix(in srgb,currentColor 38%,transparent));
+}
+:root:not(.dark) .lp-head>div:first-child {text-shadow:none;}
+:root:not(.dark) .lp .fix-board {background:#fff;color:#222431;}
+.lp .fix-board h2 {color:var(--tone);}
+:root:not(.dark) .lp .fix-board button, :root:not(.dark) .lp-versions button, :root:not(.dark) .op-root[data-pillar] .op-primary {color:#fff;}
+:root:not(.dark) .lp-versions input, :root:not(.dark) .lp-versions select {color:#222431;}
+.prism-engine-top, .prism-engine-question, .prism-library-link {font-weight:650;}
+.prism-tabs button>span {width:8px;height:8px;box-shadow:0 0 0 2px color-mix(in srgb,var(--tab-color) 20%,transparent);}
+.lumina-shell :is(.lo-sidebar,.l-dock) a:is([href="/app/strategic-studio"],[href="/app/frameworks/strategy"]) {--nav-accent:var(--l1-strategy-accent);--nav-wash:var(--l1-strategy-wash);}
+.lumina-shell :is(.lo-sidebar,.l-dock) a:is([href="/app/risk-studio"],[href="/app/frameworks/risk"]) {--nav-accent:var(--l1-risk-accent);--nav-wash:var(--l1-risk-wash);}
+.lumina-shell :is(.lo-sidebar,.l-dock) a:is([href="/app/financial-studio"],[href="/app/frameworks/finance"]) {--nav-accent:var(--l1-finance-accent);--nav-wash:var(--l1-finance-wash);}
+.lumina-shell :is(.lo-sidebar,.l-dock) a:is([href="/app/strategic-studio"],[href="/app/frameworks/strategy"],[href="/app/risk-studio"],[href="/app/frameworks/risk"],[href="/app/financial-studio"],[href="/app/frameworks/finance"])>svg {color:var(--nav-accent);}
+.lumina-shell :is(.lo-sidebar,.l-dock) a:is([href="/app/strategic-studio"],[href="/app/frameworks/strategy"],[href="/app/risk-studio"],[href="/app/frameworks/risk"],[href="/app/financial-studio"],[href="/app/frameworks/finance"]).active {color:var(--nav-accent)!important;border-color:var(--nav-accent)!important;background:var(--nav-wash);}
+:root:not(.dark) .prism-core-label {text-shadow:0 0 8px #fff;color:#392679;}
+
+/* Strategy's positioning map is blue rather than violet. Risk severity semantics remain independent of the brand. */
+:root{--strategy-quadrant-a:#dceafe;--strategy-quadrant-b:#bad7ff;--strategy-quadrant-c:#eff5ff;--strategy-quadrant-d:#d2e3ff;}
+:root.dark{--strategy-quadrant-a:#1a3558;--strategy-quadrant-b:#17477e;--strategy-quadrant-c:#152944;--strategy-quadrant-d:#1a3d68;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#1f5f4a"]{fill:#c7efdc;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#6b5d12"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#7a6a1f"]{fill:#ffe8a6;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#8a4a1f"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#5b4a2a"]{fill:#ffce9f;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#7f1d1d"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#793b45"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#4c1d24"]{fill:#ffb9c4;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#2b3a40"]{fill:#dde5eb;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#10171b"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#0b1215"]{fill:#f4f6f9;}
+:root:not(.dark) .lp-strategy svg :is(rect,circle,path,polygon)[fill="#10171b"],:root:not(.dark) .lp-strategy svg :is(rect,circle,path,polygon)[fill="#19272b"],:root:not(.dark) .lp-strategy svg :is(rect,circle,path,polygon)[fill="#1b262b"]{fill:#edf3fa;}
+
+
+/* Full-width, consistent page rails. Constrain prose, never the workbench. */
+:root {
+  --l1-page-gutter: clamp(16px, 2.7vw, 56px);
+  --l1-workspace-gutter: clamp(16px, 2vw, 40px);
+  --l1-canvas: #faf9fc;
+  --l1-panel: #fff;
+  --l1-elevated: #f5f4f8;
+}
+:root.dark {
+  --l1-canvas: #000000;
+  --l1-panel: #0c0c0c;
+  --l1-elevated: #171717;
+  --obs-bg: #000000;
+  --obs-panel: #0c0c0c;
+}
+html, body, #root { background-color: var(--l1-canvas); }
+.l1-page-gutter { padding-inline: var(--l1-page-gutter); }
+.l1-workspace-page {
+  width: 100%; max-width: none; min-width: 0;
+  padding-inline: var(--l1-workspace-gutter);
+}
+.l1-workspace-main { width:100%; min-width:0; }
+.l1-workspace-main > :is(section,div,article,main) { width:100%; min-width:0; max-width:none; }
+:is(.prism-header,.prism-hero,.prism-engines,.prism-decision,.prism-footer,
+    .lo-nav,.lo-hero-inner,.lo-engine-section,.lo-decision) {
+  width:100%; max-width:none; padding-inline: var(--l1-page-gutter);
+}
+:is(.prism-atlas,.lo-atlas) {
+  width:calc(100% - var(--l1-page-gutter) - var(--l1-page-gutter));
+  max-width:none; margin-inline:auto;
+}
+.prism-hero-content > p { max-width: 62ch; }
+.prism-engine-grid { gap:clamp(12px,1.5vw,28px); }
+.prism-engine { min-width:0; }
+.prism-stage { width:100%; max-width:none; min-width:0; }
+.prism-hero-content { min-width:0; }
+@media (min-width: 1400px) {
+  .prism-hero { grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); }
+  .prism-stage { min-height:clamp(550px,33vw,675px); }
+  .prism-perspective { height:clamp(375px,26vw,490px); }
+  .prism-diamond-wrap { top:50%; transform:translate(-50%,-50%) scale(1.17); }
+  .prism-cube-field { height:clamp(205px,14vw,280px); }
+  .prism-cube { transform:scale(1.15); }
+}
+@media (max-width:790px) {
+  .prism-engine { max-width:none; }
+  .prism-header { gap:9px; }
+}
+/* Pure-black dark canvas, with modest elevation and selective engine colour. */
+:root.dark :is(.lumina-prism,.lumina-observatory,.lumina-shell,.obs-page,
+    .lp,.lp-risk.lp,.lp-finance,.op-root,.fw-library,.lo-sidebar,.l-dock,
+    .lo-engine-switcher,.prism-header,.prism-hero,.prism-engines,.prism-decision,
+    .prism-footer,.prism-atlas,.lo-atlas,.lo-atlas-copy,.l1-workspace-main) {
+  background-color: #000000;
+}
+:root.dark .lumina-prism { --prism-bg:#000000; --prism-white:#f7f5fc; --prism-violet:var(--l1-one-accent); }
+:root.dark .lumina-shell { --l1-ink:#000000; }
+:root.dark .lumina-shell .lo-sidebar { background:#000000; }
+:root.dark .lp { --surface:#0c0c0c; }
+:root.dark .fw-library { --fw-bg:#000000; --fw-surface:#0c0c0c; }
+:root.dark .prism-hero::before { background:none; }
+:root.dark .prism-stage { background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--l1-one-visual) 14%,#000) 0%,#000 73%); box-shadow:none; }
+:root.dark .prism-stage-detail { background:#080808; }
+:root.dark .prism-stage-floor { opacity:.55; }
+:root.dark .prism-engine[data-pillar] {
+  background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--pillar-visual) 13%,#000),#050505 72%);
+  border-color:color-mix(in srgb,var(--pillar-visual) 72%,#000);
+}
+:root.dark .lo-overview-engine[data-pillar] {
+  background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--pillar-visual) 16%,#000),#080808 65%)!important;
+}
+:root.dark .prism-hero h1 span { color:var(--l1-one-accent);background:none;-webkit-text-fill-color:currentColor; }
+:root.dark .lumina-shell > div > header { background:#000000; }
+:root.dark .lumina-login { background:#000000; }
+:root.dark .lumina-login > header { background:#000000; }
+:root.dark .lumina-login .login-card { background:#0c0c0c; }
+:root.dark .lumina-shell :is([class~="bg-[#0b0912]"],[class~="bg-[#08111e]"],[class~="bg-[#10171b]"],[class~="bg-[#09070e]"],[class~="bg-[#0b1215]"],[class~="bg-[#110e19]"]) { background-color:#000000; }
+:root.dark .lumina-shell :is([class~="bg-[#19272b]"],[class~="bg-[#101c2c]"],[class~="bg-[#101923]"],[class~="bg-[#1a2634]"],[class~="bg-[#1b262b]"]) { background-color:#0c0c0c; }
+:root.dark .lumina-shell :is([class~="bg-[#26343a]"],[class~="bg-[#25354a]"]) { background-color:#171717; }
+:root.dark {
+  --color-slate-950: #000000; --color-slate-900: #080808; --color-slate-800: #121212; --color-slate-700: #282828;
+  --color-gray-950: #000000; --color-gray-900: #080808; --color-gray-800: #121212; --color-gray-700: #282828;
+  --color-zinc-950: #000000; --color-zinc-900: #080808; --color-zinc-800: #121212; --color-zinc-700: #282828;
+  --color-lumina-ink: #000000; --color-lumina-panel: #0c0c0c;
+}
+
+/* ONE is a saturated violet, not a pale lavender. Accent colours keep contrast. */
+:root.dark { --obs-accent:var(--l1-one-accent); --obs-blue:var(--l1-one-accent); }
+:root.dark .lumina-shell { --l1-sage:var(--l1-one-accent); }
+:root.dark :is(.prism-button,.lo-button,.lumina-shell .obs-primary) {
+  background:#5c14cb; color:#fff!important; border-color:var(--l1-one-accent);
+}
+:root.dark :is(.prism-button,.lo-button,.lumina-shell .obs-primary):hover { background:#7028e2; }
+:root.dark :is(.prism-overline,.lumina-shell .obs-eyebrow,.lo-kicker) { color:var(--l1-one-accent); }
+:root.dark .prism-signal { background:var(--l1-one-accent); }
+:root.dark .prism-tabs button[aria-pressed=true] { background:color-mix(in srgb,var(--tab-color) 20%,#000); border-color:var(--tab-color); }
+:root.dark .lumina-shell .lo-engine-switcher [aria-pressed=true] { background:#5c14cb!important; color:#fff!important; border-color:var(--l1-one-accent)!important; }
+
+/* The ONE label sits over a deep-violet visual in both appearances. */
+:root:not(.dark) .prism-core-label,
+:root:not(.dark) .prism-core-label span {
+  color:#fff; text-shadow:0 1px 4px #230351,0 0 9px #230351;
+}
+.lumina-prism .prism-diamond-wrap { filter:drop-shadow(0 0 11px color-mix(in srgb,var(--focus-color) 35%,transparent)); }

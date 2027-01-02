@@ -1,0 +1,56 @@
+
+> ambi_sight@0.1.0 build
+> next build
+
+  ▲ Next.js 14.2.4
+
+   Creating an optimized production build ...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/24) ...
+   Generating static pages (6/24) 
+   Generating static pages (12/24) 
+   Generating static pages (18/24) 
+ ✓ Generating static pages (24/24)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    4.79 kB         103 kB
+├ ○ /_not-found                          871 B            88 kB
+├ ○ /advisor                             9.49 kB         115 kB
+├ ○ /analytics                           20.8 kB         248 kB
+├ ƒ /api/analyze                         0 B                0 B
+├ ƒ /api/auth/magic-link                 0 B                0 B
+├ ƒ /api/billing/checkout                0 B                0 B
+├ ƒ /api/billing/subscription            0 B                0 B
+├ ƒ /api/export                          0 B                0 B
+├ ƒ /api/integrations/slack              0 B                0 B
+├ ○ /competitive-intel                   5.95 kB         121 kB
+├ ○ /dashboard                           4.93 kB         111 kB
+├ ○ /diagnosis                           9.07 kB         117 kB
+├ ○ /ma-analysis                         5.06 kB         120 kB
+├ ○ /market-intel                        4.89 kB         120 kB
+├ ○ /portfolio                           2.14 kB         121 kB
+├ ○ /pricing                             4.13 kB         103 kB
+├ ○ /scenarios                           1.86 kB         120 kB
+├ ○ /signin                              4.99 kB         102 kB
+├ ○ /strategy                            28.9 kB         138 kB
+├ ○ /tools                               5.72 kB         109 kB
+└ ○ /workspace                           20.3 kB         260 kB
++ First Load JS shared by all            87.1 kB
+  ├ chunks/23-1de5747f72e4187a.js        31.5 kB
+  ├ chunks/fd9d1056-06168d36abf56fbf.js  53.6 kB
+  └ other shared chunks (total)          1.96 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

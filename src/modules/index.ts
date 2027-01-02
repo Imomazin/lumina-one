@@ -1,6 +1,6 @@
 import { lazy, ComponentType } from 'react';
 import { LucideIcon } from 'lucide-react';
-import { Shield, TrendingUp, DollarSign } from 'lucide-react';
+import { Shield, TrendingUp, DollarSign, Activity } from 'lucide-react';
 
 export type ModuleMaturity = 'active' | 'beta' | 'locked'
 
@@ -23,6 +23,7 @@ export interface ModuleDefinition extends ModuleMetadata {
 // Module Registry - Single Source of Truth
 // This is the authoritative registry for all modules in Lumina One
 export const moduleRegistry: ModuleDefinition[] = [
+  { id: 'scenario', label: 'Scenario Intelligence', baseRoute: '/scenario', icon: Activity, description: 'Interactive financial futures and external economic evidence', enabled: true, maturity: 'beta', upstreamDependencies: [], component: lazy(() => import('./scenario/ScenarioStudio')) },
   {
     id: 'strategy',
     label: 'Strategy',

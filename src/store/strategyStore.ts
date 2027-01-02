@@ -1,5 +1,8 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { persist, createJSONStorage } from 'zustand/middleware'
+
+let strategyScope='demo'
+const scopedStorage={getItem:(key:string)=>strategyScope==='demo'?localStorage.getItem(key):null,setItem:(key:string,value:string)=>{if(strategyScope==='demo')localStorage.setItem(key,value)},removeItem:(key:string)=>{if(strategyScope==='demo')localStorage.removeItem(key)}}
 
 // Workflow step types from Lumina S
 export type WorkflowStep = 'discover' | 'diagnose' | 'design' | 'decide' | 'deliver'
@@ -398,6 +401,16 @@ export const useStrategyStore = create<StrategyState>()(
     }),
     {
       name: 'lumina-strategy-storage',
+      storage: createJSONStorage(() => scopedStorage),
     }
   )
 )
+
+// Authenticated scenarios stay in memory until explicitly saved to their cloud scope.
+export function switchStrategyScope(scope:string){
+ if(scope===strategyScope)return
+ strategyScope='switching'
+ useStrategyStore.setState({scenarios:[],activeScenarioId:null,scenario:null,activityLog:[],error:null,isLoading:false})
+ strategyScope=scope
+ if(scope==='demo')void useStrategyStore.persist.rehydrate()
+}

@@ -1,0 +1,6 @@
+NPV fixture (expect ~4132.23): 4132.23
+IRR [-100k,60k,60k] nav-shell: 13.0662 % (independent bisection ~13.0662%)
+IRR multiple-root [-100,230,-132] nav-shell: 10.000000000000172 (true roots 10% and 20%: ambiguous, should be flagged)
+IRR no-root [100,100] nav-shell: -Infinity (no IRR exists: should be flagged)
+Risk fixture inherent EL: 100000 residual: 60000
+Terminal value wacc=g=0.025: Infinity  wacc<g: -20499.999999999993

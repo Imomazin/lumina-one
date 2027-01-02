@@ -1,0 +1,13 @@
+
+> lumina-one@0.1.0 test
+> vitest
+
+
+ RUN  v4.1.0 /tmp/claude-0/s/120273690448/scratchpad/wt/route
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  12:03:06
+   Duration  1.02s (transform 85ms, setup 149ms, import 71ms, tests 230ms, environment 463ms)
+

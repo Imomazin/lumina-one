@@ -1,0 +1,16 @@
+
+> lumina-one@0.1.0 prepare
+> husky
+
+
+added 346 packages, and audited 347 packages in 48s
+
+94 packages are looking for funding
+  run `npm fund` for details
+
+29 vulnerabilities (1 low, 12 moderate, 15 high, 1 critical)
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.

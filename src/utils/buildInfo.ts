@@ -4,7 +4,7 @@
  */
 
 export const buildInfo = {
-  commit: import.meta.env.VITE_VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || 'local',
+  commit: (import.meta.env.VITE_VERCEL_GIT_COMMIT_SHA || import.meta.env.VITE_SOFTWARE_SHA)?.slice(0, 7) || 'local',
   buildTime: import.meta.env.VITE_BUILD_TIME || new Date().toISOString(),
   env: import.meta.env.MODE,
 }

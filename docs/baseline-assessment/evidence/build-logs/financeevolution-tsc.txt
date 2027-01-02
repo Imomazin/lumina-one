@@ -1,0 +1,16 @@
+lib/finance/comps.ts(375,18): error TS2339: Property 'evRevenue' does not exist on type '{ revenueGrowth: number; ebitdaMargin: number; company: string; ticker: string | undefined; marketCap: number; }'.
+lib/finance/comps.ts(376,17): error TS2339: Property 'evEbitda' does not exist on type '{ revenueGrowth: number; ebitdaMargin: number; company: string; ticker: string | undefined; marketCap: number; }'.
+lib/finance/comps.ts(377,16): error TS2339: Property 'peRatio' does not exist on type '{ revenueGrowth: number; ebitdaMargin: number; company: string; ticker: string | undefined; marketCap: number; }'.
+lib/finance/comps.ts(389,48): error TS2339: Property 'evRevenue' does not exist on type '{ revenueGrowth: number; ebitdaMargin: number; company: string; ticker: string | undefined; marketCap: number; }'.
+lib/finance/comps.ts(390,51): error TS2339: Property 'evEbitda' does not exist on type '{ revenueGrowth: number; ebitdaMargin: number; company: string; ticker: string | undefined; marketCap: number; }'.
+lib/finance/lbo.ts(369,83): error TS2551: Property 'taxes' does not exist on type 'YearlyMetrics'. Did you mean 'tax'?
+lib/finance/statements.ts(259,40): error TS2551: Property 'taxes' does not exist on type 'YearlyMetrics'. Did you mean 'tax'?
+lib/intelligence/insights.ts(277,96): error TS2339: Property 'level' does not exist on type 'HealthScore'.
+lib/intelligence/insights.ts(286,16): error TS2339: Property 'altmanZ' does not exist on type 'HealthScore'.
+lib/intelligence/insights.ts(287,29): error TS2339: Property 'altmanZ' does not exist on type 'HealthScore'.
+lib/intelligence/insights.ts(291,29): error TS2339: Property 'altmanZ' does not exist on type 'HealthScore'.
+lib/intelligence/insights.ts(432,15): error TS2339: Property 'piotroski' does not exist on type 'HealthScore'.
+lib/intelligence/insights.ts(433,53): error TS2339: Property 'piotroski' does not exist on type 'HealthScore'.
+lib/intelligence/insights.ts(433,91): error TS2339: Property 'piotroski' does not exist on type 'HealthScore'.
+lib/intelligence/insights.ts(433,132): error TS2339: Property 'piotroski' does not exist on type 'HealthScore'.
+lib/intelligence/insights.ts(563,26): error TS2339: Property 'level' does not exist on type 'HealthScore'.

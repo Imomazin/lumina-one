@@ -1,0 +1,24 @@
+
+> lumina-f@0.1.0 build
+> next build
+
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+   ▲ Next.js 16.0.10 (Turbopack)
+
+   Creating an optimized production build ...
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+ ✓ Compiled successfully in 6.5s
+   Running TypeScript ...
+Failed to compile.
+
+./lib/finance/comps.ts:375:18
+Type error: Property 'evRevenue' does not exist on type '{ revenueGrowth: number; ebitdaMargin: number; company: string; ticker: string | undefined; marketCap: number; }'.
+
+  373 |     ticker: p.ticker,
+  374 |     marketCap: p.marketCap,
+> 375 |     evRevenue: p.evRevenue,
+      |                  ^
+  376 |     evEbitda: p.evEbitda,
+  377 |     peRatio: p.peRatio,
+  378 |     revenueGrowth: p.revenueGrowth,
+Next.js build worker exited with code: 1 and signal: null

@@ -89,7 +89,7 @@ export function RouteGuard({ children, requires }: RouteGuardProps) {
                 description="Finance requires both Strategy and Risk. Your Strategy is configured, but Risk analysis is missing."
                 action={{
                   label: 'View Risk Analysis',
-                  onClick: () => window.location.href = '/app/risk'
+                  onClick: () => window.location.href = '/app/risk-studio'
                 }}
               >
                 <div className="mt-8 p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">

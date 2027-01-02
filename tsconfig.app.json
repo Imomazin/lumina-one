@@ -20,7 +20,11 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+
+    /* Framework-free domain packages */
+    "baseUrl": ".",
+    "paths": { "@lumina/*": ["./packages/*/src"] }
   },
   "include": ["src"]
 }

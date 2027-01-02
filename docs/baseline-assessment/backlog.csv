@@ -1,0 +1,18 @@
+id,milestone,item,depends on,acceptance,"estimate (engineering days, provisional)",main risk
+BL-01,M0,"Approve integration base, architecture and fast research route",none,Your approval recorded,0,Decision blocks all implementation
+BL-02,M1,"Create integration/lumina-one-1.0-research from 531eaf1; port CI, eslint, vitest, error boundary, logger, vercel.json from route-swap with provenance notes",BL-01,Baseline pixels unchanged; CI green with real tests,2,Cherry-pick conflicts with landing files
+BL-03,M1,"Visual regression suite in CI against stored baselines (three viewports, cube frames)",BL-02,Fails on any unapproved landing diff,1,Animation nondeterminism; freeze animation clock
+BL-04,M1,"Shared contracts package: Scenario, ScenarioRevision, Assumption, EvidenceItem, ComputationalRun with zod schemas and units",BL-02,Schema tests; immutable revisions,3,Contract churn later
+BL-05,M1,Single scenario store keyed by revision with run states and stale guard; retire duplicate writers behind adapter,BL-04,Race test (evidence/race-entry.ts) shows zero mixed snapshots,3,Touching baseline app screens
+BL-06,M1,"Canonical engine packages with golden vectors: expected loss, NPV, bracketed IRR, guarded DCF, capital-constrained selection, seeded RNG",BL-04,All brief section 19 fixtures pass; property tests,4,Formula disagreements across sources
+BL-07,M1,"Port R strategy-risk constructs as pure functions labelled provisional and uncalibrated, with weight sensitivity",BL-06,Vectors and sensitivity report,3,Construct definitions need your confirmation
+BL-08,M5,"Two synthetic cases (expansion, turnaround) as versioned fixtures with provenance and rubric drafts",BL-04,Hash-stable fixtures; expected outputs from declared calculations,4,Content needs expert review
+BL-09,M5,"Research workspace: conditions A and D, seeded assignment, task flow, response capture, run record",BL-05 BL-06 BL-08,Assignment audit; equivalent information across arms,5,Equivalence of materials
+BL-10,M5,"Export (CSV and JSON), data dictionary, manifest and replay command",BL-09,Replay reproduces deterministic outputs bit for bit,2,None
+BL-11,M1,"Identity: choose provider, server-side authorisation, tenant isolation, demo isolation; fix ProtectedRoute",BL-01 approval of provider,Negative auth and cross-tenant tests,6,Needs approved backend resources
+BL-12,M1,Server-side AI adapter; remove browser keys; explicit failure states,BL-11,Bundle and storage scans clean,2,Provider approval
+BL-13,M2,Lumina S five-stage journey ported onto scenario revisions,BL-05,Journey E2E with two alternatives,10,Next to Vite adaptation of UI
+BL-14,M2,"Lumina R engine v2 layers ported with vectors; register, appetite, KRIs, controls, bow-tie screens",BL-06 BL-07,Strategy-to-risk case E2E,12,Volume of pages
+BL-15,M3,"Finance reconciliation: fix strategic-evolution type errors, choose canonical engines, statements, forecast, valuation, sensitivity",BL-06,Statement reconciliation and NPV/IRR fixtures,12,Divergent conventions
+BL-16,M4,"Orchestration and command centre: comparison contract, binding constraints, decisions, feedback revisions",BL-13 BL-14 BL-15,Revision fixture: one assumption change recomputes S R F,8,Scope
+BL-17,M6,"Release candidate evidence: accessibility, performance, security, documentation",BL-16,Brief section 23 checklist,6,None

@@ -87,7 +87,7 @@ export function FinanceDashboard() {
                 Finance requires both Strategy and Risk. Your Strategy is configured, but Risk analysis is missing.
               </p>
               <a
-                href="/app/risk"
+                href="/app/risk-studio"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-lumina-600 hover:bg-lumina-700 text-white font-medium rounded-lg transition-colors shadow-sm"
               >
                 <Shield className="w-5 h-5" />

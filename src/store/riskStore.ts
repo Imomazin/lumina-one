@@ -1,3 +1,4 @@
+import type {StrategyScenario} from './strategyStore'
 import { create } from 'zustand'
 import { useStrategyStore } from './strategyStore'
 
@@ -36,7 +37,7 @@ interface RiskState {
 }
 
 // Risk derivation logic
-function deriveRiskProfile(strategyScenario: any): RiskProfile {
+function deriveRiskProfile(strategyScenario: StrategyScenario): RiskProfile {
   const exposures: RiskExposure[] = []
 
   // Derive risk exposures from strategy assumptions
@@ -156,8 +157,7 @@ export const useRiskStore = create<RiskState>()((set, get) => ({
 
     set({ isComputing: true })
 
-    // Simulate computation delay
-    setTimeout(() => {
+    {
       const profile = deriveRiskProfile(strategyScenario)
       set({ profile, isComputing: false })
 
@@ -165,7 +165,7 @@ export const useRiskStore = create<RiskState>()((set, get) => ({
         'risk_computed',
         `Risk auto-derived from strategy "${strategyScenario.name}" (${profile.overallExposure} exposure, ${profile.exposureCategories.length} categories)`
       )
-    }, 100)
+    }
   },
 
   clearRisk: () => {
@@ -178,7 +178,8 @@ export const useRiskStore = create<RiskState>()((set, get) => ({
 }))
 
 // Auto-compute when strategy changes
-useStrategyStore.subscribe((state) => {
+useStrategyStore.subscribe((state, previous) => {
+  if (state.scenario === previous.scenario) return
   if (state.scenario) {
     useRiskStore.getState().computeRiskFromStrategy()
   } else {

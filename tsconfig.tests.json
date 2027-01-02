@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.packages.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tests.tsbuildinfo",
+    "types": ["node"]
+  },
+  "include": ["packages/**/*.test.ts", "scripts/*.ts"],
+  "exclude": []
+}

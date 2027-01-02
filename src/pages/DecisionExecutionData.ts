@@ -1,0 +1,23 @@
+import {DecisionCase,type DecisionOption,type ImplementationProfile} from '@lumina/contracts'
+export type RiskDraft={id:string;title:string;category:DecisionOption['risks'][number]['category'];probability:string;impact:string;year:string;control:string;reduction:string;cost:string;key:string}
+export type OptionDraft={id:string;name:string;summary:string;investment:string;cashflows:string[];fit:string;rationale:string;evidence:string;source:string;risks:RiskDraft[];noRisks:boolean;implementation:ImplementationProfile}
+export type Draft={caseId:string;title:string;objective:string;currency:'GBP'|'USD'|'EUR';budget:string;appetite:string;discount:string;years:number;weights:number[];options:OptionDraft[]}
+export const criterionNames=['Risk-adjusted NPV','P95 loss','Strategic fit','Implementation readiness']
+const limits=(x:string,description:string,min=-1e12,max=1e12)=>{if(!x.trim())throw Error('Enter '+description+'.');const n=Number(x);if(!Number.isFinite(n)||n<min||n>max)throw Error('Check '+description+' (range '+min+' to '+max+').');return n}
+const textRequired=(x:string,label:string)=>{if(!x.trim())throw Error('Enter '+label+'.');return x.trim()}
+export function buildCase(d:Draft):DecisionCase{
+ const title=textRequired(d.title,'decision title'),objective=textRequired(d.objective,'decision objective')
+ if(d.options.length<2||d.options.length>5)throw Error('Enter between two and five alternatives.')
+ if(d.weights.every(x=>x===0))throw Error('At least one criterion weight must be positive.')
+ const evidence:DecisionCase['evidence']=[]
+ const options=d.options.map((o,i):DecisionOption=>{
+  const name=textRequired(o.name,'alternative '+(i+1)+' name'),eid=o.id+'-evidence'
+  if(!o.risks.length&&!o.noRisks)throw Error(name+': record risks or explicitly declare no material risks identified.')
+  evidence.push({id:eid,class:'user_assumption',title:name+' evidence and assumptions',body:textRequired(o.evidence,name+' evidence and assumptions'),source:textRequired(o.source,name+' evidence source'),verification:'unverified'})
+  const risks=o.risks.map(r=>{const impactYear=limits(r.year,name+' risk impact year',1,d.years);if(!Number.isInteger(impactYear))throw Error('Impact year must be an integer.');return {id:r.id,title:textRequired(r.title,name+' risk title'),category:r.category,probability:limits(r.probability,name+' risk probability (%)',0,100)/100,impact:limits(r.impact,name+' risk impact',0),impactYear,evidenceIds:[eid],dedupKey:r.key.trim()||r.id,...(r.control.trim()?{control:{id:r.id+'-control',name:r.control.trim(),reduction:limits(r.reduction,name+' control reduction (%)',0,100)/100,cost:limits(r.cost,name+' control cost',0)}}:{})}})
+  if(new Set(risks.map(r=>r.dedupKey)).size!==risks.length)throw Error(name+': combine overlapping risks into one exposure before evaluation.')
+  return {id:o.id,name,summary:textRequired(o.summary,name+' summary'),upfrontInvestment:limits(o.investment,name+' initial investment',0),cashflows:o.cashflows.map((x,j)=>limits(x,name+' year '+(j+1)+' net cash flow')),strategicFit:limits(o.fit,name+' strategic fit',1,5),strategicFitRationale:textRequired(o.rationale,name+' fit rationale'),risks,implementation:o.implementation,requires:[],excludes:[],evidenceIds:[eid]}
+ })
+ if(new Set(options.map(o=>o.name.toLowerCase())).size!==options.length)throw Error('Alternatives must have distinct names.')
+ return DecisionCase.parse({caseId:d.caseId,caseVersion:'1.0.0',title,provenance:{class:'user_assumption',author:'Workspace user',created:new Date().toISOString().slice(0,10),reviewStatus:'not reviewed',note:'User-entered values and evidence. No independent verification. Implementation readiness is a provisional, uncalibrated index.'},selectionMode:'single',narrative:[objective],objectives:[{id:'objective',statement:objective}],parameters:{currency:d.currency,discountRate:limits(d.discount,'annual discount rate (%)',-99,99)/100,capitalBudget:limits(d.budget,'capital budget',0),riskAppetiteP95:limits(d.appetite,'P95 loss ceiling',0),simulation:{seed:20261220,iterations:5000}},criteria:[{id:'risk_adjusted_npv',name:criterionNames[0],direction:'max',weight:d.weights[0]},{id:'tail_loss_p95',name:criterionNames[1],direction:'min',weight:d.weights[1]},{id:'strategic_fit',name:criterionNames[2],direction:'max',weight:d.weights[2]},{id:'implementation_readiness',name:criterionNames[3],direction:'max',weight:d.weights[3]}],evidence,options,referenceMaterialRiskKeys:options.flatMap(o=>o.risks.map(r=>r.dedupKey)),rubric:{version:'1.0.0',dimensions:[{id:'fit',name:'Strategic fit',description:'User-rated fit with stated objective',anchors:{low:'Poor fit',mid:'Partial fit',high:'Strong fit'}}]}})
+}
