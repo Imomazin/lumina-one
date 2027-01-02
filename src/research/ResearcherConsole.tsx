@@ -53,7 +53,7 @@ export function ResearcherConsole() {
           {CASE_LIBRARY.map((c) => (
             <Card key={c.caseId}>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs text-gray-500">{c.caseId} v{c.caseVersion}</span>
+                <span className="font-mono text-xs text-gray-400">{c.caseId} v{c.caseVersion}</span>
                 <Badge variant="warning" size="sm">{c.provenance.reviewStatus}</Badge>
               </div>
               <h3 className="mt-1 font-semibold text-gray-900 dark:text-white">{c.title}</h3>
@@ -91,7 +91,7 @@ export function ResearcherConsole() {
                   <li key={id}><span className="font-semibold">{id}</span> {CONDITION_DESCRIPTIONS[id]}</li>
                 ))}
               </ul>
-              <p className="mt-1 text-xs text-gray-500">Defined but not available: {(['B', 'C', 'E'] as ConditionId[]).filter((x) => !IMPLEMENTED_CONDITIONS.includes(x)).join(', ')}</p>
+              <p className="mt-1 text-xs text-gray-400">Defined but not available: {(['B', 'C', 'E'] as ConditionId[]).filter((x) => !IMPLEMENTED_CONDITIONS.includes(x)).join(', ')}</p>
             </div>
             <div className="md:col-span-3 flex flex-wrap gap-3">
               <Button type="submit">{config ? 'Replace experiment' : 'Create experiment'}</Button>
@@ -104,11 +104,11 @@ export function ResearcherConsole() {
 
       {config && (
         <Section title="Assignments" description={`${assignments.length} sessions, seed ${config.randomSeed}, ${config.design.replace(/_/g, ' ')}. ${completed} of ${assignments.reduce((n, a) => n + a.tasks.length, 0)} tasks completed.`}>
-          <Card className="overflow-x-auto">
+          <Card><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Assignments">
             <table className="min-w-full text-sm">
               <caption className="sr-only">Assignments</caption>
               <thead>
-                <tr className="text-left text-gray-500">
+                <tr className="text-left text-gray-400">
                   <th scope="col" className="pr-3 font-medium">Session</th>
                   <th scope="col" className="pr-3 font-medium">Participant key</th>
                   <th scope="col" className="pr-3 font-medium">Tasks</th>
@@ -139,7 +139,7 @@ export function ResearcherConsole() {
                 ))}
               </tbody>
             </table>
-          </Card>
+          </div></Card>
         </Section>
       )}
 

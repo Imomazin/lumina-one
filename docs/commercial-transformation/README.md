@@ -109,7 +109,7 @@ Lighthouse 12, mobile profile, production build served locally, 2 January 2027:
 | `/login` | 95 | 100 | 100 | 100 | 162 KB |
 | `/research` | 94 | 95 | 100 | 100 | 128 KB |
 
-Desktop scores before the split were 100 for `/` and 99 for `/demo`. The demonstration computes its story in a Web Worker and paints the organisation card first. These are local results and must be repeated on the Vercel preview. Accessibility at 100 is an automated check, not a WCAG 2.2 AA audit; keyboard and screen reader testing is still to do. The research page scores 95 because grey text in the workbench has a contrast ratio of 3.66 against the 4.5 needed; the research edition is protected, so the fix waits for the accessibility audit.
+Desktop scores before the split were 100 for `/` and 99 for `/demo`. The demonstration computes its story in a Web Worker and paints the organisation card first. These are local results and must be repeated on the Vercel preview. Accessibility at 100 is an automated check, not a WCAG 2.2 AA audit; keyboard and screen reader testing is still to do. The research page scored 95 because grey text in the workbench had a contrast ratio of 3.66 against the 4.5 needed; the accessibility audit fixed it. See [accessibility.md](accessibility.md).
 
 A crawl of all 51 routes after the split matched the crawl before it in destination, heading and content, apart from the intended changes to `/` and the new `/demo`.
 

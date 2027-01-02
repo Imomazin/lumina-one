@@ -36,18 +36,18 @@ function PositionInput({ label, value, onChange }: { label: string; value: Posit
 function Heat({ register, which, cell, onCell }: { register: Register; which: Which; cell: string; onCell: (c: string) => void }) {
   const grid = heat(register.risks, which)
   return <div>
-    <div className="grid grid-cols-[1.5rem_repeat(5,1fr)] gap-1" role="grid" aria-label={'Live risks by ' + which + ' likelihood and impact'}>
-      {[5, 4, 3, 2, 1].map(l => <div key={l} role="row" className="contents">
-        <span className="text-xs self-center text-center text-slate-400">{l}</span>
+    <div className="grid grid-cols-[1.5rem_repeat(5,1fr)] gap-1" role="group" aria-label={'Filter live risks by ' + which + ' likelihood and impact'}>
+      {[5, 4, 3, 2, 1].map(l => <div key={l} className="contents">
+        <span aria-hidden="true" className="text-xs self-center text-center text-slate-400">{l}</span>
         {[1, 2, 3, 4, 5].map(i => {
           const n = grid[l - 1][i - 1], key = l + '-' + i, s = l * i
-          return <button key={key} role="gridcell" aria-pressed={cell === key} aria-label={`Likelihood ${l}, impact ${i}, score ${s}: ${n} risks`}
+          return <button key={key} type="button" aria-pressed={cell === key} aria-label={`Likelihood ${l}, impact ${i}, score ${s}: ${n} risks`}
             onClick={() => onCell(cell === key ? '' : key)}
             className={'aspect-square rounded text-sm tabular-nums ' + (cell === key ? 'ring-2 ring-white' : '')}
             style={{ background: bandColour[band(s)], opacity: n ? 1 : 0.45 }}>{n || ''}</button>
         })}
       </div>)}
-      <span />{[1, 2, 3, 4, 5].map(i => <span key={i} className="text-xs text-center text-slate-400">{i}</span>)}
+      <span />{[1, 2, 3, 4, 5].map(i => <span key={i} aria-hidden="true" className="text-xs text-center text-slate-400">{i}</span>)}
     </div>
     <p className="text-xs text-slate-400 mt-2">Likelihood upwards, impact to the right. Cell colour is the ordinal band of the cell score; numbers count live risks.</p>
   </div>

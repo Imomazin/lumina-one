@@ -44,7 +44,7 @@ export default function FrameworkRegistry() {
     {invalid > 0 && <p className="text-amber-300 mt-4">{invalid} registry record{invalid > 1 ? 's' : ''} could not be read and {invalid > 1 ? 'are' : 'is'} not shown.</p>}
     {message && <p role="status" className="mt-4">{message}</p>}
 
-    <div className="overflow-x-auto mt-6 max-w-5xl"><table className="w-full">
+    <div className="overflow-x-auto mt-6 max-w-5xl" tabIndex={0} role="region" aria-label="Framework registry table"><table className="w-full">
       <thead><tr className="text-left border-b border-[#3b4c52]"><th className="p-2">Framework</th><th>Library</th><th>Rights holder</th><th>Status</th><th>Authorised</th><th>Versions</th><th></th></tr></thead>
       <tbody>{entries.map(x => <tr key={x.dossierId} className="border-b border-[#24343a]"><td className="p-2">{x.framework.name}</td><td>{pillars.find(p => p.id === x.framework.pillar)?.name}</td><td>{x.framework.rightsHolder}</td><td>{x.framework.status}</td>
         <td>{x.framework.status === 'Authorised' ? `${x.framework.authorisation.by}, ${x.framework.authorisation.date}` : '—'}</td><td>{x.versions}</td>

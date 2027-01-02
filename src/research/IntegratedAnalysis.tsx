@@ -16,11 +16,11 @@ export function IntegratedAnalysis({ c, a, revisionId }: { c: DecisionCase; a: A
           Computed from the declared assumptions in this case. Risk-adjusted NPV subtracts each risk’s expected loss once, in the year it falls, and any mitigation cost at decision. The P95 loss comes from a seeded simulation that treats risks as independent. Weighted scores reflect the stated weights and are not a judgement of the correct decision.
         </p>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison of alternatives">
         <table className="min-w-full text-sm">
           <caption className="sr-only">Comparison of alternatives</caption>
           <thead>
-            <tr className="text-left text-gray-500">
+            <tr className="text-left text-gray-400">
               <th scope="col" className="pr-3 font-medium">Alternative</th>
               <th scope="col" className="pr-3 font-medium">Capital</th>
               <th scope="col" className="pr-3 font-medium">NPV before risk</th>
@@ -39,12 +39,12 @@ export function IntegratedAnalysis({ c, a, revisionId }: { c: DecisionCase; a: A
               <tr key={x.alternativeId} className="border-t border-gray-100 dark:border-gray-800 align-top">
                 <td className="pr-3 py-2">
                   <div className="font-medium">{x.optionName}</div>
-                  <div className="text-xs text-gray-500">{x.mitigated ? 'with mitigation' : 'without mitigation'}</div>
+                  <div className="text-xs text-gray-400">{x.mitigated ? 'with mitigation' : 'without mitigation'}</div>
                 </td>
                 <td className="pr-3">{money(x.capitalRequired, cur)}</td>
                 <td className="pr-3">{money(x.baseNpv, cur)}</td>
                 <td className="pr-3 font-semibold">{money(x.riskAdjustedNpv, cur)}</td>
-                <td className="pr-3">{x.irr === null ? <span className="text-gray-500">{x.irrKind === 'multiple' ? 'several' : 'none'}</span> : pct(x.irr)}</td>
+                <td className="pr-3">{x.irr === null ? <span className="text-gray-400">{x.irrKind === 'multiple' ? 'several' : 'none'}</span> : pct(x.irr)}</td>
                 <td className="pr-3">{x.paybackYears === null ? 'not within horizon' : `${x.paybackYears.toFixed(1)} yrs`}</td>
                 <td className="pr-3">{money(x.residualEL, cur)}</td>
                 <td className="pr-3">{money(x.lossP95, cur)}</td>
@@ -66,7 +66,7 @@ export function IntegratedAnalysis({ c, a, revisionId }: { c: DecisionCase; a: A
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-gray-400">
         Weights: {a.criteria.map((k) => `${k.name} ${pct(k.weight / totalW, 0)}`).join(', ')}. Each criterion is rescaled from worst (0) to best (1) across the alternatives shown. Readiness (IRS) is a provisional, uncalibrated index from Lumina R.
       </p>
       {a.alternatives.some((x) => x.warnings.length > 0) && (
@@ -99,7 +99,7 @@ export function IntegratedAnalysis({ c, a, revisionId }: { c: DecisionCase; a: A
           </p>
         </div>
       )}
-      <p className="text-xs text-gray-500 font-mono break-all">
+      <p className="text-xs text-gray-400 font-mono break-all">
         revision {revisionId} · output {analysisHash(a).slice(0, 16)} · {Object.entries(a.engineVersions).map(([k, v]) => `${k} ${v}`).join(' · ')}
       </p>
     </Card>

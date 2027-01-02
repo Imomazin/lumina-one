@@ -96,7 +96,7 @@ export default function MarketCompare() {
     {failed.length > 0 && <p className="obs-error" role="alert">Not retrieved: {failed.map(marketName).join(', ')}. They are left out rather than estimated.</p>}
     {!busy && rows.length > 0 && <>
       <WorldMap rows={rows} unit={meta.unit} year={mapYear} />
-      <div className="overflow-x-auto"><table className="w-full text-sm tabular-nums mt-3">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Market comparison table"><table className="w-full text-sm tabular-nums mt-3">
         <caption className="text-left text-xs pb-2">Sorted by value in {mapYear}. Change is last minus first observation in the period.{meta.higherBetter === null ? ' Higher is neither better nor worse in itself for this indicator.' : ''}</caption>
         <thead><tr className="text-left"><th>Market</th><th className="text-right">{mapYear}</th><th className="text-right">First in period</th><th className="text-right">Last in period</th><th className="text-right">Change</th><th className="text-right">Coverage</th><th>Data quality</th></tr></thead>
         <tbody>{rows.map(r => <tr key={r.country} className="border-t border-slate-700"><td className="py-1">{marketName(r.country)}</td><td className="text-right">{fmt(r.atYear)}</td><td className="text-right">{r.first ? `${fmt(r.first.value)} (${r.first.year})` : '—'}</td><td className="text-right">{r.last ? `${fmt(r.last.value)} (${r.last.year})` : '—'}</td><td className="text-right">{r.change === null ? '—' : (r.change > 0 ? '+' : '') + r.change.toFixed(2)}</td><td className="text-right">{r.coverage}/{r.expected}</td><td className="text-xs">{r.quality.join('; ') || 'Complete for the period'}</td></tr>)}</tbody></table></div>

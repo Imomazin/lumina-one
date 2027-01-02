@@ -19,7 +19,7 @@ export function CaseMaterials({ c }: { c: DecisionCase }) {
         <ul className="mt-2 list-disc pl-5 text-gray-700 dark:text-gray-300">
           {c.objectives.map((o) => (
             <li key={o.id}>
-              <span className="font-mono text-xs text-gray-500">{o.id}</span> {o.statement}
+              <span className="font-mono text-xs text-gray-400">{o.id}</span> {o.statement}
             </li>
           ))}
         </ul>
@@ -36,7 +36,7 @@ export function CaseMaterials({ c }: { c: DecisionCase }) {
           {c.evidence.map((e) => (
             <div key={e.id} className="rounded-lg border border-gray-200 dark:border-gray-800 p-4">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs text-gray-500">{e.id}</span>
+                <span className="font-mono text-xs text-gray-400">{e.id}</span>
                 <span className="font-medium text-gray-900 dark:text-white">{e.title}</span>
               </div>
               <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">{e.body}</p>
@@ -54,7 +54,7 @@ export function CaseMaterials({ c }: { c: DecisionCase }) {
           {c.options.map((o) => (
             <div key={o.id} className="rounded-lg border border-gray-200 dark:border-gray-800 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs text-gray-500">{o.id}</span>
+                <span className="font-mono text-xs text-gray-400">{o.id}</span>
                 <span className="font-semibold text-gray-900 dark:text-white">{o.name}</span>
                 {o.requires.map((r) => (
                   <Badge key={r} variant="neutral" size="sm">Requires {r}</Badge>
@@ -65,11 +65,11 @@ export function CaseMaterials({ c }: { c: DecisionCase }) {
               </div>
               <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">{o.summary}</p>
               <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Case author’s fit assessment: {o.strategicFit} of 5. {o.strategicFitRationale}</p>
-              <div className="mt-3 overflow-x-auto">
+              <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={`Cash flows for ${o.name}`}>
                 <table className="min-w-full text-sm">
                   <caption className="sr-only">Cash flows for {o.name}</caption>
                   <thead>
-                    <tr className="text-left text-gray-500">
+                    <tr className="text-left text-gray-400">
                       <th scope="col" className="pr-4 font-medium">Year 0 investment</th>
                       {Array.from({ length: years }, (_, i) => (
                         <th scope="col" key={i} className="pr-4 font-medium">Year {i + 1}</th>
@@ -86,11 +86,11 @@ export function CaseMaterials({ c }: { c: DecisionCase }) {
                   </tbody>
                 </table>
               </div>
-              <div className="mt-3 overflow-x-auto">
+              <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Risk register entries">
                 <table className="min-w-full text-sm">
-                  <caption className="text-left text-gray-500 font-medium pb-1">Risk register entries</caption>
+                  <caption className="text-left text-gray-400 font-medium pb-1">Risk register entries</caption>
                   <thead>
-                    <tr className="text-left text-gray-500">
+                    <tr className="text-left text-gray-400">
                       <th scope="col" className="pr-4 font-medium">Risk</th>
                       <th scope="col" className="pr-4 font-medium">Probability over horizon</th>
                       <th scope="col" className="pr-4 font-medium">Loss if it occurs</th>
@@ -124,7 +124,7 @@ export function CaseMaterials({ c }: { c: DecisionCase }) {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-gray-50 dark:bg-gray-800/60 p-3">
-      <dt className="text-xs text-gray-500 dark:text-gray-400">{label}</dt>
+      <dt className="text-xs text-gray-400 dark:text-gray-400">{label}</dt>
       <dd className="text-lg font-semibold text-gray-900 dark:text-white tabular-nums">{value}</dd>
     </div>
   )

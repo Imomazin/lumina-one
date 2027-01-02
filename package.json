@@ -16,7 +16,8 @@
     "visual:check": "node scripts/visual-check.mjs",
     "validate": "npm run type-check && npm run lint && npm run test && node scripts/build-api.mjs --check",
     "build:api": "node scripts/build-api.mjs",
-    "assistant:live-check": "node scripts/build-api.mjs && NODE_USE_ENV_PROXY=1 node scripts/assistant-live-check.mjs"
+    "assistant:live-check": "node scripts/build-api.mjs && NODE_USE_ENV_PROXY=1 node scripts/assistant-live-check.mjs",
+    "audit:a11y": "node scripts/audit/a11y.cjs"
   },
   "dependencies": {
     "@ai-sdk/gateway": "4.0.183",
@@ -43,6 +44,7 @@
     "@types/react-dom": "^18.3.5",
     "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "axe-core": "4.14.1",
     "esbuild": "0.25.12",
     "eslint": "^9.17.0",
     "eslint-config-prettier": "10.1.8",

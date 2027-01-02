@@ -35,13 +35,14 @@ function useStory() {
 
 function Shell({ children, busy }: { children: React.ReactNode; busy?: boolean }) {
   return <div className="demo">
+    <a href="#main" className="skip-link">Skip to content</a>
     <header className="demo-top">
       <Link to="/" className="demo-brand">Lumina ONE</Link>
       <nav aria-label="Demonstration steps">{steps.map(([id, label], i) => <a key={id} href={'#' + id}>{i + 1}. {label}</a>)}</nav>
       <Link to="/login" className="demo-cta">Sign in</Link>
     </header>
     <p className="demo-banner" role="note"><strong>Synthetic demonstration.</strong> {DEMO_LABEL} Nothing you do here is saved, and this page cannot see any other workspace.</p>
-    <main aria-busy={busy || undefined}>{children}</main>
+    <main id="main" tabIndex={-1} aria-busy={busy || undefined}>{children}</main>
   </div>
 }
 
@@ -76,7 +77,7 @@ export default function Demo() {
         <p className="demo-eyebrow">2. Lumina S · Strategy</p>
         <h2>Which option leads?</h2>
         <p>{s.scale} Market attractiveness carries {s.marketWeightPercent}% of the weight.</p>
-        <div className="demo-table"><table><caption className="sr-only">Strategic options ranked by weighted score</caption>
+        <div className="demo-table" tabIndex={0} role="region" aria-label="Strategic options ranked by weighted score"><table><caption className="sr-only">Strategic options ranked by weighted score</caption>
           <thead><tr><th scope="col">Option</th><th scope="col">Attractiveness</th><th scope="col">Capability</th><th scope="col">Feasibility</th><th scope="col">Score</th></tr></thead>
           <tbody>{s.ranked.map(o => <tr key={o.name}><th scope="row">{o.name}</th><td>{o.attractiveness}</td><td>{o.capability}</td><td>{o.feasibility}</td><td>{num(o.score)}</td></tr>)}</tbody>
         </table></div>
@@ -88,7 +89,7 @@ export default function Demo() {
         <p className="demo-eyebrow">3. Lumina R · Risk</p>
         <h2>What sits above appetite?</h2>
         <p>{r.scale}</p>
-        <div className="demo-table"><table><caption className="sr-only">Risk register against appetite</caption>
+        <div className="demo-table" tabIndex={0} role="region" aria-label="Risk register against appetite"><table><caption className="sr-only">Risk register against appetite</caption>
           <thead><tr><th scope="col">Risk</th><th scope="col">Category</th><th scope="col">Residual</th><th scope="col">Appetite limit</th><th scope="col">Position</th></tr></thead>
           <tbody>{r.risks.map(x => <tr key={x.ref}><th scope="row">{x.ref} {x.title}</th><td>{x.category}</td><td>{x.residual}</td><td>{x.limit}</td><td>{x.aboveAppetite ? 'Above appetite' : 'Within appetite'}{x.owner ? '' : ' · no owner'}</td></tr>)}</tbody>
         </table></div>
@@ -101,7 +102,7 @@ export default function Demo() {
         <p className="demo-eyebrow">4. Lumina F · Finance</p>
         <h2>What can the budget fund?</h2>
         <p>Discount rate {f.discountRatePercent}%. {f.units}.</p>
-        <div className="demo-table"><table><caption className="sr-only">Investment appraisal</caption>
+        <div className="demo-table" tabIndex={0} role="region" aria-label="Investment appraisal"><table><caption className="sr-only">Investment appraisal</caption>
           <thead><tr><th scope="col">Project</th><th scope="col">Outlay</th><th scope="col">NPV</th><th scope="col">IRR</th><th scope="col">Payback years</th><th scope="col">Funded</th></tr></thead>
           <tbody>{f.projects.map(p => <tr key={p.name}><th scope="row">{p.name}</th><td>{num(p.outlay)}</td><td>{num(p.npv)}</td><td>{p.irr}</td><td>{p.paybackYears === null ? 'Not reached' : num(p.paybackYears)}</td><td>{f.rationing.chosen.includes(p.name) ? 'Yes' : 'No'}</td></tr>)}</tbody>
         </table></div>
@@ -138,7 +139,7 @@ export default function Demo() {
         <h3>Findings across the three pillars</h3>
         <ul>{findings.map(x => <li key={x}>{x}</li>)}</ul>
         <h3>Intervention outcomes</h3>
-        <div className="demo-table"><table><caption className="sr-only">Intervention outcomes</caption>
+        <div className="demo-table" tabIndex={0} role="region" aria-label="Intervention outcomes"><table><caption className="sr-only">Intervention outcomes</caption>
           <thead><tr><th scope="col">Measure</th><th scope="col">Baseline to target</th><th scope="col">Results</th><th scope="col">Outcome</th></tr></thead>
           <tbody>{outcomes.map(o => <tr key={o.record.id}><th scope="row">{o.plan.metric}</th><td>{o.plan.baseline} to {o.plan.target}</td><td>{o.path}</td><td>{o.success ? 'Met and verified' : 'Not met. ' + o.life.stage + ', next review ' + (o.last ? date(o.last.due) : '')}</td></tr>)}</tbody>
         </table></div>

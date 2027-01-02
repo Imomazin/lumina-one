@@ -64,11 +64,11 @@ function RevisionDelta({ before, after, currency }: { before: Analysis; after: A
     return { x, b, dNpv: x.riskAdjustedNpv - b.riskAdjustedNpv, dP95: x.lossP95 - b.lossP95, feasChanged: x.feasible !== b.feasible }
   })
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Change from revision 1">
       <table className="min-w-full text-sm">
         <caption className="text-left font-medium text-gray-900 dark:text-white pb-1">Change from revision 1</caption>
         <thead>
-          <tr className="text-left text-gray-500">
+          <tr className="text-left text-gray-400">
             <th scope="col" className="pr-3 font-medium">Alternative</th>
             <th scope="col" className="pr-3 font-medium">Risk-adjusted NPV change</th>
             <th scope="col" className="pr-3 font-medium">P95 loss change</th>

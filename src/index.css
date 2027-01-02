@@ -94,3 +94,9 @@ body {
 .prism-footer nav{display:flex;gap:18px;flex-wrap:wrap}
 .motion-paused .prism-signal-pulse,.motion-paused .prism-loop-run{animation:none}
 @media (prefers-reduced-motion:reduce){.prism-signal-pulse,.prism-loop-run{animation:none}}
+
+/* Accessibility: skip link, keyboard-reachable scroll regions and main target */
+.skip-link{position:fixed;left:12px;top:-60px;z-index:1000;background:#f4f0ff;color:#140f20;padding:10px 16px;border-radius:6px;font-weight:600;text-decoration:none;transition:top .15s}
+.skip-link:focus{top:12px;outline:3px solid #b6a3fb;outline-offset:2px}
+[role=region][tabindex="0"]:focus-visible{outline:2px solid #b6a3fb;outline-offset:2px}
+main[tabindex="-1"]:focus{outline:none}

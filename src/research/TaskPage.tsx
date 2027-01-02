@@ -120,7 +120,7 @@ export function TaskPage() {
 
   return (
     <ResearchShell participant>
-      <p className="text-sm text-gray-500">Task {task.order} of {assignment.tasks.length}</p>
+      <p className="text-sm text-gray-400">Task {task.order} of {assignment.tasks.length}</p>
       <CaseMaterials c={c} />
       {analysis && <IntegratedAnalysis c={c} a={analysis} revisionId={rev.revisionId} />}
       <Card>
@@ -167,7 +167,7 @@ export function TaskPage() {
           </fieldset>
           <div>
             <label htmlFor="justification" className="font-semibold text-gray-900 dark:text-white">Explain your reasoning to the board</label>
-            <p className="text-sm text-gray-500">Please do not include your name or any personal information.</p>
+            <p className="text-sm text-gray-400">Please do not include your name or any personal information.</p>
             <textarea
               id="justification"
               className="mt-2 w-full min-h-40 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-3 text-gray-900 dark:text-gray-100"
@@ -183,7 +183,7 @@ export function TaskPage() {
                 <label key={n} className="flex flex-col items-center text-gray-800 dark:text-gray-200 text-sm">
                   <input type="radio" name="confidence" checked={confidence === n} onChange={() => setConfidence(n)} aria-label={`${n}${CONFIDENCE_ANCHORS[n] ? `, ${CONFIDENCE_ANCHORS[n]}` : ''}`} />
                   <span>{n}</span>
-                  <span className="text-xs text-gray-500 max-w-24 text-center">{CONFIDENCE_ANCHORS[n] ?? ''}</span>
+                  <span className="text-xs text-gray-400 max-w-24 text-center">{CONFIDENCE_ANCHORS[n] ?? ''}</span>
                 </label>
               ))}
             </div>

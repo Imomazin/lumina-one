@@ -27,7 +27,7 @@ export function Bridge({initial,flows,tail}:{initial:number;flows:number[];tail:
  bars.push({name:tail===null?'5y NPV':'NPV',start:0,end:total,value:total})
  const min=Math.min(0,...bars.map(b=>b.end)),max=Math.max(0,...bars.map(b=>b.end))
  const y=(n:number)=>181-(n-min)/(max-min||1)*148
- return <div className="pv-flow"><h3>Discounted cash flows · £m</h3>
+ return <div className="pv-flow" tabIndex={0} role="region" aria-label="Discounted cash flows"><h3>Discounted cash flows · £m</h3>
  <svg viewBox="0 0 720 224" role="img" aria-label="Valuation waterfall from initial investment to net present value">
  <path stroke="#ffffff66" d={'M0 '+y(0)+'H720'}/>
  {bars.map(({name,start,end,value},j)=>{const top=Math.min(y(start),y(end)),bottom=Math.max(y(start),y(end)),last=j===bars.length-1

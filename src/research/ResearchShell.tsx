@@ -10,7 +10,7 @@ export function ResearchShell({ children, participant = false }: { children: Rea
           <div className="flex items-center gap-3">
             <LuminaOneLogo size={28} />
             <span className="font-semibold text-gray-900 dark:text-white">Lumina One</span>
-            <span className="text-sm text-gray-500">{participant ? 'Decision task' : 'Research edition'}</span>
+            <span className="text-sm text-gray-400">{participant ? 'Decision task' : 'Research edition'}</span>
           </div>
           {!participant && (
             <Link to="/research" className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
