@@ -41,6 +41,19 @@ Current totals across 50 routes: 870 buttons, 486 inputs, 34 charts and 12 table
 
 Built and tested. See `assistant.md`. It replaces the browser-only advisor that was the sole AI feature. The hosted model is `openai/gpt-5-mini` through Vercel AI Gateway with the project's OIDC token and free allowance controls. An Anthropic key is no longer needed. The owner confirmed real answers on the preview for all three engines and ONE.
 
+## Framework recount
+
+Counted from `src/frameworks/catalogue.ts` on 2 January 2027: 240 frameworks, matching the 80, 71 and 89 shown in navigation. A test keeps the two in step. Every framework is listed in `framework-register.csv` with its class, studio route and source.
+
+| Class | Meaning | Strategy | Risk | Finance |
+| --- | --- | --- | --- | --- |
+| Built into studio | Has a working tab in the pillar studio that uses it on workspace data | 13 | 4 | 21 |
+| Calculator | Computes a result from numeric inputs in the framework library | 5 | 9 | 54 |
+| Guided worksheet | Structured questions whose answers are saved and exported; no calculation | 62 | 58 | 14 |
+| Total | | 80 | 71 | 89 |
+
+111 entries cite a general body of work (for example "SWOT planning tradition" or standard corporate finance) and no named publication. These are marked `General attribution` in the register. They are not misattributions, but a named primary source would be stronger where one exists. Adding one is a content task for the owner or a reviewer because sources must not be supplied from memory.
+
 ## Needs the owner
 
 These block further verification. None can be done from this session without your approval or access.
