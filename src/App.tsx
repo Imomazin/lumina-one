@@ -21,6 +21,7 @@ const CloudOperations = lazy(() => import('./pages/CloudOperations'))
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { LandingPageNew } from './landing/LandingPageNew'
 const LoginPage = lazy(() => import('./auth/LoginPage').then(m => ({ default: m.LoginPage })))
+const Demo = lazy(() => import('./pages/Demo'))
 
 // Research edition is code-split so the approved landing bundle is unchanged
 const Business = lazy(() => import('./pages/Business'))
@@ -39,6 +40,7 @@ export default function App() {
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<LandingPageNew />} />
+            <Route path="/demo" element={<Suspense fallback={<ModuleLoadingFallback />}><Demo /></Suspense>} />
             <Route path="/login" element={<Suspense fallback={<ModuleLoadingFallback />}><LoginPage /></Suspense>} />
             <Route
               path="/research/*"

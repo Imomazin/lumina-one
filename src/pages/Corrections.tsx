@@ -6,7 +6,9 @@ import type { Project } from './EnterpriseWorkspaceData'
 import type { Pillar, PillarVersion } from '../core/pillarOutputs'
 import { met, queue, reviewPlan, startPlan, suggestions, type Measure } from '../core/corrections'
 import { STAGES, NO_ACTION, draftStage, emptyDraft, recordStage, type Draft, type Option, type Stage } from '../core/lifecycle'
+import { LifecycleStrip } from './LifecycleStrip'
 import './corrections.css'
+export { LifecycleStrip }
 
 type Writer = { account?:string;team?:boolean;members?:{id:string;label:string}[]; save:(p:Project)=>Promise<boolean>; disabled:boolean; actor:string }
 type Entry = ReturnType<typeof queue>[number]
@@ -44,13 +46,6 @@ export function Corrections({records,scenario,pillar,version,organisation,...wri
       <p>Save a version and approve it for ONE to start an action. A single approved version is required.</p>}
     {rows.map(row=><Review key={row.record.id+String(row.record.revision)+':'+row.plan.reviews.length} row={row} {...writer}/>)}
   </section>
-}
-
-export function LifecycleStrip({stage,done}:{stage:Stage;done?:boolean}){
-  const at=STAGES.indexOf(stage)
-  return <ol className="fix-stages" aria-label={'Intervention lifecycle, current stage '+stage+(done?', complete':'')}>
-    {STAGES.map((s,i)=><li key={s} data-state={i<at||(done&&i===at)?'done':i===at?'current':'todo'} aria-current={i===at&&!done?'step':undefined}>{s}</li>)}
-  </ol>
 }
 
 function Create({options,version,organisation,scenario,disabled,save,account,members,team,actor}:Writer & {

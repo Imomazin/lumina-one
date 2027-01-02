@@ -74,6 +74,17 @@ Each action shows a lifecycle strip with its current stage. Actions created befo
 
 Verified by 7 new or changed tests, including the full flow in the page and the rule that the saved action must be the approved option. Not yet verified: a save to a real Supabase project, because there is no project access from this session. The approver is whoever signs in and confirms; the database does not yet stop the person who drafted an action from approving it. Separating the two needs a migration and owner sign-off.
 
+## End-to-end synthetic demonstration
+
+Public route `/demo`, outside sign-in. It tells one story on Fenmoor Foods (synthetic), as of 1 April 2027: the strategy ranking, the risk register and loss simulation, the investment appraisal, two interventions taken through the lifecycle, and the board report that results. Code is in `src/demo/story.ts` and `src/pages/Demo.tsx`.
+
+- Every figure comes from the same engines the assistant and studios use, run on the synthetic fixtures. The findings that join the pillars are generated from those figures, for example that finance breaks the strategic tie because direct-to-consumer has a negative NPV.
+- One intervention succeeds: R-101 falls from 16 to 12, misses, gets a revised action, reaches 8 and is verified by a synthetic internal audit. One fails: R-102 stays at 12 through two reviews and is in Reassess with a third action due 20 May 2027.
+- The board report shows "Review required". It lists the open action, the findings still in the approved risk model and the fact that R-101's verified result is not yet reflected in that model. It prints on its own.
+- Isolation: the page holds everything in memory and imports no authentication, Supabase or workspace storage. A test fails if it loads any of them, calls the network or touches browser storage. Every section is labelled synthetic.
+
+Checked in Chromium at 1366 and 390 pixels wide on 2 January 2027: no horizontal overflow, no console errors, nothing written to browser storage. The only outside requests are Google Fonts, which `index.html` loads for the whole site; self-hosting the font belongs to the public site rebuild. The landing page does not link to `/demo` yet.
+
 ## Needs the owner
 
 These block further verification. None can be done from this session without your approval or access.
