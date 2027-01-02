@@ -103,9 +103,11 @@ Run in this session on 1 January 2027:
 - The on-device path with a stub browser model uses the engine figure, flags an invented one and makes no request to the server.
 - The bundled function reports the gateway as configured on Vercel (`VERCEL=1`) with no Anthropic key.
 
+Reported by the owner on 2 January 2027: on the preview of commit 310c021, signed in to Vercel, the hosted model answered all five synthetic checks (Strategy, Risk, Finance, the cross-engine ONE question and the Finance question on the second workspace) through AI Gateway with OIDC. This confirms genuine model responses on Vercel. The tools called and any untraced figures in those answers were not recorded from this session.
+
 Not yet verified:
 
-- A real answer from `openai/gpt-5-mini`. This session's network does not allow `ai-gateway.vercel.sh`, and the OIDC token exists only inside the Vercel deployment, which is behind Vercel sign-in. `npm run assistant:live-check` runs the five synthetic checks (Strategy, Risk, Finance, a cross-engine ONE question and the same question on the second workspace) and fails unless every answer used the right engine tools, has no untraced figure and differs between workspaces.
+- A recorded real-model run with tool and untraced-figure detail. This session's network does not allow `ai-gateway.vercel.sh`. `npm run assistant:live-check` runs the five synthetic checks (Strategy, Risk, Finance, a cross-engine ONE question and the same question on the second workspace) and fails unless every answer used the right engine tools, has no untraced figure and differs between workspaces.
 - Firefox and Safari. Only Chromium is installed here.
 - Cloud workspace answers against a real Supabase project with two organisations. This needs project access.
 - The Vercel deployment of the function.
