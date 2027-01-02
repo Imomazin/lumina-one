@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type CSSProperties,type PointerEvent} from 're
 import {Link} from 'react-router-dom'
 import {ArrowUpRight,ArrowRight,Compass,Shield,ChartNoAxesCombined,Pause,Play,Globe,Network,Database,Layers,BookOpen} from 'lucide-react'
 import {LuminaOneWordmark} from '../components/LuminaOneLogo'
+import {ThemeToggle} from '../components/ThemeToggle'
 import {ModuleCube} from '../components/ModuleCube'
 import {RevolvingDiamond} from '../components/RevolvingDiamond'
 
@@ -25,7 +26,7 @@ export function LandingPageNew(){
  function move(e:PointerEvent<HTMLDivElement>){if(!motion||e.pointerType==='touch')return;const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;stage.current?.style.setProperty('--tilt-x',(-y*10)+'deg');stage.current?.style.setProperty('--tilt-y',(x*10)+'deg')}
  function reset(){stage.current?.style.setProperty('--tilt-x','0deg');stage.current?.style.setProperty('--tilt-y','0deg')}
  return <div className={'lumina-prism '+(!motion?'motion-paused':'')}>
-  <header className="prism-header"><Link to="/" aria-label="Lumina ONE home" className="prism-logo"><LuminaOneWordmark/></Link><nav aria-label="Main navigation"><a href="#engines">Engines</a><a href="#atlas">Intelligence</a><Link to="/research">Research</Link></nav><div className="prism-header-actions"><Link to="/login">Sign in</Link><Link to="/app/overview" className="prism-button">Open workspace <ArrowUpRight size={16}/></Link></div></header>
+  <header className="prism-header"><Link to="/" aria-label="Lumina ONE home" className="prism-logo"><LuminaOneWordmark/></Link><nav aria-label="Main navigation"><a href="#engines">Engines</a><a href="#atlas">Intelligence</a><Link to="/research">Research</Link></nav><div className="prism-header-actions"><Link to="/login">Sign in</Link><ThemeToggle/><Link to="/app/overview" className="prism-button">Open workspace <ArrowUpRight size={16}/></Link></div></header>
   <main>
    <section className="prism-hero">
     <div className="prism-hero-content"><div className="prism-overline"><span className="prism-signal"/> STRATEGIC INTELLIGENCE BY AMBIDEXTERS</div><h1>Strategy.<br/>Risk. Finance.<br/><span>One intelligence.</span></h1><p>Explore strategic choices, evaluate exposure and understand the financial consequences of a decision. Three independent engines, connected through Lumina ONE.</p><div className="prism-actions"><Link className="prism-button" to="/app/overview">Enter command centre <ArrowRight size={18}/></Link><a className="prism-secondary" href="#engines">Explore engines</a></div><div className="prism-hero-foot"><span><Network size={17}/> Decision scenarios</span><span><Database size={17}/> Connected evidence</span></div></div>

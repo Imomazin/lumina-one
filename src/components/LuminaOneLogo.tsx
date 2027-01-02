@@ -57,8 +57,8 @@ export function LuminaOneWordmark({ className = '' }: { className?: string }) {
     <div className={`flex items-center gap-3 ${className}`}>
       <LuminaOneLogo size={36} />
       <div className="flex flex-col leading-none">
-        <span className="text-sm font-light tracking-[0.3em] text-white/70 uppercase">Lumina</span>
-        <span className="text-2xl font-bold tracking-tight text-white">ONE</span>
+        <span className="text-sm font-light tracking-[0.3em] text-slate-600 dark:text-white/70 uppercase">Lumina</span>
+        <span className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">ONE</span>
       </div>
     </div>
   )
