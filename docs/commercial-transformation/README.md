@@ -54,6 +54,26 @@ Counted from `src/frameworks/catalogue.ts` on 2 January 2027: 240 frameworks, ma
 
 111 entries cite a general body of work (for example "SWOT planning tradition" or standard corporate finance) and no named publication. These are marked `General attribution` in the register. They are not misattributions, but a named primary source would be stronger where one exists. Adding one is a content task for the owner or a reviewer because sources must not be supplied from memory.
 
+## Intervention lifecycle
+
+Built on the existing corrective actions in each pillar studio (`src/core/lifecycle.ts`, `src/core/corrections.ts`, `src/pages/Corrections.tsx`). No database change was needed.
+
+| Stage | How it works |
+| --- | --- |
+| Identify | A finding from the approved version's engine output (capability gap, risk above appetite, budget variance, negative NPV), or a measure the person enters |
+| Diagnose | Likely cause and the evidence for it, with a reference |
+| Evaluate | At least two options, one of them doing nothing, each with expected effect, effort and main risk in the person's own words |
+| Recommend | One option chosen with a rationale. Choosing to do nothing saves nothing |
+| Approve | Shows the proposed action, the records affected, the expected implications and the authorisation required. Nothing is written until the approver names themselves and their role and confirms their authority |
+| Execute | The corrective action and its linked workflow task are created. The case is fixed: the existing database guard rejects any later change to it |
+| Monitor | Measured results are appended with dated evidence |
+| Verify | In a team workspace a different editor must verify a met target before it closes |
+| Reassess | A missed target, or a result returned by the verifier, requires a revised intervention and a future review date |
+
+Each action shows a lifecycle strip with its current stage. Actions created before this change still load and say that no diagnosis or approval was recorded.
+
+Verified by 7 new or changed tests, including the full flow in the page and the rule that the saved action must be the approved option. Not yet verified: a save to a real Supabase project, because there is no project access from this session. The approver is whoever signs in and confirms; the database does not yet stop the person who drafted an action from approving it. Separating the two needs a migration and owner sign-off.
+
 ## Needs the owner
 
 These block further verification. None can be done from this session without your approval or access.

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Project } from '../pages/EnterpriseWorkspaceData'
 import type { PillarOutput } from './pillarOutputs'
+import { caseSchema, NO_ACTION } from './lifecycle'
 
 const required = z.string().trim().min(1)
 const day = required.refine(s => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().startsWith(s))
@@ -14,8 +15,11 @@ const review = z.object({
 })
 const schema = measure.extend({
   pillar: z.enum(['strategy','risk','finance']), version: required, source: required,
-  assignedUserId:z.string().uuid().optional(), owner: required, due: day, reviews: z.array(review)
+  assignedUserId:z.string().uuid().optional(), owner: required, due: day, reviews: z.array(review),
+  /** Diagnosis, options, recommendation and approval, fixed when the action is approved. Absent on actions created before the lifecycle. */
+  case: caseSchema.optional()
 }).refine(p => p.target !== p.baseline)
+  .refine(p => !p.case || (p.case.options[p.case.chosen].action === p.action && p.action !== NO_ACTION), { message: 'The action must be the approved option' })
 export type Plan = z.infer<typeof schema>
 const marker = 'Corrective action v1'
 export function suggestions(o: PillarOutput): Measure[] {
@@ -83,8 +87,9 @@ export function queue(records: Project[], scenario: string | null) {
 export function startPlan(input: Plan, scenarioId: string | null, organization: string, now: string): Project {
   const p = schema.parse(input)
   if (p.reviews.length || p.due < now.slice(0,10)) throw Error('Choose today or a later deadline.')
+  const approved = p.case ? [{date:now,event:'Approved by ' + p.case.approval.by + ' (' + p.case.approval.role + ')'}] : []
   return { id:crypto.randomUUID(), name:('Action · ' + p.pillar + ' · ' + p.metric).slice(0,110), organization, scenarioId, status:'Active',
-    history:[{date:now,event:'Assigned to ' + p.owner + ' by ' + p.due}],
+    history:[...approved,{date:now,event:'Assigned to ' + p.owner + ' by ' + p.due}],
     evidence:[{id:crypto.randomUUID(),title:marker,added:now,url:'',notes:JSON.stringify(p)}] }
 }
 export function reviewPlan(record: Project, input: z.infer<typeof review>): Project {
