@@ -1,36 +1,30 @@
-import { ReactNode } from 'react'
-import { useAuth } from './AuthContext'
-import { Loader2 } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
+import { useAuth, cloudConfigured } from './AuthContext'
+import { useOrganisation } from './OrganisationContext'
+import { signInRequired } from './signInPolicy'
+import { needsWelcome } from './teams'
 
-interface ProtectedRouteProps {
-  children: ReactNode
-}
+export const WELCOME = '/app/welcome'
 
 /**
- * ProtectedRoute - Allows demo access without authentication
- *
- * Previously: Redirected to /login if not authenticated
- * Now: Allows access in demo mode (read-only)
- *
- * This enables:
- * - Landing page CTAs to work without auth
- * - Users can explore the platform before signing in
- * - Demo mode indicator shows when not authenticated
+ * Guards /app. Guests may enter unless the deployment requires sign-in; their records stay in their own browser.
+ * Signed-in accounts with no organisation see the welcome flow once.
  */
-export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { loading } = useAuth()
+export function ProtectedRoute({ children, welcome = false }: { children: ReactNode; welcome?: boolean }) {
+  const { user, loading } = useAuth()
+  const { organisations, ready } = useOrganisation()
+  const { pathname, search } = useLocation()
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
-        <div className="text-center">
-          <Loader2 className="w-12 h-12 text-blue-500 animate-spin mx-auto mb-4" />
-          <p className="text-slate-600 dark:text-slate-400">Loading...</p>
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <div className="min-h-screen grid place-items-center bg-[#08070d] text-slate-300" role="status">Checking your session</div>
 
-  // Allow access regardless of auth state (demo mode)
+  if (signInRequired && !cloudConfigured) return <div className="min-h-screen grid place-items-center bg-[#08070d] text-slate-100 p-6">
+    <div className="max-w-md" role="alert"><h1 className="text-2xl mb-3">Sign-in is not available</h1><p className="text-slate-300">This deployment requires an account, but its sign-in service is not configured. Contact the administrator of this site.</p></div>
+  </div>
+
+  if (signInRequired && !user) return <Navigate to={'/login?next=' + encodeURIComponent(pathname + search)} replace />
+
+  if (!welcome && needsWelcome(user, ready, organisations.length)) return <Navigate to={WELCOME} replace />
+
   return <>{children}</>
 }

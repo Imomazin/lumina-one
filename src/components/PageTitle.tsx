@@ -18,7 +18,7 @@ export function PageTitle() {
       // Studio tabs are router links inside the page; name the current one so each tab has its own title.
       const tab = clean(document.querySelector('main [aria-current="page"]'))
       const name = tab && text && !text.toLowerCase().includes(tab.toLowerCase()) ? `${tab} · ${text}` : text
-      const next = name ? `${name} · ${SITE}` : fallback
+      const next = name ? (name.includes(SITE) ? name : `${name} · ${SITE}`) : fallback
       if (document.title !== next) document.title = next
     }
     update()

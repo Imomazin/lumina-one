@@ -21,6 +21,8 @@ import { OrganisationProvider,useOrganisation } from './auth/OrganisationContext
 const CloudOperations = lazy(() => import('./pages/CloudOperations'))
 import { ProtectedRoute } from './auth/ProtectedRoute'
 const LoginPage = lazy(() => import('./auth/LoginPage').then(m => ({ default: m.LoginPage })))
+const Welcome = lazy(() => import('./auth/Welcome'))
+const JoinPage = lazy(() => import('./auth/JoinPage'))
 
 const Business = lazy(() => import('./pages/Business'))
 const Pillar = lazy(() => import('./pages/Pillar'))
@@ -35,6 +37,8 @@ export default function AppShell() {
       <ScopedLuminaProvider>
           <Routes>
             <Route path="/login" element={<Suspense fallback={<ModuleLoadingFallback />}><LoginPage /></Suspense>} />
+            <Route path="/join" element={<Suspense fallback={<ModuleLoadingFallback />}><JoinPage /></Suspense>} />
+            <Route path="/app/welcome" element={<ProtectedRoute welcome><Suspense fallback={<ModuleLoadingFallback />}><Welcome /></Suspense></ProtectedRoute>} />
 
             {/* Protected app routes */}
             <Route

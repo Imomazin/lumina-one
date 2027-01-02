@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { LandingPageNew } from './landing/LandingPageNew'
 import { PageTitle } from './components/PageTitle'
+import { AuthReturnRedirect } from './auth/AuthReturnRedirect'
 
 // Public pages load without authentication, Supabase or workspace state.
 const Demo = lazy(() => import('./pages/Demo'))
@@ -12,6 +13,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <PageTitle />
+      <AuthReturnRedirect />
       <Routes>
         <Route path="/" element={<LandingPageNew />} />
         <Route path="/demo" element={<Suspense fallback={<Loading />}><Demo /></Suspense>} />

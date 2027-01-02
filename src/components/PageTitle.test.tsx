@@ -24,6 +24,12 @@ it('adds the current studio tab when it differs from the heading', () => {
   expect(document.title).toBe('Register · Exposure & controls · Lumina ONE')
 })
 
+it('does not repeat the site name', () => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 20, width: 100 } as DOMRect)
+  render(<MemoryRouter initialEntries={['/login']}><PageTitle /><h1>Sign in to Lumina ONE</h1></MemoryRouter>)
+  expect(document.title).toBe('Sign in to Lumina ONE')
+})
+
 it('keeps the site title on the landing page', () => {
   at('/')
   expect(document.title).toBe('Lumina ONE: strategy, risk and finance decisions')

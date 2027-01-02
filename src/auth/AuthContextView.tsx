@@ -1,6 +1,7 @@
 import { useState, useEffect, type ReactNode } from 'react'
 import { type Session } from '@supabase/supabase-js'
 import {AuthContext,cloudConfigured,supabase} from './AuthContextData'
+import {SIGN_IN_RETURN} from './authReturn'
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(cloudConfigured)
@@ -18,10 +19,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signInWithEmail = async (email: string) => {
-    if (!cloudConfigured) throw new Error('Cloud sign-in is unavailable in this deployment. Explore as a guest or use the main Lumina ONE site.')
+    if (!cloudConfigured) throw new Error('Sign-in is not set up on this deployment.')
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: window.location.origin + '/app/enterprise-workspace' },
+      options: { emailRedirectTo: window.location.origin + SIGN_IN_RETURN },
     })
     if (error) throw error
   }

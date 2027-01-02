@@ -115,6 +115,10 @@ A crawl of all 51 routes after the split matched the crawl before it in destinat
 
 The three images named after customers (`customer-financefirst-risk.jpg`, `customer-retailmax-forecast.jpg`, `customer-techcorp-dashboard.jpg`) were removed from `public/images` at the owner's request on 2 January 2027. They remain in git history. The unused `src/landing/LandingPage.tsx` now points at the neutral dashboard previews instead. Legal pages (privacy, terms) are not published; drafts need owner review first.
 
+## Sign-in and onboarding
+
+Rebuilt sign-in page, first-run welcome flow, invitation join links and a fail-closed sign-in requirement switch. Details, verification and the decisions it needs are in [auth-onboarding.md](auth-onboarding.md).
+
 ## Needs the owner
 
 These block further verification. None can be done from this session without your approval or access.
