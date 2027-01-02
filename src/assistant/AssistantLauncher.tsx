@@ -27,7 +27,7 @@ export function AssistantLauncher() {
     {!open && <button ref={button} type="button" onClick={() => setOpen(true)} className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-slate-100 px-4 py-3 text-sm font-medium text-slate-950 shadow-lg shadow-black/40 hover:bg-white" aria-keyshortcuts="Control+J">
       <Sparkles size={16} aria-hidden />Ask Lumina
     </button>}
-    {open && <aside ref={drawer} tabIndex={-1} aria-label="Lumina Assistant" className="outline-none fixed inset-y-0 right-0 z-50 w-full sm:w-[440px] border-l border-slate-800 bg-[#0d0b16] text-slate-100 shadow-2xl">
+    {open && <aside ref={drawer} tabIndex={-1} aria-label="Lumina Assistant" className="outline-none fixed inset-y-0 right-0 z-50 w-full sm:w-[440px] border-l border-slate-800 bg-[#000000] text-slate-100 shadow-2xl">
       <Suspense fallback={<p className="p-4 text-sm text-slate-400">Loading the assistant…</p>}><AssistantPanel variant="drawer" /></Suspense>
     </aside>}
   </>

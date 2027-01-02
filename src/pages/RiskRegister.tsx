@@ -11,7 +11,7 @@ import {
 type Which = 'inherent' | 'residual' | 'target'
 const today = () => new Date()
 const stamp = () => new Date().toISOString()
-const field = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const field = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const bandColour: Record<string, string> = { Low: '#1f5f4a', Moderate: '#7a6a1f', High: '#8a4a1f', Severe: '#7f1d1d' }
 
 function download(name: string, content: string, type: string) {
@@ -64,10 +64,10 @@ function ControlEditor({ risk, onChange }: { risk: Risk; onChange: (controls: Co
       <thead><tr className="text-left text-slate-300 whitespace-nowrap"><th className="p-1">Control</th><th>Type</th><th>Owner</th><th>Design</th><th>Operation</th><th>Last tested</th><th>Assurance</th><th /></tr></thead>
       <tbody>{risk.controls.map(c => { const a = assurance(c, now); return <tr key={c.id} className="border-t border-[#3b4c52] align-top">
         <td className="p-1">{c.description}</td>
-        <td><select aria-label="Control type" className="bg-[#10171b] border rounded p-1" value={c.type} onChange={e => set(c.id, { type: e.target.value as Control['type'] })}>{controlTypes.map(t => <option key={t}>{t}</option>)}</select></td>
-        <td><input aria-label="Control owner" className="bg-[#10171b] border rounded p-1 w-32" value={c.owner} onChange={e => set(c.id, { owner: e.target.value })} /></td>
-        {(['design', 'operating'] as const).map(k => <td key={k}><select aria-label={k === 'design' ? 'Design effectiveness' : 'Operating effectiveness'} className="bg-[#10171b] border rounded p-1" value={c[k]} onChange={e => set(c.id, { [k]: e.target.value })}>{effectiveness.map(t => <option key={t}>{t}</option>)}</select></td>)}
-        <td><input aria-label="Last tested" type="date" className="bg-[#10171b] border rounded p-1" value={c.lastTested} onChange={e => set(c.id, { lastTested: e.target.value })} /></td>
+        <td><select aria-label="Control type" className="bg-[#000000] border rounded p-1" value={c.type} onChange={e => set(c.id, { type: e.target.value as Control['type'] })}>{controlTypes.map(t => <option key={t}>{t}</option>)}</select></td>
+        <td><input aria-label="Control owner" className="bg-[#000000] border rounded p-1 w-32" value={c.owner} onChange={e => set(c.id, { owner: e.target.value })} /></td>
+        {(['design', 'operating'] as const).map(k => <td key={k}><select aria-label={k === 'design' ? 'Design effectiveness' : 'Operating effectiveness'} className="bg-[#000000] border rounded p-1" value={c[k]} onChange={e => set(c.id, { [k]: e.target.value })}>{effectiveness.map(t => <option key={t}>{t}</option>)}</select></td>)}
+        <td><input aria-label="Last tested" type="date" className="bg-[#000000] border rounded p-1" value={c.lastTested} onChange={e => set(c.id, { lastTested: e.target.value })} /></td>
         <td className={a.state === 'Assured' ? 'text-emerald-300' : 'text-amber-300'}>{a.state}{a.reasons.length > 0 && <span className="block text-xs text-slate-400">{a.reasons.join('; ')}</span>}</td>
         <td><button className="underline text-xs" onClick={() => { if (window.confirm('Remove this control?')) onChange(risk.controls.filter(x => x.id !== c.id), 'Control removed: ' + c.description) }}>Remove</button></td>
       </tr> })}</tbody></table></div>
@@ -147,7 +147,7 @@ export default function RiskRegister() {
           <p className="text-xs text-slate-400 mt-2">A live risk is above appetite when its residual score exceeds the limit for its category.</p>
           <label className="text-sm block mt-2">Default limit<input type="number" min={1} max={25} className={field} value={register.defaultLimit} onChange={e => { const v = Math.round(Number(e.target.value)); if (v >= 1 && v <= 25) setRegister(r => ({ ...r, defaultLimit: v })) }} /></label>
           {categories.map(c => <label key={c} className="text-sm flex items-center justify-between gap-2 mt-2">{c}
-            <input type="number" min={1} max={25} placeholder={String(register.defaultLimit)} aria-label={c + ' appetite limit'} className="w-20 bg-[#10171b] border border-[#3b4c52] rounded p-1"
+            <input type="number" min={1} max={25} placeholder={String(register.defaultLimit)} aria-label={c + ' appetite limit'} className="w-20 bg-[#000000] border border-[#3b4c52] rounded p-1"
               value={register.limits[c] ?? ''} onChange={e => { const raw = e.target.value; setRegister(r => { const limits = { ...r.limits }; const v = Math.round(Number(raw)); if (raw === '') delete limits[c]; else if (v >= 1 && v <= 25) limits[c] = v; return { ...r, limits } }) }} /></label>)}
         </details>
       </div>
@@ -172,7 +172,7 @@ export default function RiskRegister() {
         <div className="overflow-x-auto mt-4"><table className="w-full text-sm">
           <caption className="text-left text-xs text-slate-400 pb-2">{visible.length} of {register.risks.length} risks · sorted by {which} score</caption>
           <thead><tr className="text-left text-slate-300 border-b border-[#3b4c52]"><th className="p-2">Ref</th><th>Risk</th><th>Category</th><th>Owner</th><th className="text-right">Inherent</th><th className="text-right">Residual</th><th className="text-right">Target</th><th className="pl-3">Appetite</th><th>Status</th></tr></thead>
-          <tbody>{visible.map(r => { const over = aboveAppetite(register, r); return <tr key={r.id} className={'border-b border-[#24343a] cursor-pointer hover:bg-[#19272b] ' + (selectedId === r.id ? 'bg-[#19272b]' : '')} onClick={() => setSelectedId(r.id)}>
+          <tbody>{visible.map(r => { const over = aboveAppetite(register, r); return <tr key={r.id} className={'border-b border-[#24343a] cursor-pointer hover:bg-[#111111] ' + (selectedId === r.id ? 'bg-[#111111]' : '')} onClick={() => setSelectedId(r.id)}>
             <td className="p-2 font-mono"><button className="underline" onClick={() => setSelectedId(r.id)}>{r.ref}</button></td><td>{r.title}{reviewOverdue(r, now) && <span className="ml-2 text-xs text-amber-300">review overdue</span>}</td><td>{r.category}</td><td>{r.owner || <span className="text-amber-300">Unassigned</span>}</td>
             {(['inherent', 'residual', 'target'] as const).map(k => <td key={k} className="text-right tabular-nums">{score(r[k])}</td>)}
             <td className={'pl-3 ' + (over ? 'text-rose-300' : 'text-emerald-300')}>{r.status === 'Closed' ? '—' : over ? 'Above ' + limitFor(register, r.category) : 'Within ' + limitFor(register, r.category)}</td><td>{r.status}</td>
@@ -212,8 +212,8 @@ export default function RiskRegister() {
       <svg viewBox="0 0 520 90" className="w-full max-w-xl mt-4" role="img" aria-label={`Exposure moves from inherent ${score(selected.inherent)} to residual ${score(selected.residual)} to target ${score(selected.target)}; appetite limit ${limitFor(register, selected.category)}`}>
         <line x1="20" x2="500" y1="50" y2="50" stroke="#3b4c52" strokeWidth="6" strokeLinecap="round" />
         {(() => { const x = (s: number) => 20 + (s - 1) / 24 * 480, lim = x(limitFor(register, selected.category)); return <>
-          <line x1={lim} x2={lim} y1="28" y2="72" stroke="#fda4af" strokeDasharray="3 3" /><text x={lim} y="86" textAnchor="middle" fill="#fda4af" fontSize="11">appetite {limitFor(register, selected.category)}</text>
-          {(['inherent', 'residual', 'target'] as const).map((k, j) => <g key={k}><circle cx={x(score(selected[k]))} cy="50" r="9" fill={['#94a3b8', '#f59e0b', '#6ee7b7'][j]} /><text x={x(score(selected[k]))} y={j === 1 ? 24 : 18 - j * 0} dy={j === 2 ? -0 : 0} textAnchor="middle" fill="#e2e8f0" fontSize="11">{k} {score(selected[k])}</text></g>)}
+          <line x1={lim} x2={lim} y1="28" y2="72" stroke="#fda4af" strokeDasharray="3 3" /><text x={lim} y="86" textAnchor="middle" fill="#fda4af" fontSize="10">appetite {limitFor(register, selected.category)}</text>
+          {(['inherent', 'residual', 'target'] as const).map((k, j) => <g key={k}><circle cx={x(score(selected[k]))} cy="50" r="9" fill={['#94a3b8', '#f59e0b', '#6ee7b7'][j]} /><text x={x(score(selected[k]))} y={j === 1 ? 24 : 18 - j * 0} dy={j === 2 ? -0 : 0} textAnchor="middle" fill="#e2e8f0" fontSize="10">{k} {score(selected[k])}</text></g>)}
         </> })()}
       </svg>
       <p className="text-sm mt-2">Owner {selected.owner || 'unassigned'} · treatment {selected.treatment.toLowerCase()} · velocity {selected.velocity.toLowerCase()} · {selected.proximity.toLowerCase()} · next review {selected.reviewDate || 'not set'}</p>

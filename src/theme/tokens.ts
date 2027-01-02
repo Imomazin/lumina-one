@@ -38,9 +38,9 @@ export const tokens = {
       400: '#94a3b8',
       500: '#64748b',
       600: '#475569',
-      700: '#334155',
-      800: '#1e293b',
-      900: '#0f172a',
+      700: '#303030',
+      800: '#1c1c1c',
+      900: '#111111',
     },
     success: {
       50: '#f0fdf4',
@@ -90,15 +90,15 @@ export const tokens = {
       display: 'Inter, system-ui, sans-serif',
     },
     fontSize: {
-      xs: ['0.75rem', { lineHeight: '1rem' }],      // 12px
-      sm: ['0.875rem', { lineHeight: '1.25rem' }],  // 14px
-      base: ['1rem', { lineHeight: '1.5rem' }],     // 16px
-      lg: ['1.125rem', { lineHeight: '1.75rem' }],  // 18px
-      xl: ['1.25rem', { lineHeight: '1.75rem' }],   // 20px
-      '2xl': ['1.5rem', { lineHeight: '2rem' }],    // 24px
-      '3xl': ['1.875rem', { lineHeight: '2.25rem' }], // 30px
-      '4xl': ['2.25rem', { lineHeight: '2.5rem' }],   // 36px
-      '5xl': ['3rem', { lineHeight: '1' }],           // 48px
+      xs: ['0.625rem', { lineHeight: '1rem' }],      // 10px
+      sm: ['0.75rem', { lineHeight: '1.25rem' }],  // 12px
+      base: ['0.875rem', { lineHeight: '1.5rem' }],     // 14px
+      lg: ['1rem', { lineHeight: '1.75rem' }],  // 16px
+      xl: ['1.125rem', { lineHeight: '1.75rem' }],   // 18px
+      '2xl': ['1.375rem', { lineHeight: '2rem' }],    // 22px
+      '3xl': ['1.75rem', { lineHeight: '2.25rem' }], // 28px
+      '4xl': ['2.125rem', { lineHeight: '2.5rem' }],   // 34px
+      '5xl': ['2.875rem', { lineHeight: '1' }],           // 46px
     },
     fontWeight: {
       normal: '400',

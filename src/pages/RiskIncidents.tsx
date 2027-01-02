@@ -7,7 +7,7 @@ import {
   type Incident, type IncidentLog,
 } from '../core/calc/incidents'
 
-const field = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const field = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const iso = () => new Date().toISOString().slice(0, 10)
 const escTone: Record<string, string> = { Overdue: 'text-rose-300', Due: 'text-amber-300', 'Escalated late': 'text-amber-300', Escalated: 'text-emerald-300', 'Not required': 'text-slate-400' }
 

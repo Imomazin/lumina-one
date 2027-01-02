@@ -9,9 +9,9 @@ import {frameworkCounts} from '../frameworks/summary'
 import {SignalArt,LifecycleLoop} from './LandingArt'
 
 const engines=[
- {letter:'S',name:'Strategy',line:'Where to compete. How to win.',detail:'Assess opportunities, business capabilities, scenario trade-offs and execution priorities.',icon:Compass,route:'/app/strategic-studio',url:'https://ambi-sight-reloaded.vercel.app/',color:'#a78bfa',cube:'strategy' as const},
- {letter:'R',name:'Risk',line:'Understand what can change.',detail:'Evaluate exposures, controls, emerging threats, stress conditions and resilience.',icon:Shield,route:'/app/risk-studio',url:'https://lumina-r.vercel.app/',color:'#f17183',cube:'risk' as const},
- {letter:'F',name:'Finance',line:'Allocate capital with discipline.',detail:'Examine investment value, cash flow, financial sensitivities and capital requirements.',icon:ChartNoAxesCombined,route:'/app/financial-studio',url:'https://lumina-f-ivory.vercel.app/',color:'#e4be62',cube:'finance' as const}]
+ {letter:'S',name:'Strategy',line:'Where to compete. How to win.',detail:'Assess opportunities, business capabilities, scenario trade-offs and execution priorities.',icon:Compass,route:'/app/strategic-studio',url:'https://ambi-sight-reloaded.vercel.app/',color:'#4385ff',cube:'strategy' as const},
+ {letter:'R',name:'Risk',line:'Understand what can change.',detail:'Evaluate exposures, controls, emerging threats, stress conditions and resilience.',icon:Shield,route:'/app/risk-studio',url:'https://lumina-r.vercel.app/',color:'#ff4d4d',cube:'risk' as const},
+ {letter:'F',name:'Finance',line:'Allocate capital with discipline.',detail:'Examine investment value, cash flow, financial sensitivities and capital requirements.',icon:ChartNoAxesCombined,route:'/app/financial-studio',url:'https://lumina-f-ivory.vercel.app/',color:'#e9b900',cube:'finance' as const}]
 const sources=[{name:'World Bank & IMF',detail:'Economic and governance series across 20 markets',route:'/app/strategic-studio/integrations',icon:Globe},{name:'Frankfurter',detail:'Official-source FX reference rates',route:'/app/financial-studio/integrations',icon:ChartNoAxesCombined},{name:'GLEIF',detail:'Global legal entity discovery',route:'/app/risk-studio/integrations',icon:Database},{name:'USGS',detail:'Recorded seismic events and geographic exposure context',route:'/app/risk-studio/integrations',icon:Shield}]
 export function LandingPageNew(){
  const [focus,setFocus]=useState('ONE')

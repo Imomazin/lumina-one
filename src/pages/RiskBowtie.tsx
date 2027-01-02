@@ -6,7 +6,7 @@ import {
   type Bowtie, type Bowties, type Barrier, type BarrierState,
 } from '../core/calc/bowtie'
 
-const field = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const field = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const stateColour: Record<BarrierState, string> = { Verified: '#1f5f4a', 'Partially effective': '#7a6a1f', 'Out of date': '#5b4a2a', 'Not verified': '#2b3a40', Failed: '#7f1d1d' }
 const uid = () => crypto.randomUUID()
 
@@ -34,19 +34,19 @@ function Diagram({ b, today, windowMonths, selected, onSelect, svgRef }: { b: Bo
     pos.set(x.id, { x: bx + bw / 2, y })
     boxes.push(<g key={x.id} role="button" tabIndex={0} aria-label={`${x.side} control ${x.name}, ${st}${x.owner ? ', owner ' + x.owner : ', no owner'}`} onClick={() => onSelect(x.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onSelect(x.id) }} style={{ cursor: 'pointer' }}>
       <rect x={bx} y={y - 30} width={bw} height={60} rx={6} fill={stateColour[st]} stroke={selected === x.id ? '#f8fafc' : '#94a3b8'} strokeWidth={selected === x.id ? 2.5 : 1} strokeDasharray={st === 'Not verified' ? '4 3' : undefined} />
-      <text x={bx + 8} y={y - 12} fill="#f8fafc" fontSize={11}>{clip(x.name, 20)}</text>
+      <text x={bx + 8} y={y - 12} fill="#f8fafc" fontSize={10}>{clip(x.name, 20)}</text>
       <text x={bx + 8} y={y + 4} fill="#cbd5e1" fontSize={10}>{st}</text>
       <text x={bx + 8} y={y + 19} fill="#94a3b8" fontSize={10}>{clip(x.owner || 'No owner', 20)}{x.escalation.length ? ` · ⚠${x.escalation.length}` : ''}</text>
     </g>)
   }
   b.threats.forEach((t, i) => {
     const y = rowY(i, b.threats.length)
-    boxes.push(<g key={t.id}><line x1={20 + pathW} y1={y} x2={cx - 70} y2={cy} stroke="#64748b" /><rect x={20} y={y - 26} width={pathW} height={52} rx={6} fill="#1e293b" stroke="#fbbf24" /><text x={28} y={y + 4} fill="#fde68a" fontSize={11}>{clip(t.name, 23)}</text></g>)
+    boxes.push(<g key={t.id}><line x1={20 + pathW} y1={y} x2={cx - 70} y2={cy} stroke="#64748b" /><rect x={20} y={y - 26} width={pathW} height={52} rx={6} fill="#1e293b" stroke="#fbbf24" /><text x={28} y={y + 4} fill="#fde68a" fontSize={10}>{clip(t.name, 23)}</text></g>)
     b.barriers.filter(x => x.side === 'Preventive' && x.pathId === t.id).forEach((x, k) => control(x, 20 + pathW + gap + k * (bw + gap), y + (cy - y) * (k + 1) / (cl + 2)))
   })
   b.consequences.forEach((c, i) => {
     const y = rowY(i, b.consequences.length), px = width - 20 - pathW
-    boxes.push(<g key={c.id}><line x1={cx + 70} y1={cy} x2={px} y2={y} stroke="#64748b" /><rect x={px} y={y - 26} width={pathW} height={52} rx={6} fill="#1e293b" stroke="#fb7185" /><text x={px + 8} y={y + 4} fill="#fecdd3" fontSize={11}>{clip(c.name, 23)}</text></g>)
+    boxes.push(<g key={c.id}><line x1={cx + 70} y1={cy} x2={px} y2={y} stroke="#64748b" /><rect x={px} y={y - 26} width={pathW} height={52} rx={6} fill="#1e293b" stroke="#fb7185" /><text x={px + 8} y={y + 4} fill="#fecdd3" fontSize={10}>{clip(c.name, 23)}</text></g>)
     b.barriers.filter(x => x.side === 'Mitigating' && x.pathId === c.id).forEach((x, k) => control(x, rightX + k * (bw + gap), cy + (y - cy) * (k + 1) / (cr + 2)))
   })
   const deps = b.barriers.flatMap(x => x.dependsOn.map(d => [pos.get(x.id), pos.get(d), x.id + d] as const)).filter(([a, z]) => a && z)
@@ -57,20 +57,20 @@ function Diagram({ b, today, windowMonths, selected, onSelect, svgRef }: { b: Bo
       <button className="border rounded px-3 py-1" onClick={() => setView({ x: 0, y: 0, k: 1 })}>Reset view</button>
       <span className="text-xs text-slate-400 self-center">Drag to pan. Select a control to edit it.</span>
     </div>
-    <div className="overflow-hidden border border-[#3b4c52] rounded bg-[#0b1215] touch-none" style={{ height: Math.min(560, height + 20) }}
+    <div className="overflow-hidden border border-[#3b4c52] rounded bg-[#000000] touch-none" style={{ height: Math.min(560, height + 20) }}
       onPointerDown={e => { if ((e.target as Element).closest('[role=button]')) return; drag.current = { x: e.clientX - view.x, y: e.clientY - view.y }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) }}
       onPointerMove={e => { if (drag.current) { const d = drag.current; setView(v => ({ ...v, x: e.clientX - d.x, y: e.clientY - d.y })) } }}
       onPointerUp={() => { drag.current = null }}>
       <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={'Bowtie diagram for ' + b.event}
         style={{ transform: `translate(${view.x}px,${view.y}px) scale(${view.k})`, transformOrigin: '0 0' }} fontFamily="system-ui, sans-serif">
         <rect width={width} height={height} fill="#0b1215" />
-        <text x={20} y={22} fill="#fde68a" fontSize={12}>Threats → preventive controls</text>
-        <text x={width - 20} y={22} fill="#fecdd3" fontSize={12} textAnchor="end">mitigating controls → consequences</text>
+        <text x={20} y={22} fill="#fde68a" fontSize={10}>Threats → preventive controls</text>
+        <text x={width - 20} y={22} fill="#fecdd3" fontSize={10} textAnchor="end">mitigating controls → consequences</text>
         {deps.map(([a, z, k]) => <path key={k} d={`M${a!.x} ${a!.y + 30} Q ${(a!.x + z!.x) / 2} ${Math.max(a!.y, z!.y) + 60} ${z!.x} ${z!.y + 30}`} fill="none" stroke="#a78bfa" strokeDasharray="3 3"><title>depends on</title></path>)}
         {boxes}
         <circle cx={cx} cy={cy} r={70} fill="#4c1d24" stroke="#fda4af" strokeWidth={2} />
         {b.hazard && <text x={cx} y={cy - 22} fill="#fecdd3" fontSize={10} textAnchor="middle">{clip(b.hazard, 22)}</text>}
-        <text x={cx} y={cy + 4} fill="#fff" fontSize={12} textAnchor="middle">{clip(b.event, 20)}</text>
+        <text x={cx} y={cy + 4} fill="#fff" fontSize={10} textAnchor="middle">{clip(b.event, 20)}</text>
         <text x={cx} y={cy + 22} fill="#fecdd3" fontSize={10} textAnchor="middle">central event</text>
         <g transform={`translate(20 ${height - 18})`} fontSize={10}>{(Object.keys(stateColour) as BarrierState[]).map((s, i) => <g key={s} transform={`translate(${i * 120} 0)`}><rect width={12} height={12} y={-10} fill={stateColour[s]} stroke="#94a3b8" /><text x={16} fill="#cbd5e1">{s}</text></g>)}</g>
       </svg>

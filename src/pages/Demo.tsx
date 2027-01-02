@@ -73,7 +73,7 @@ export default function Demo() {
   return <Shell>
       <Organisation />
 
-      <section id="strategy" className="demo-card" style={{ '--tone': '#a78bfa' } as React.CSSProperties}>
+      <section id="strategy" className="demo-card" style={{ '--tone': '#4385ff' } as React.CSSProperties}>
         <p className="demo-eyebrow">2. Lumina S · Strategy</p>
         <h2>Which option leads?</h2>
         <p>{s.scale} Market attractiveness carries {s.marketWeightPercent}% of the weight.</p>
@@ -85,7 +85,7 @@ export default function Demo() {
         <Source p={strategy.provenance} />
       </section>
 
-      <section id="risk" className="demo-card" style={{ '--tone': '#f17183' } as React.CSSProperties}>
+      <section id="risk" className="demo-card" style={{ '--tone': '#ff4d4d' } as React.CSSProperties}>
         <p className="demo-eyebrow">3. Lumina R · Risk</p>
         <h2>What sits above appetite?</h2>
         <p>{r.scale}</p>
@@ -98,7 +98,7 @@ export default function Demo() {
         <Source p={loss.provenance} />
       </section>
 
-      <section id="finance" className="demo-card" style={{ '--tone': '#e4be62' } as React.CSSProperties}>
+      <section id="finance" className="demo-card" style={{ '--tone': '#e9b900' } as React.CSSProperties}>
         <p className="demo-eyebrow">4. Lumina F · Finance</p>
         <h2>What can the budget fund?</h2>
         <p>Discount rate {f.discountRatePercent}%. {f.units}.</p>

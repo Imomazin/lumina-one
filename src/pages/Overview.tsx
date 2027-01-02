@@ -65,11 +65,11 @@ export default function Overview() {
   }
 
   const engines = [
-    { name: 'Lumina S', label: 'Strategy intelligence', icon: TrendingUp, color: '#a78bfa', route: '/app/strategic-studio', cube: 'strategy' as const, version: sv,
+    { name: 'Lumina S', label: 'Strategy intelligence', icon: TrendingUp, color: '#4385ff', route: '/app/strategic-studio', cube: 'strategy' as const, version: sv,
       value: !s ? 'Not assessed' : s.portfolio ? (s.portfolio.chosen.length ? s.portfolio.chosen.join(', ') : 'No option fits the limit') : (s.leader ?? 'No opportunities'), detail: !s ? '' : s.portfolio ? `Recommended portfolio · ${s.portfolio.resources} of ${s.portfolio.resourceLimit} ${s.portfolio.resourceUnit} · policy ${s.portfolio.policy}` : `Leading option at ${s.marketWeight}% market weight` },
-    { name: 'Lumina R', label: 'Risk intelligence', icon: Shield, color: '#fb7185', route: '/app/risk-studio', cube: 'risk' as const, version: rv,
+    { name: 'Lumina R', label: 'Risk intelligence', icon: Shield, color: '#ff4d4d', route: '/app/risk-studio', cube: 'risk' as const, version: rv,
       value: r ? (r.register.open ? `${r.register.aboveAppetite} of ${r.register.open} risks above appetite` : `Residual ${r.residual} / 25`) : 'Not assessed', detail: r ? (r.register.open ? `${r.register.assuredControls} of ${r.register.controls} controls assured · ${r.register.overdueReviews} reviews overdue` : (r.withinAppetite ? 'Within' : 'Above') + ` appetite limit of ${r.limit}`) : '' },
-    { name: 'Lumina F', label: 'Financial intelligence', icon: DollarSign, color: '#e4be62', route: '/app/financial-studio', cube: 'finance' as const, version: fv,
+    { name: 'Lumina F', label: 'Financial intelligence', icon: DollarSign, color: '#e9b900', route: '/app/financial-studio', cube: 'finance' as const, version: fv,
       value: !f ? 'Not modelled' : fs && !f.dcfUsed ? 'Equity value ' + amount(fs.equityValue, fs.currency) : 'NPV ' + money(f.result.npv), detail: !f ? '' : fs && !f.dcfUsed ? `${fs.scenario} case · ${fs.balances && fs.reconciles ? 'statements balance' : 'statements do not balance'}${fs.shortfallYears.length ? ' · cash shortfall ' + fs.shortfallYears.join(', ') : ''}` : `Discount rate ${f.inputs.discountRate}% · terminal growth ${f.inputs.terminalGrowth}%` },
   ]
 
@@ -85,7 +85,7 @@ export default function Overview() {
   const flowUnit = useStatements ? fs.currency + ' m' : '£m'
   const maxFlow = Math.max(1, ...flows.map(x => Math.abs(x.fcf)))
 
-  return <div className="min-h-full bg-[#09070e] text-slate-100 p-4 md:p-8 space-y-6">
+  return <div className="min-h-full bg-[#000000] text-slate-100 p-4 md:p-8 space-y-6">
     <section className="lo-overview-hero"><div><div className="obs-eyebrow">Decision intelligence / ONE</div><h1>Command centre</h1><p>{scenario?.objective || 'Connect strategy, exposure and capital to a decision that matters.'}</p><div className="flex gap-3 flex-wrap"><Link className="obs-primary" to="/app/decision-execution">Evaluate and execute a decision <ArrowUpRight size={16} /></Link><Link className="obs-secondary" to="/app/business">Business register</Link></div></div><div className="lo-overview-diamond" aria-hidden="true"><RevolvingDiamond size={120} /><span className="overview-diamond-label">ONE</span></div></section>
     <div className="flex flex-wrap gap-3 items-center">
       <p className="text-sm text-slate-300">{organisation ? 'Organisation: ' + organisation.name : 'Private workspace'}</p>
@@ -150,7 +150,7 @@ export default function Overview() {
         {f ? <>
           <svg viewBox="0 0 500 200" className="w-full" role="img" aria-label={'Free cash flow by year: ' + flows.map(x => x.fcf.toFixed(1)).join(', ')}>
             <line x1="20" x2="490" y1="100" y2="100" stroke="#475569" />
-            {flows.map((x, j) => { const h = Math.abs(x.fcf) / maxFlow * 80, step = 450 / Math.max(5, flows.length), cx = 45 + step * (j + 0.5); return <g key={j}><rect x={cx - step * 0.28} y={x.fcf >= 0 ? 100 - h : 100} width={step * 0.56} height={h} fill={x.fcf >= 0 ? '#e4be62' : '#fb7185'} /><text x={cx} y="196" textAnchor="middle" fill="#cbd5e1" fontSize="12">{useStatements ? x.year : 'Y' + x.year}</text><text x={cx} y={x.fcf >= 0 ? 94 - h : 114 + h} textAnchor="middle" fill="#f8fafc" fontSize="11">{x.fcf.toFixed(1)}</text></g> })}
+            {flows.map((x, j) => { const h = Math.abs(x.fcf) / maxFlow * 80, step = 450 / Math.max(5, flows.length), cx = 45 + step * (j + 0.5); return <g key={j}><rect x={cx - step * 0.28} y={x.fcf >= 0 ? 100 - h : 100} width={step * 0.56} height={h} fill={x.fcf >= 0 ? '#e9b900' : '#ff4d4d'} /><text x={cx} y="196" textAnchor="middle" fill="#cbd5e1" fontSize="10">{useStatements ? x.year : 'Y' + x.year}</text><text x={cx} y={x.fcf >= 0 ? 94 - h : 114 + h} textAnchor="middle" fill="#f8fafc" fontSize="10">{x.fcf.toFixed(1)}</text></g> })}
           </svg>
           {useStatements ? <p className="text-sm text-slate-300 mt-2 lo-num">Unlevered free cash flow, {fs.scenario} case · enterprise value {amount(fs.enterpriseValue, fs.currency)} · equity value {amount(fs.equityValue, fs.currency)}</p> : <p className="text-sm text-slate-300 mt-2 lo-num">Years 1–5 NPV {money(f.result.explicitNpv)} · terminal PV {money(f.result.terminalPresentValue)} · total {money(f.result.npv)}</p>}
         </> : <p className="text-slate-400">No financial version saved for this scenario.</p>}

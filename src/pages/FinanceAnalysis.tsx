@@ -5,7 +5,7 @@ import { NumberField } from './NumberField'
 import { tornado, valueGrid, simulate, breakEven, economicProfit, rangeLabels, waccSteps, growthSteps, type TornadoRow } from '../core/calc/sensitivity'
 import { runStatements, withStructure, analysisSchema, rangeKeys, type StatementsModel, type Analysis, type RangeKey } from '../core/calc/statements'
 
-const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const input = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const fmt = (v: number | null, dp = 1) => v === null || !Number.isFinite(v) ? 'n/a' : Math.abs(v) < 0.05 && dp === 1 ? '0.0' : v < 0 ? '(' + Math.abs(v).toFixed(dp) + ')' : v.toFixed(dp)
 const signed = (v: number | null) => v === null ? 'n/a' : (v > 0 ? '+' : '') + fmt(v)
@@ -20,13 +20,13 @@ function Tornado({ rows, base, unit }: { rows: TornadoRow[]; base: number; unit:
     {rows.map((r, j) => {
       const l = r.low ?? base, u = r.high ?? base
       return <g key={r.key}>
-        <text x="182" y={j * h + 17} textAnchor="end" fill="#cbd5e1" fontSize="11">{r.label} ±{fmt(r.step, r.unit === 'm' ? 2 : 1)}{r.unit === 'm' ? 'm' : ' ' + r.unit}</text>
+        <text x="182" y={j * h + 17} textAnchor="end" fill="#cbd5e1" fontSize="10">{r.label} ±{fmt(r.step, r.unit === 'm' ? 2 : 1)}{r.unit === 'm' ? 'm' : ' ' + r.unit}</text>
         <rect x={Math.min(x(l), x(base))} width={Math.abs(x(l) - x(base))} y={j * h + 5} height="16" fill="#ff978c"><title>Lower driver: {fmt(r.low)}</title></rect>
         <rect x={Math.min(x(u), x(base))} width={Math.abs(x(u) - x(base))} y={j * h + 5} height="16" fill="#65cdbe"><title>Higher driver: {fmt(r.high)}</title></rect>
       </g>
     })}
     <line x1={x(base)} x2={x(base)} y1="0" y2={rows.length * h + 6} stroke="#eeeae2" />
-    <text x={x(base)} y={rows.length * h + 22} textAnchor="middle" fill="#eeeae2" fontSize="11">Base {fmt(base)}</text>
+    <text x={x(base)} y={rows.length * h + 22} textAnchor="middle" fill="#eeeae2" fontSize="10">Base {fmt(base)}</text>
   </svg>
 }
 
@@ -42,10 +42,10 @@ function Fan({ years, base, unit }: { years: { year: number; cash: { p10: number
     <polygon points={area('p25', 'p75')} fill="#65cdbe" opacity="0.32" />
     <polyline fill="none" stroke="#65cdbe" strokeWidth="2.5" points={years.map((v, j) => x(j) + ',' + y(v.cash.p50)).join(' ')} />
     <polyline fill="none" stroke="#eeeae2" strokeWidth="1.5" strokeDasharray="4 3" points={base.map((v, j) => x(j) + ',' + y(v)).join(' ')} />
-    {years.map((v, j) => <text key={v.year} x={x(j)} y="182" textAnchor="middle" fill="#cbd5e1" fontSize="11">{v.year}</text>)}
-    <text x="32" y="14" fill="#cbd5e1" fontSize="11">{fmt(hi)}</text>
-    <text x="32" y={y(0) - 4} fill="#cbd5e1" fontSize="11">0</text>
-    {lo < 0 && <text x="32" y={y(lo) - 3} fill="#ff978c" fontSize="11">{fmt(lo)}</text>}
+    {years.map((v, j) => <text key={v.year} x={x(j)} y="182" textAnchor="middle" fill="#cbd5e1" fontSize="10">{v.year}</text>)}
+    <text x="32" y="14" fill="#cbd5e1" fontSize="10">{fmt(hi)}</text>
+    <text x="32" y={y(0) - 4} fill="#cbd5e1" fontSize="10">0</text>
+    {lo < 0 && <text x="32" y={y(lo) - 3} fill="#ff978c" fontSize="10">{fmt(lo)}</text>}
   </svg>
 }
 
@@ -59,7 +59,7 @@ function Bars({ items, unit, label }: { items: { name: string; value: number; ma
     {items.map((i, j) => <g key={i.name}>
       <rect x={35 + j * w + w * 0.2} width={w * 0.6} y={Math.min(y(0), y(i.value))} height={Math.max(1, Math.abs(y(i.value) - y(0)))} fill={i.value < 0 ? '#ff978c' : '#65cdbe'} />
       {i.marker !== null && i.marker !== undefined && <line x1={35 + j * w + w * 0.1} x2={35 + j * w + w * 0.9} y1={y(i.marker)} y2={y(i.marker)} stroke="#f1c57b" strokeWidth="3" />}
-      <text x={35 + j * w + w / 2} y="182" textAnchor="middle" fill="#cbd5e1" fontSize="11">{i.name}</text></g>)}
+      <text x={35 + j * w + w / 2} y="182" textAnchor="middle" fill="#cbd5e1" fontSize="10">{i.name}</text></g>)}
   </svg>
 }
 

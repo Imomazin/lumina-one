@@ -14,25 +14,25 @@ export function ModuleCube({ color, size = 200, className = '', href }: ModuleCu
   // 100% transparent with very deep colors (matching Lumina S screenshot)
   const colorMap = {
     strategy: {
-      // Very deep purple - matching the screenshot exactly
-      main: 'rgba(30, 15, 70, 0.12)',
-      light: 'rgba(87, 48, 158, 0.22)',
-      dark: 'rgba(20, 10, 50, 0.20)',
-      border: 'rgba(174, 133, 255, 0.58)'
+      // Saturated cobalt blue
+      main: 'rgba(12, 41, 145, 0.20)',
+      light: 'rgba(30, 82, 230, 0.35)',
+      dark: 'rgba(7, 20, 82, 0.30)',
+      border: 'rgba(67, 133, 255, 0.85)'
     },
     risk: {
       // Dark red - 100% transparent
-      main: 'rgba(100, 15, 15, 0.12)',
-      light: 'rgba(157, 31, 54, 0.22)',
-      dark: 'rgba(80, 10, 10, 0.20)',
-      border: 'rgba(245, 103, 125, 0.56)'
+      main: 'rgba(125, 8, 18, 0.20)',
+      light: 'rgba(198, 22, 33, 0.35)',
+      dark: 'rgba(90, 5, 10, 0.30)',
+      border: 'rgba(255, 77, 77, 0.85)'
     },
     finance: {
       // Dark gold/yellow - 100% transparent
-      main: 'rgba(130, 100, 15, 0.12)',
-      light: 'rgba(189, 142, 28, 0.22)',
-      dark: 'rgba(100, 75, 10, 0.20)',
-      border: 'rgba(239, 190, 79, 0.58)'
+      main: 'rgba(140, 100, 0, 0.20)',
+      light: 'rgba(218, 168, 0, 0.35)',
+      dark: 'rgba(85, 60, 0, 0.30)',
+      border: 'rgba(233, 185, 0, 0.88)'
     }
   }
 

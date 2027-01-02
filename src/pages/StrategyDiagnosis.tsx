@@ -9,8 +9,8 @@ import {
 import { emptyPortfolio, type Portfolio } from '../core/calc/options'
 import type { Execution } from '../core/calc/execution'
 
-const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
-const cellInput = 'w-full bg-[#10171b] border border-[#3b4c52] rounded p-1'
+const input = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
+const cellInput = 'w-full bg-[#000000] border border-[#3b4c52] rounded p-1'
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const button = 'border rounded px-3 py-2'
 const primary = 'bg-[#c9ded7] text-[#10171b] rounded px-4 py-2'
@@ -59,9 +59,9 @@ function Canvas({ d }: { d: Diagnosis }) {
   const colours = ['#c9ded7', '#ff978c', '#9fc3ff', '#f1c57b', '#c4a7ff', '#65cdbe']
   return <figure className="mt-3">
     <svg viewBox="0 0 640 230" className="w-full" role="img" aria-label={'Strategy canvas: ' + players.map(p => p.name + ' ' + factors.map(f => f.name + ' ' + (lv[p.id]?.[f.id] ?? 'not rated')).join(', ')).join('; ')}>
-      {[1, 2, 3, 4, 5].map(v => <g key={v}><line x1="40" x2="620" y1={y(v)} y2={y(v)} stroke="#ffffff22" /><text x="30" y={y(v) + 4} fill="#cbd5e1" fontSize="11" textAnchor="end">{v}</text></g>)}
+      {[1, 2, 3, 4, 5].map(v => <g key={v}><line x1="40" x2="620" y1={y(v)} y2={y(v)} stroke="#ffffff22" /><text x="30" y={y(v) + 4} fill="#cbd5e1" fontSize="10" textAnchor="end">{v}</text></g>)}
       {players.map((p, k) => { const pts = factors.map((f, j) => lv[p.id]?.[f.id] ? `${x(j)},${y(lv[p.id][f.id])}` : null).filter(Boolean).join(' '); return <polyline key={p.id} fill="none" stroke={colours[k % 6]} strokeWidth={p.own ? 3 : 1.5} strokeDasharray={p.own ? undefined : '5 3'} points={pts} /> })}
-      {factors.map((f, j) => <text key={f.id} x={x(j)} y="200" fill="#cbd5e1" fontSize="11" textAnchor="middle">{f.name.length > 16 ? f.name.slice(0, 15) + '…' : f.name}</text>)}
+      {factors.map((f, j) => <text key={f.id} x={x(j)} y="200" fill="#cbd5e1" fontSize="10" textAnchor="middle">{f.name.length > 16 ? f.name.slice(0, 15) + '…' : f.name}</text>)}
     </svg>
     <figcaption className="flex flex-wrap gap-4 text-xs">{players.map((p, k) => <span key={p.id} style={{ color: colours[k % 6] }}>{p.name}{p.own ? ' (us)' : ''}</span>)}</figcaption>
   </figure>
@@ -142,7 +142,7 @@ export default function StrategyDiagnosis() {
         {forces.map((f, j) => { const lv = d.forces[f].level; const h = lv === 'High' ? 100 : lv === 'Medium' ? 65 : lv === 'Low' ? 30 : 0
           return <g key={f}><rect x={30 + j * 115} y={120 - h} width="70" height={Math.max(1, h)} rx="3" fill={lv === 'High' ? '#ff978c' : lv === 'Medium' ? '#f1c57b' : '#65cdbe'} opacity={lv ? 1 : 0.2} />
             <text x={65 + j * 115} y="140" fill="#cbd5e1" fontSize="10" textAnchor="middle">{f.replace('Bargaining power of ', 'Power of ').replace('Threat of ', '').replace(' among existing competitors', '')}</text>
-            <text x={65 + j * 115} y={114 - h} fill="#eeeae2" fontSize="11" textAnchor="middle">{lv ?? 'not rated'}</text></g> })}
+            <text x={65 + j * 115} y={114 - h} fill="#eeeae2" fontSize="10" textAnchor="middle">{lv ?? 'not rated'}</text></g> })}
       </svg>
       <p className="text-xs text-slate-400">High forces become threats and low forces become opportunities in the findings. No overall attractiveness score is calculated.</p>
     </>,

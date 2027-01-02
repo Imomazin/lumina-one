@@ -26,7 +26,7 @@ export default function App() {
 
 function Loading() {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-[#08070d]" role="status">
+    <div className="flex items-center justify-center min-h-screen bg-[#000000]" role="status">
       <div className="text-center">
         <div className="w-8 h-8 border-4 border-slate-700 border-t-violet-300 rounded-full animate-spin mx-auto mb-4" />
         <p className="text-sm text-slate-400">Loading</p>

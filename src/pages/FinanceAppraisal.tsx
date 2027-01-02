@@ -19,9 +19,9 @@ function Profile({ project, result, discountRate }: { project: Project; result: 
   return <svg viewBox="0 0 600 185" className="w-full" role="img" aria-label={'NPV against discount rate from 0% to ' + max + '%. IRR: ' + irrLabel(result.irr)}>
     <line x1="40" x2="580" y1={y(0)} y2={y(0)} stroke="#ffffff55" />
     <polyline fill="none" stroke="#65cdbe" strokeWidth="2" points={pts.map(p => x(p.r) + ',' + y(p.v)).join(' ')} />
-    <line x1={x(discountRate)} x2={x(discountRate)} y1="15" y2="155" stroke="#f1c57b" strokeDasharray="4 3" /><text x={x(discountRate)} y="12" textAnchor="middle" fill="#f1c57b" fontSize="11">discount {discountRate}%</text>
-    {result.irr.rates.filter(r => r >= 0 && r <= max).map(r => <g key={r}><circle cx={x(r)} cy={y(0)} r="4" fill="#ff978c" /><text x={x(r)} y={y(0) + 16} textAnchor="middle" fill="#ff978c" fontSize="11">IRR {r.toFixed(1)}%</text></g>)}
-    {[0, max / 2, max].map(r => <text key={r} x={x(r)} y="180" textAnchor="middle" fill="#cbd5e1" fontSize="11">{r}%</text>)}
+    <line x1={x(discountRate)} x2={x(discountRate)} y1="15" y2="155" stroke="#f1c57b" strokeDasharray="4 3" /><text x={x(discountRate)} y="12" textAnchor="middle" fill="#f1c57b" fontSize="10">discount {discountRate}%</text>
+    {result.irr.rates.filter(r => r >= 0 && r <= max).map(r => <g key={r}><circle cx={x(r)} cy={y(0)} r="4" fill="#ff978c" /><text x={x(r)} y={y(0) + 16} textAnchor="middle" fill="#ff978c" fontSize="10">IRR {r.toFixed(1)}%</text></g>)}
+    {[0, max / 2, max].map(r => <text key={r} x={x(r)} y="180" textAnchor="middle" fill="#cbd5e1" fontSize="10">{r}%</text>)}
   </svg>
 }
 
@@ -34,7 +34,7 @@ function Flows({ project }: { project: Project }) {
   const y = (v: number) => 150 - (v - lo) / (hi - lo || 1) * 130
   return <svg viewBox="0 0 600 175" className="w-full" role="img" aria-label={'Cash flows by period: ' + project.flows.map(v => v.toFixed(1)).join(', ') + '. Cumulative: ' + pts.map(v => v.toFixed(1)).join(', ')}>
     <line x1="40" x2="580" y1={y(0)} y2={y(0)} stroke="#ffffff55" />
-    {project.flows.map((v, t) => <g key={t}><rect x={40 + t * w + w * 0.2} width={w * 0.6} y={Math.min(y(0), y(v))} height={Math.max(1, Math.abs(y(v) - y(0)))} fill={v < 0 ? '#ff978c' : '#65cdbe'} /><text x={40 + t * w + w / 2} y="170" textAnchor="middle" fill="#cbd5e1" fontSize="11">{t}</text></g>)}
+    {project.flows.map((v, t) => <g key={t}><rect x={40 + t * w + w * 0.2} width={w * 0.6} y={Math.min(y(0), y(v))} height={Math.max(1, Math.abs(y(v) - y(0)))} fill={v < 0 ? '#ff978c' : '#65cdbe'} /><text x={40 + t * w + w / 2} y="170" textAnchor="middle" fill="#cbd5e1" fontSize="10">{t}</text></g>)}
     <polyline fill="none" stroke="#f1c57b" strokeWidth="2" points={pts.map((v, t) => (40 + t * w + w / 2) + ',' + y(v)).join(' ')} />
   </svg>
 }
@@ -59,7 +59,7 @@ function RealOptions({ a, setA, project }: { a: Appraisal; setA: (a: Appraisal) 
     {!mine.length && <p className="mt-2 text-slate-400">No options on this project.</p>}
     {mine.map(o => { const r = appraiseOption(o, project, a.discountRate); return <div key={o.id} className="border-t border-[#3b4c52] mt-3 pt-3">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="text-sm">Option<select className="block bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1" value={o.kind} onChange={e => { const kind = e.target.value as OptionKind; put({ ...o, kind, amount: kind === 'Defer' ? Math.max(0, -project.flows[0]) : o.amount, scale: kind === 'Expand' || kind === 'Contract' ? o.scale || 20 : 0 }) }}>{optionKinds.map(k => <option key={k}>{k}</option>)}</select></label>
+        <label className="text-sm">Option<select className="block bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1" value={o.kind} onChange={e => { const kind = e.target.value as OptionKind; put({ ...o, kind, amount: kind === 'Defer' ? Math.max(0, -project.flows[0]) : o.amount, scale: kind === 'Expand' || kind === 'Contract' ? o.scale || 20 : 0 }) }}>{optionKinds.map(k => <option key={k}>{k}</option>)}</select></label>
         {optionNumbers.map(([k, n, sfx]) => <div key={k} className="w-36"><NumberField label={n} suffix={sfx} value={o[k] as number} schema={optionSchema.shape[k]} onCommit={v => put({ ...o, [k]: v })} /></div>)}
         <div className="w-36"><NumberField label={amountLabel[o.kind]} suffix="m" value={o.amount} schema={optionSchema.shape.amount} onCommit={v => put({ ...o, amount: v })} /></div>
         {(o.kind === 'Expand' || o.kind === 'Contract') && <div className="w-36"><NumberField label={o.kind === 'Expand' ? 'Expand by' : 'Contract by'} suffix="%" value={o.scale} schema={optionSchema.shape.scale} onCommit={v => put({ ...o, scale: v })} /></div>}
@@ -119,7 +119,7 @@ export default function FinanceAppraisal() {
     {!a.projects.length ? <p className="mt-6 text-slate-300">No projects yet. Add a project and enter its cash flows: the outlay as a negative amount in period 0, then the net cash flow of each later period.</p> : <>
       <div className={card + ' mt-4 overflow-x-auto'}><table className="w-full min-w-[60rem] tabular-nums">
         <thead><tr className="text-slate-300 text-left whitespace-nowrap"><th className="p-1">Project</th><th className="text-right">Outlay</th><th className="text-right">NPV</th><th className="text-right">IRR</th><th className="text-right">MIRR</th><th className="text-right">Payback</th><th className="text-right">Discounted payback</th><th className="text-right">PI</th><th className="text-right">Equivalent annual</th><th className="text-right">Within budget</th></tr></thead>
-        <tbody>{results.map(r => <tr key={r.id} className={'border-t border-[#3b4c52] ' + (current?.id === r.id ? 'bg-[#1b262b]' : '')}>
+        <tbody>{results.map(r => <tr key={r.id} className={'border-t border-[#3b4c52] ' + (current?.id === r.id ? 'bg-[#1c1c1c]' : '')}>
           <td className="p-1"><button className="underline text-left" onClick={() => setSelected(r.id)}>{r.name}</button>{r.warnings.length > 0 && <span className="text-amber-300" title={r.warnings.join(' ')}> ⚠</span>}</td>
           <td className="text-right">{money(r.outlay)}</td><td className={'text-right ' + (r.npv < 0 ? 'text-rose-300' : '')}>{money(r.npv)}</td><td className="text-right">{irrLabel(r.irr)}</td>
           <td className="text-right">{r.mirr === null ? 'n/a' : r.mirr.toFixed(2) + '%'}</td><td className="text-right">{r.payback.period === null ? 'Never' : r.payback.period.toFixed(2)}</td>
@@ -134,7 +134,7 @@ export default function FinanceAppraisal() {
 
       {current && result && <div className={card + ' mt-4'}>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-sm grow">Project name<input className="block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1" value={current.name} maxLength={120} onChange={e => setProject({ ...current, name: e.target.value })} onBlur={() => { if (!current.name.trim()) setProject({ ...current, name: 'Untitled project' }) }} /></label>
+          <label className="text-sm grow">Project name<input className="block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1" value={current.name} maxLength={120} onChange={e => setProject({ ...current, name: e.target.value })} onBlur={() => { if (!current.name.trim()) setProject({ ...current, name: 'Untitled project' }) }} /></label>
           <button className="border rounded px-3 py-2 disabled:opacity-40" disabled={current.flows.length >= 31} onClick={() => setProject({ ...current, flows: [...current.flows, 0] })}>Add period</button>
           <button className="border rounded px-3 py-2 disabled:opacity-40" disabled={current.flows.length <= 2} onClick={() => setProject({ ...current, flows: current.flows.slice(0, -1) })}>Remove last period</button>
           <button className="border rounded px-3 py-2 text-rose-300" onClick={() => { if (window.confirm('Delete ' + current.name + '?')) { setA({ ...a, projects: a.projects.filter(p => p.id !== current.id), options: (a.options ?? []).filter(o => o.projectId !== current.id) }); setSelected(null) } }}>Delete project</button>

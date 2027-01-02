@@ -13,8 +13,8 @@ import {
   type Execution, type Initiative, type Measure, type Milestone,
 } from '../core/calc/execution'
 
-const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
-const cellIn = 'bg-[#10171b] border border-[#3b4c52] rounded p-1 w-full'
+const input = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
+const cellIn = 'bg-[#000000] border border-[#3b4c52] rounded p-1 w-full'
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const primary = 'bg-[#c9ded7] text-[#10171b] rounded px-4 py-2 disabled:opacity-40'
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -44,7 +44,7 @@ function Timeline({ i, today, taskStatus }: { i: Initiative; today: string; task
     <line x1={x(today)} x2={x(today)} y1="10" y2={h - 6} stroke="#f1c57b" strokeDasharray="4 3" /><text x={x(today)} y="9" fill="#f1c57b" fontSize="10" textAnchor="middle">today</text>
     {dated.map((m, j) => m.dependsOn.filter(d => row.has(d)).map(d => { const from = dated[row.get(d)!]; return <path key={m.id + d} d={`M${x(from.due)} ${24 + row.get(d)! * 24} L${x(m.due)} ${24 + j * 24}`} stroke={m.due < from.due ? '#ff978c' : '#64748b'} fill="none" /> }))}
     {dated.map((m, j) => { const done = isDone(m, taskStatus), late = !done && m.due < today; return <g key={m.id}>
-      <text x="145" y={28 + j * 24} fill="#cbd5e1" fontSize="11" textAnchor="end">{m.title.length > 22 ? m.title.slice(0, 21) + '…' : m.title}</text>
+      <text x="145" y={28 + j * 24} fill="#cbd5e1" fontSize="10" textAnchor="end">{m.title.length > 22 ? m.title.slice(0, 21) + '…' : m.title}</text>
       <rect x={x(m.due) - 6} y={18 + j * 24} width="12" height="12" transform={`rotate(45 ${x(m.due)} ${24 + j * 24})`} fill={done ? '#65cdbe' : late ? '#ff978c' : '#c9ded7'} /></g> })}
   </svg>
 }
@@ -175,7 +175,7 @@ export default function StrategyExecution() {
     <div className={card + ' mt-4 overflow-x-auto'}><h3 className="text-lg">Initiative register</h3>
       {!e.initiatives.length ? <p className="text-slate-400 mt-2">No initiatives yet.</p> :
         <table className="w-full min-w-[56rem] mt-2 tabular-nums"><thead><tr className="text-left text-slate-300 whitespace-nowrap"><th className="p-1">Ref</th><th>Initiative</th><th>Status</th><th>Owner</th><th>Funding ({e.fundingUnit})</th><th>Milestones</th><th>Next review</th><th>Flags</th></tr></thead>
-          <tbody>{e.initiatives.map(i => { const sc = schedule(i, today, taskStatus), rv = reviewDue(i, today), flags = [sc.overdue.length && sc.overdue.length + ' overdue', sc.conflicts.length && 'date conflict', rv.overdue && 'review overdue', fired.some(f => f.initiative === i.ref) && 'trigger fired', i.fundingApproved < i.fundingRequired && live(i) && 'funding gap'].filter(Boolean); return <tr key={i.id} className={'border-t border-[#3b4c52] ' + (selected === i.id ? 'bg-[#1b262b]' : '')}>
+          <tbody>{e.initiatives.map(i => { const sc = schedule(i, today, taskStatus), rv = reviewDue(i, today), flags = [sc.overdue.length && sc.overdue.length + ' overdue', sc.conflicts.length && 'date conflict', rv.overdue && 'review overdue', fired.some(f => f.initiative === i.ref) && 'trigger fired', i.fundingApproved < i.fundingRequired && live(i) && 'funding gap'].filter(Boolean); return <tr key={i.id} className={'border-t border-[#3b4c52] ' + (selected === i.id ? 'bg-[#1c1c1c]' : '')}>
             <td className="p-1">{i.ref}</td><td><button className="underline text-left" onClick={() => setSelected(i.id)}>{i.title}</button>{i.optionId && optionName(i.optionId) && <span className="block text-xs text-slate-400">Option: {optionName(i.optionId)}</span>}</td>
             <td>{i.status}</td><td>{i.owner || 'Unassigned'}</td><td>{i.fundingApproved} / {i.fundingRequired}</td><td>{sc.done} of {i.milestones.length}</td>
             <td>{rv.due ?? (live(i) ? 'Not scheduled' : 'n/a')}</td><td className="text-amber-300">{flags.join(' · ')}</td></tr> })}</tbody></table>}

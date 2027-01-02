@@ -3,7 +3,7 @@ import { useDraft } from './useDraft'
 import { emptyRegister, type Register } from '../core/calc/risk'
 import { quantSchema, scenarioSchema, emptyQuant, analyse, severityMean, type QuantModel, type LossScenario, type QuantResult } from '../core/calc/quantRisk'
 
-const field = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const field = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const num = (v: string) => (v.trim() === '' ? NaN : Number(v))
 
 function Curve({ r }: { r: QuantResult }) {
@@ -13,11 +13,11 @@ function Curve({ r }: { r: QuantResult }) {
   const x = (v: number) => L + (W - L - 12) * v / maxX, y = (p: number) => 12 + (H - B - 12) * (1 - p)
   const path = pts.map((p, i) => (i ? 'L' : 'M') + x(p.loss).toFixed(1) + ' ' + y(p.probability).toFixed(1)).join(' ')
   const fmt = (v: number) => Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + 'm' : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(0) + 'k' : v.toFixed(0)
-  const mark = (v: number, label: string, colour: string, row: number) => v <= maxX && <g><line x1={x(v)} x2={x(v)} y1={12} y2={H - B} stroke={colour} strokeDasharray="4 3" /><text x={x(v) + 4} y={24 + row * 14} fill={colour} fontSize={11}>{label}</text></g>
+  const mark = (v: number, label: string, colour: string, row: number) => v <= maxX && <g><line x1={x(v)} x2={x(v)} y1={12} y2={H - B} stroke={colour} strokeDasharray="4 3" /><text x={x(v) + 4} y={24 + row * 14} fill={colour} fontSize={10}>{label}</text></g>
   return <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-3xl" role="img" aria-label={`Loss exceedance curve. Value at risk ${fmt(r.base.valueAtRisk)}, expected shortfall ${fmt(r.base.expectedShortfall)} ${r.currency}.`}>
     {[0, 0.25, 0.5, 0.75, 1].map(p => <g key={p}><line x1={L} x2={W - 12} y1={y(p)} y2={y(p)} stroke="#24343a" /><text x={L - 6} y={y(p) + 4} fill="#94a3b8" fontSize={10} textAnchor="end">{p * 100}%</text></g>)}
     {[0, 0.25, 0.5, 0.75, 1].map(f => <text key={f} x={x(maxX * f)} y={H - B + 16} fill="#94a3b8" fontSize={10} textAnchor="middle">{fmt(maxX * f)}</text>)}
-    <text x={(W + L) / 2} y={H - 4} fill="#cbd5e1" fontSize={11} textAnchor="middle">Annual loss ({r.currency})</text>
+    <text x={(W + L) / 2} y={H - 4} fill="#cbd5e1" fontSize={10} textAnchor="middle">Annual loss ({r.currency})</text>
     <path d={path} fill="none" stroke="#7dd3fc" strokeWidth={2} />
     {mark(r.base.mean, 'Mean', '#a7f3d0', 0)}{mark(r.base.valueAtRisk, 'Value at risk', '#fbbf24', 1)}{mark(r.base.expectedShortfall, 'Expected shortfall', '#fb7185', 2)}
   </svg>

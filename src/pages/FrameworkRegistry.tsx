@@ -5,7 +5,7 @@ import { dossierAdapter, type Project } from './EnterpriseWorkspace'
 import { proprietarySchema, emptyProprietary, readRegistry, frameworkText, registryPrefix, packetTitle, type Proprietary } from '../frameworks/proprietary'
 import { pillars } from '../frameworks/catalogue'
 
-const field = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const field = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const lines = (s: string) => s.split('\n').map(x => x.trim()).filter(Boolean)
 
 export default function FrameworkRegistry() {
@@ -33,7 +33,7 @@ export default function FrameworkRegistry() {
   }
   const e = editing
 
-  return <section className="min-h-full bg-[#10171b] text-[#eeeae2] p-6 md:p-10 text-sm">
+  return <section className="min-h-full bg-[#000000] text-[#eeeae2] p-6 md:p-10 text-sm">
     <header className="max-w-4xl"><p className="text-xs tracking-widest uppercase text-slate-400">Framework library</p><h1 className="text-3xl mt-1">Authorised proprietary frameworks</h1>
       <p className="text-slate-300 mt-3">Register frameworks that belong to your organisation or its founders so they can be used beside the published catalogue. Lumina provides the structure only: every description, construct, definition, prompt and citation is entered by the rights holder and shown as theirs. Nothing here is generated or pre-filled.</p>
       <p className="text-slate-400 mt-2">A framework appears in the library only once it records who authorised it, when and on what terms. Established concepts from published research, such as organisational ambidexterity, stay in the main catalogue under their original sources and should not be entered here as proprietary.</p>

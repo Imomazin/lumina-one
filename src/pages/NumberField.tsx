@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { type ZodTypeAny } from 'zod'
 
-const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1 tabular-nums'
+const input = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1 tabular-nums'
 
 /** Text-backed number input that only commits values its schema accepts. */
 export function NumberField({ label, value, schema, onCommit, suffix, hideLabel, disabled, note }: { label: string; value: number; schema: ZodTypeAny; onCommit: (v: number) => void; suffix?: string; hideLabel?: boolean; disabled?: boolean; note?: string }) {

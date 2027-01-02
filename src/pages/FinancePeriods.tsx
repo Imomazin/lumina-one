@@ -5,7 +5,7 @@ import { phase, shares, monthLabel, fyLabel, seasonalityFromLedger, periodViews,
 import type { StatementsModel, StatementsResult } from '../core/calc/statements'
 import type { Ledger } from '../core/calc/ledger'
 
-const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const input = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const fmt = (v: number, dp = 1) => Math.abs(v) < 0.05 && dp === 1 ? '0.0' : v < 0 ? '(' + Math.abs(v).toFixed(dp) + ')' : v.toFixed(dp)
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -33,11 +33,11 @@ function Timeline({ rows, unit, lowLabels }: { rows: PeriodRow[]; unit: string; 
   return <svg viewBox="0 0 600 200" className="w-full" role="img" aria-label={'Period-end cash in ' + unit + ': ' + rows.map(r => r.label + ' ' + r.cash.toFixed(1)).join(', ')}>
     <line x1="30" x2="595" y1={y(0)} y2={y(0)} stroke="#ffffff55" />
     {lo < 0 && <rect x="30" width="565" y={y(0)} height={y(lo) - y(0)} fill="#ff978c" opacity="0.08" />}
-    {yearEnds.map(({ r, j }) => <g key={r.year}><line x1={x(j)} x2={x(j)} y1="15" y2="170" stroke="#ffffff22" strokeDasharray="3 3" /><text x={x(j)} y="190" textAnchor="middle" fill="#cbd5e1" fontSize="11">{r.label}</text></g>)}
+    {yearEnds.map(({ r, j }) => <g key={r.year}><line x1={x(j)} x2={x(j)} y1="15" y2="170" stroke="#ffffff22" strokeDasharray="3 3" /><text x={x(j)} y="190" textAnchor="middle" fill="#cbd5e1" fontSize="10">{r.label}</text></g>)}
     <polyline fill="none" stroke="#65cdbe" strokeWidth="2" points={rows.map((r, j) => x(j) + ',' + y(r.cash)).join(' ')} />
     {rows.map((r, j) => lowLabels.has(r.label) ? <g key={r.label}><circle cx={x(j)} cy={y(r.cash)} r="4" fill={r.cash < 0 ? '#ff978c' : '#f1c57b'} /><title>Lowest in {r.year}: {r.label} {r.cash.toFixed(2)}</title></g> : null)}
-    <text x="32" y="12" fill="#cbd5e1" fontSize="11">{fmt(hi)}</text>
-    {lo < 0 && <text x="32" y={y(lo) - 3} fill="#ff978c" fontSize="11">{fmt(lo)}</text>}
+    <text x="32" y="12" fill="#cbd5e1" fontSize="10">{fmt(hi)}</text>
+    {lo < 0 && <text x="32" y={y(lo) - 3} fill="#ff978c" fontSize="10">{fmt(lo)}</text>}
   </svg>
 }
 

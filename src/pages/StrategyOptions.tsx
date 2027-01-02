@@ -8,8 +8,8 @@ import {
   horizons, linkKinds, type Portfolio, type StrategicOption, type Criterion, type LinkKind, type Score,
 } from '../core/calc/options'
 
-const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
-const small = 'bg-[#10171b] border border-[#3b4c52] rounded p-1'
+const input = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
+const small = 'bg-[#000000] border border-[#3b4c52] rounded p-1'
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const primary = 'bg-[#c9ded7] text-[#10171b] rounded px-4 py-2 disabled:opacity-40'
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -138,7 +138,7 @@ export default function StrategyOptions() {
 
     {p.options.length > 0 && <div className={card + ' mt-4 overflow-x-auto'}><h3 className="text-lg">Ranking under “{policy.name}”</h3>
       <table className="w-full min-w-[52rem] mt-2 tabular-nums"><thead><tr className="text-left text-slate-300 whitespace-nowrap"><th className="p-1">Rank</th><th>Option</th><th>Horizon</th><th>Score</th><th>Stated range</th><th>Resources</th><th>Recommended</th><th>Dominated by</th></tr></thead>
-        <tbody>{ranked.map(r => { const o = p.options.find(x => x.id === r.id)!; const d = dom.find(x => x.id === r.id); return <tr key={r.id} className={'border-t border-[#3b4c52] ' + (selected === r.id ? 'bg-[#1b262b]' : '')}>
+        <tbody>{ranked.map(r => { const o = p.options.find(x => x.id === r.id)!; const d = dom.find(x => x.id === r.id); return <tr key={r.id} className={'border-t border-[#3b4c52] ' + (selected === r.id ? 'bg-[#1c1c1c]' : '')}>
           <td className="p-1">{r.rank}</td><td><button className="underline text-left" onClick={() => setSelected(r.id)}><span className="inline-block w-2 h-2 rounded-full mr-1" style={{ background: colour(r.id) }} />{r.name}</button></td><td>{o.horizon}</td>
           <td>{r.score.toFixed(2)}</td><td><Range low={r.low} score={r.score} high={r.high} /> <span className="text-xs text-slate-400">{r.low.toFixed(2)}–{r.high.toFixed(2)}</span></td>
           <td>{o.resources} {p.resourceUnit}</td><td>{sel.chosen.includes(r.id) ? 'Yes' : 'No'}</td><td className="text-amber-300">{d ? d.by.map(name).join(', ') : ''}</td></tr> })}</tbody></table>

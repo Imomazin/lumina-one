@@ -43,7 +43,7 @@ function ToolCard({ call }: { call: Turn['tools'][number] }) {
       {r.provenance.assumptions.length > 0 && <><dt>Assumptions</dt><dd>{r.provenance.assumptions.join('; ')}</dd></>}
     </dl> : <p className="mt-2 text-rose-200">{r.error}</p>}
     {r.missing.length > 0 && <ul className="mt-2 list-disc pl-4 text-amber-200">{r.missing.map(m => <li key={m}>{m}</li>)}</ul>}
-    <details className="mt-2"><summary className="cursor-pointer text-slate-400">Result data</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-[11px] text-slate-300">{JSON.stringify(r.ok ? r.data : r, null, 1)}</pre></details>
+    <details className="mt-2"><summary className="cursor-pointer text-slate-400">Result data</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-[10px] text-slate-300">{JSON.stringify(r.ok ? r.data : r, null, 1)}</pre></details>
   </li>
 }
 
@@ -52,7 +52,7 @@ function TurnView({ turn, onDecide, canSave }: { turn: Turn; onDecide: (turnId: 
   return <article className="space-y-3" aria-busy={turn.state === 'streaming'}>
     <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-slate-700/70 px-4 py-2.5 text-sm whitespace-pre-wrap break-words">{turn.question}</div>
     <div className="rounded-2xl rounded-bl-sm border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200">
-      {turn.datasetLabel && <p className="text-[11px] text-slate-400 mb-2">{turn.provider === 'local' ? 'On-device model' : 'Hosted model'} · {turn.datasetLabel}</p>}
+      {turn.datasetLabel && <p className="text-[10px] text-slate-400 mb-2">{turn.provider === 'local' ? 'On-device model' : 'Hosted model'} · {turn.datasetLabel}</p>}
       {turn.tools.length > 0 && <details className="mb-3"><summary className="cursor-pointer text-xs text-slate-300 flex items-center gap-1"><ChevronDown size={14} aria-hidden />Evidence and calculations ({turn.tools.length})</summary><ul className="mt-2 space-y-2">{turn.tools.map(c => <ToolCard key={c.id} call={c} />)}</ul></details>}
       {turn.answer ? <Markdown text={turn.answer} /> : turn.state === 'streaming' && <p className="text-slate-400">{turn.tools.length ? 'Analysing the results…' : 'Reading the workspace…'}</p>}
       {turn.notices.map(n => <p key={n} className="mt-2 text-xs text-amber-200">{n}</p>)}
@@ -70,7 +70,7 @@ function TurnView({ turn, onDecide, canSave }: { turn: Turn; onDecide: (turnId: 
           <button type="button" onClick={() => onDecide(turn.id, p.id, false)} className="rounded-lg border border-slate-500 px-3 py-1.5 text-xs">Dismiss</button>
         </div>}
       </div>)}
-      {turn.state === 'done' && turn.model && <p className="mt-3 text-[11px] text-slate-500">{turn.model}{tokens ? ` · ${tokens.toLocaleString('en-GB')} input and ${turn.usage!.outputTokens.toLocaleString('en-GB')} output tokens` : ''}</p>}
+      {turn.state === 'done' && turn.model && <p className="mt-3 text-[10px] text-slate-500">{turn.model}{tokens ? ` · ${tokens.toLocaleString('en-GB')} input and ${turn.usage!.outputTokens.toLocaleString('en-GB')} output tokens` : ''}</p>}
     </div>
   </article>
 }

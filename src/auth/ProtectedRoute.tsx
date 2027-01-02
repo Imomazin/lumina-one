@@ -16,9 +16,9 @@ export function ProtectedRoute({ children, welcome = false }: { children: ReactN
   const { organisations, ready } = useOrganisation()
   const { pathname, search } = useLocation()
 
-  if (loading) return <div className="min-h-screen grid place-items-center bg-[#08070d] text-slate-300" role="status">Checking your session</div>
+  if (loading) return <div className="min-h-screen grid place-items-center bg-[#000000] text-slate-300" role="status">Checking your session</div>
 
-  if (signInRequired && !cloudConfigured) return <div className="min-h-screen grid place-items-center bg-[#08070d] text-slate-100 p-6">
+  if (signInRequired && !cloudConfigured) return <div className="min-h-screen grid place-items-center bg-[#000000] text-slate-100 p-6">
     <div className="max-w-md" role="alert"><h1 className="text-2xl mb-3">Sign-in is not available</h1><p className="text-slate-300">This deployment requires an account, but its sign-in service is not configured. Contact the administrator of this site.</p></div>
   </div>
 

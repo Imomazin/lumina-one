@@ -9,7 +9,7 @@ import { useOrganisation } from '../auth/OrganisationContext'
 import { useWorkspaceRecords } from '../auth/useWorkspaceRecords'
 
 const bucket = 'lumina-evidence'
-const field = 'w-full bg-[#10171b] border border-[#53686a] rounded-lg p-2.5 mt-2'
+const field = 'w-full bg-[#000000] border border-[#53686a] rounded-lg p-2.5 mt-2'
 const button = 'border border-[#53686a] rounded-lg px-4 py-2 disabled:opacity-40'
 const primary = 'bg-[#c9ded7] text-[#10171b] rounded-lg px-4 py-2 disabled:opacity-40'
 function safeURL(value: string) { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : '' } catch { return '' } }
@@ -99,25 +99,25 @@ export default function EnterpriseWorkspace() {
     }
   }
 
-  return <section className="min-h-full bg-[#10171b] text-[#eeeae2] p-6 md:p-10">
-    <header className="rounded-2xl border border-[#3a565a] bg-gradient-to-br from-[#213c3b] to-[#19272b] p-8">
+  return <section className="min-h-full bg-[#000000] text-[#eeeae2] p-6 md:p-10">
+    <header className="rounded-2xl border border-[#3a565a] bg-gradient-to-br from-[#1c1c1c] to-[#111111] p-8">
       <div className="flex justify-between flex-wrap gap-4"><div><p className="text-xs tracking-widest text-emerald-200">LUMINA ONE / PROJECT DOSSIERS</p><h1 className="text-4xl mt-3">Enterprise workspace</h1><p className="mt-3 text-slate-300">Keep project decisions, evidence and activity together.</p></div><div className="rounded-lg border border-[#59756d] bg-[#122322] px-4 py-3 h-fit text-sm flex items-center gap-2"><Cloud size={18}/>{cloud?(organisation?.name||'Private cloud workspace'):'Local demo workspace'}</div></div>
       {!cloud?<p className="mt-4 text-sm text-amber-200">Demo dossiers stay on this device. Do not enter confidential data. <Link to="/login" className="underline">Sign in to create private cloud dossiers.</Link></p>:<p className="mt-4 text-xs text-slate-300">{organisation?'Team dossiers and evidence are visible to members according to their role.':'Dossiers and evidence are private to your account.'} Existing demo records are not uploaded.</p>}
     </header>
     {error&&<p role="alert" className="text-rose-200 bg-rose-950/50 border border-rose-700 rounded-lg p-4 mt-4">{error}</p>}
     <div className="grid lg:grid-cols-[320px_1fr] gap-5 mt-6">
-      <aside className="bg-[#19272b] border border-[#33494b] rounded-xl p-5 self-start">
+      <aside className="bg-[#111111] border border-[#33494b] rounded-xl p-5 self-start">
         <div className="flex items-center justify-between"><h2 className="text-xl">Projects ({projects.length})</h2><button aria-label="Refresh dossiers" onClick={()=>void refresh()} className={button} disabled={loading||busy||fileBusy}><RefreshCw size={18}/></button></div>
         <input aria-label="Search projects" placeholder="Search projects" value={query} onChange={e=>setQuery(e.target.value)} className={field}/>
         {loading&&<p role="status" className="mt-3">Loading dossiers…</p>}
         {projects.filter(p=>(p.name+' '+p.organization).toLowerCase().includes(query.toLowerCase())).map(p=><button key={p.id} disabled={busy||fileBusy} onClick={()=>{setSelected(p.id);setFile(null)}} className={'block w-full text-left border border-[#53686a] rounded-lg p-3 mt-2 '+(selected===p.id?'bg-[#36564e]':'')}><span className="flex gap-2 items-center"><FolderOpen size={16}/>{p.name}</span><span className="block text-xs text-slate-300 mt-1">{p.organization} · {p.status}</span></button>)}
         <form className="mt-6" onSubmit={e=>{e.preventDefault();void create()}}><h3>Create project</h3><input aria-label="Project name" placeholder="Project name" required maxLength={200} value={name} onChange={e=>setName(e.target.value)} className={field}/><input aria-label="Organisation" placeholder="Organisation" required maxLength={200} value={org} onChange={e=>setOrg(e.target.value)} className={field}/><button disabled={disabled||!name.trim()||!org.trim()} className={primary+' mt-3'}>Create dossier</button></form>
       </aside>
-      <main className="bg-[#19272b] border border-[#33494b] rounded-xl p-5">
+      <main className="bg-[#111111] border border-[#33494b] rounded-xl p-5">
       {project?<><div className="flex flex-wrap gap-4 justify-between"><div><h2 className="text-2xl">{project.name}</h2><p className="text-slate-300">{project.organization}</p></div><button className={button+' flex items-center gap-2 h-fit'} onClick={()=>download(new Blob([JSON.stringify({version:1,project},null,2)],{type:'application/json'}),'lumina-dossier.json')}><Download size={16}/>Export dossier</button></div>
       <p className="text-xs mt-2">Scenario ID: {project.scenarioId||'Unassigned'}</p><button className={button+' mt-2'} disabled={disabled||!linkedId} onClick={()=>void change({scenarioId:linkedId},'Associated active scenario')}>Associate active scenario</button>{cloud&&!linkedId&&<Link className="text-xs text-emerald-200 underline ml-2" to="/app/collaboration?tab=scenarios">Load a cloud scenario</Link>}
       {governed&&<p>Manage this record in its pillar workspace to preserve approvals and review history.</p>}
-      <label className="block mt-4">Status <select disabled={disabled} value={project.status} onChange={e=>void change({status:e.target.value as Project['status']},'Status changed to '+e.target.value)} className="bg-[#10171b] border rounded p-2 ml-2">{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
+      <label className="block mt-4">Status <select disabled={disabled} value={project.status} onChange={e=>void change({status:e.target.value as Project['status']},'Status changed to '+e.target.value)} className="bg-[#000000] border rounded p-2 ml-2">{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
       <h3 className="text-xl mt-8">Evidence register ({project.evidence.length})</h3>
       {!project.evidence.length&&<p className="text-sm text-slate-300 mt-2">Add your first source or supporting document.</p>}
       {project.evidence.map(e=><article key={e.id} className="border-b border-[#35484b] py-4"><p className="flex items-center gap-2"><FileText size={17}/>{e.title}</p>{safeURL(e.url)&&<a href={safeURL(e.url)} target="_blank" rel="noopener noreferrer" className="text-emerald-300 break-all">{e.url}</a>}<p className="whitespace-pre-wrap text-slate-300">{e.notes}</p><div className="flex gap-3 mt-2">{cloud&&e.filePath&&<button className={button+' text-xs'} disabled={!ready||busy||fileBusy} onClick={()=>void getFile(e)}>Download file</button>}<button className={button+' text-xs'} disabled={disabled} onClick={()=>void remove(e)}>Remove evidence</button></div></article>)}
