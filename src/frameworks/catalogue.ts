@@ -1,6 +1,6 @@
 export type Pillar='strategy'|'risk'|'finance'
 export interface Framework{ id:string;pillar:Pillar;name:string;category:string;source:string;question:string;fields:string[];output:string;url?:string;studio?:string;studioLabel?:string;use?:string;limits?:string;related?:string[] }
-export const pillars:{id:Pillar;letter:string;name:string;description:string;color:string;studio:string}[]=[{id:'strategy',letter:'S',name:'Strategy',description:'Competitive position, growth, business models and execution',color:'#a78bfa',studio:'/app/strategic-studio'},{id:'risk',letter:'R',name:'Risk',description:'Governance, exposure, controls, resilience and uncertainty',color:'#f17183',studio:'/app/risk-studio'},{id:'finance',letter:'F',name:'Finance',description:'Valuation, investment, liquidity and performance',color:'#e4be62',studio:'/app/financial-studio'}]
+export const pillars:{id:Pillar;letter:string;name:string;description:string;color:string;studio:string}[]=[{id:'strategy',letter:'S',name:'Strategy',description:'Competitive position, growth, business models and execution',color:'var(--l1-strategy-accent)',studio:'/app/strategic-studio'},{id:'risk',letter:'R',name:'Risk',description:'Governance, exposure, controls, resilience and uncertainty',color:'var(--l1-risk-accent)',studio:'/app/risk-studio'},{id:'finance',letter:'F',name:'Finance',description:'Valuation, investment, liquidity and performance',color:'var(--l1-finance-accent)',studio:'/app/financial-studio'}]
 export const frameworks:Framework[]=[
   {
     "id": "s-pestle-analysis",

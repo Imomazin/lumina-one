@@ -24,7 +24,7 @@ function Num({ label, value, onCommit, min, max, className = '' }: { label: stri
 }
 
 // ---------------- BCG ----------------
-const cellColour: Record<string, string> = { Star: '#f1c57b', 'Question mark': '#a78bfa', 'Cash cow': '#65cdbe', Dog: '#94a3b8' }
+const cellColour: Record<string, string> = { Star: '#f1c57b', 'Question mark': 'var(--l1-strategy-accent)', 'Cash cow': '#65cdbe', Dog: '#94a3b8' }
 function BcgWorkspace({ w, set }: { w: Bcg; set: (w: Bcg) => void }) {
   const s = summariseBcg(w)
   const maxRev = Math.max(1e-9, ...w.units.map(u => u.revenue))
@@ -102,9 +102,9 @@ function ScorecardWorkspace({ w, set }: { w: Scorecard; set: (w: Scorecard) => v
   return <div className="space-y-3">
     <div className="flex flex-wrap gap-2">{perspectives.map(p => <button key={p} className={btn} disabled={w.objectives.length >= 30} onClick={() => addObjective(p)}>Add {p.toLowerCase()} objective</button>)}</div>
     <svg viewBox="0 0 600 340" className="w-full max-w-3xl" role="img" aria-label={'Strategy map. ' + w.links.map(l => `${w.objectives.find(o => o.id === l.from)?.title} leads to ${w.objectives.find(o => o.id === l.to)?.title}`).join('; ')}>
-      <defs><marker id="bsc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a78bfa" /></marker></defs>
+      <defs><marker id="bsc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--l1-strategy-accent)" /></marker></defs>
       {perspectives.map((p, row) => <g key={p}><rect x="0" y={10 + row * 80} width="600" height="70" fill={row % 2 ? '#ffffff05' : 'none'} /><text x="8" y={45 + row * 80} fill="#bbb1ca" fontSize="11">{p}</text></g>)}
-      {w.links.map((l, k) => { const a = pos.get(l.from), b = pos.get(l.to); return a && b ? <line key={k} x1={a.x} y1={a.y - 14} x2={b.x} y2={b.y + 16} stroke="#a78bfa" markerEnd="url(#bsc-arrow)" /> : null })}
+      {w.links.map((l, k) => { const a = pos.get(l.from), b = pos.get(l.to); return a && b ? <line key={k} x1={a.x} y1={a.y - 14} x2={b.x} y2={b.y + 16} stroke="var(--l1-strategy-accent)" markerEnd="url(#bsc-arrow)" /> : null })}
       {w.objectives.map(o => { const p = pos.get(o.id)!; const ms = w.measures.filter(m => m.objectiveId === o.id).map(progress).filter((x): x is number => x !== null); const avg = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null
         return <g key={o.id} onClick={() => setSel(o.id)} style={{ cursor: 'pointer' }}><rect x={p.x - 62} y={p.y - 14} width="124" height="30" rx="6" fill={o.id === sel ? '#2a2140' : '#1a1424'} stroke={avg === null ? '#30283e' : avg >= 1 ? '#65cdbe' : '#f1c57b'} /><text x={p.x} y={p.y + 5} textAnchor="middle" fill="#f4effb" fontSize="10">{o.title.length > 22 ? o.title.slice(0, 21) + '…' : o.title}</text></g> })}
     </svg>

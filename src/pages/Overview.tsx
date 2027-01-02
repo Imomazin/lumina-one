@@ -48,11 +48,11 @@ export default function Overview() {
   const fs = f?.statements ?? null
 
   const engines = [
-    { name: 'Lumina S', label: 'Strategy intelligence', icon: TrendingUp, color: '#a78bfa', route: '/app/strategic-studio', cube: 'strategy' as const, version: sv,
+    { name: 'Lumina S', label: 'Strategy intelligence', icon: TrendingUp, color: 'var(--l1-strategy-accent)', route: '/app/strategic-studio', cube: 'strategy' as const, version: sv,
       value: !s ? 'Not assessed' : s.portfolio ? (s.portfolio.chosen.length ? s.portfolio.chosen.join(', ') : 'No option fits the limit') : (s.leader ?? 'No opportunities'), detail: !s ? '' : s.portfolio ? `Recommended portfolio · ${s.portfolio.resources} of ${s.portfolio.resourceLimit} ${s.portfolio.resourceUnit} · policy ${s.portfolio.policy}` : `Leading option at ${s.marketWeight}% market weight` },
-    { name: 'Lumina R', label: 'Risk intelligence', icon: Shield, color: '#fb7185', route: '/app/risk-studio', cube: 'risk' as const, version: rv,
+    { name: 'Lumina R', label: 'Risk intelligence', icon: Shield, color: 'var(--l1-risk-accent)', route: '/app/risk-studio', cube: 'risk' as const, version: rv,
       value: r ? (r.register.open ? `${r.register.aboveAppetite} of ${r.register.open} risks above appetite` : `Residual ${r.residual} / 25`) : 'Not assessed', detail: r ? (r.register.open ? `${r.register.assuredControls} of ${r.register.controls} controls assured · ${r.register.overdueReviews} reviews overdue` : (r.withinAppetite ? 'Within' : 'Above') + ` appetite limit of ${r.limit}`) : '' },
-    { name: 'Lumina F', label: 'Financial intelligence', icon: DollarSign, color: '#e4be62', route: '/app/financial-studio', cube: 'finance' as const, version: fv,
+    { name: 'Lumina F', label: 'Financial intelligence', icon: DollarSign, color: 'var(--l1-finance-accent)', route: '/app/financial-studio', cube: 'finance' as const, version: fv,
       value: !f ? 'Not modelled' : fs && !f.dcfUsed ? 'Equity value ' + amount(fs.equityValue, fs.currency) : 'NPV ' + money(f.result.npv), detail: !f ? '' : fs && !f.dcfUsed ? `${fs.scenario} case · ${fs.balances && fs.reconciles ? 'statements balance' : 'statements do not balance'}${fs.shortfallYears.length ? ' · cash shortfall ' + fs.shortfallYears.join(', ') : ''}` : `Discount rate ${f.inputs.discountRate}% · terminal growth ${f.inputs.terminalGrowth}%` },
   ]
 
@@ -77,9 +77,9 @@ export default function Overview() {
       <button disabled={!sv && !rv && !fv} onClick={exportSnapshot} className="flex gap-2 items-center rounded-lg border border-slate-600 px-4 py-2 disabled:opacity-40"><Download size={16} /> Export snapshot</button>
     </div>
     {error && <p role="alert" className="text-sm text-rose-300">{error} <button className="underline" onClick={() => void refresh()}>Retry</button></p>}
-    <div className="grid md:grid-cols-3 gap-4">{engines.map(e => <article key={e.name} className="lo-overview-engine rounded-2xl border border-slate-700 bg-slate-900 p-5" style={{ '--engine-color': e.color } as CSSProperties}>
+    <div className="grid md:grid-cols-3 gap-4">{engines.map(e => <article key={e.name} data-pillar={e.cube} className="lo-overview-engine rounded-2xl border border-slate-700 bg-slate-900 p-5" style={{ '--engine-color': e.color } as CSSProperties}>
       <div className="lo-overview-engine-cube" aria-hidden="true"><ModuleCube color={e.cube} size={32} /></div>
-      <e.icon size={28} style={{ color: e.color }} />
+      <e.icon size={28} style={{ color: "var(--engine-color)" }} />
       <p className="text-xs uppercase tracking-widest mt-4" style={{ color: e.color }}>{e.name}</p>
       <h2 className="text-xl mt-2">{e.label}</h2>
       <p className="text-2xl mt-3 break-words lo-num">{e.value}</p>
@@ -131,7 +131,7 @@ export default function Overview() {
         {f ? <>
           <svg viewBox="0 0 500 200" className="w-full" role="img" aria-label={'Free cash flow by year: ' + flows.map(x => x.fcf.toFixed(1)).join(', ')}>
             <line x1="20" x2="490" y1="100" y2="100" stroke="#475569" />
-            {flows.map((x, j) => { const h = Math.abs(x.fcf) / maxFlow * 80, step = 450 / Math.max(5, flows.length), cx = 45 + step * (j + 0.5); return <g key={j}><rect x={cx - step * 0.28} y={x.fcf >= 0 ? 100 - h : 100} width={step * 0.56} height={h} fill={x.fcf >= 0 ? '#e4be62' : '#fb7185'} /><text x={cx} y="196" textAnchor="middle" fill="#cbd5e1" fontSize="12">{useStatements ? x.year : 'Y' + x.year}</text><text x={cx} y={x.fcf >= 0 ? 94 - h : 114 + h} textAnchor="middle" fill="#f8fafc" fontSize="11">{x.fcf.toFixed(1)}</text></g> })}
+            {flows.map((x, j) => { const h = Math.abs(x.fcf) / maxFlow * 80, step = 450 / Math.max(5, flows.length), cx = 45 + step * (j + 0.5); return <g key={j}><rect x={cx - step * 0.28} y={x.fcf >= 0 ? 100 - h : 100} width={step * 0.56} height={h} fill={x.fcf >= 0 ? 'var(--l1-finance-accent)' : 'var(--l1-risk-accent)'} /><text x={cx} y="196" textAnchor="middle" fill="#cbd5e1" fontSize="12">{useStatements ? x.year : 'Y' + x.year}</text><text x={cx} y={x.fcf >= 0 ? 94 - h : 114 + h} textAnchor="middle" fill="#f8fafc" fontSize="11">{x.fcf.toFixed(1)}</text></g> })}
           </svg>
           {useStatements ? <p className="text-sm text-slate-300 mt-2 lo-num">Unlevered free cash flow, {fs.scenario} case · enterprise value {amount(fs.enterpriseValue, fs.currency)} · equity value {amount(fs.equityValue, fs.currency)}</p> : <p className="text-sm text-slate-300 mt-2 lo-num">Years 1–5 NPV {money(f.result.explicitNpv)} · terminal PV {money(f.result.terminalPresentValue)} · total {money(f.result.npv)}</p>}
         </> : <p className="text-slate-400">No financial version saved for this scenario.</p>}

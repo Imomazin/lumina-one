@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { LuminaOneLogo } from '../components/LuminaOneLogo'
 
 export function ResearchShell({ children, participant = false }: { children: ReactNode; participant?: boolean }) {
@@ -10,13 +11,16 @@ export function ResearchShell({ children, participant = false }: { children: Rea
           <div className="flex items-center gap-3">
             <LuminaOneLogo size={28} />
             <span className="font-semibold text-gray-900 dark:text-white">Lumina One</span>
-            <span className="text-sm text-gray-500">{participant ? 'Decision task' : 'Research edition'}</span>
+            <span className="hidden sm:inline text-sm text-gray-500">{participant ? 'Decision task' : 'Research edition'}</span>
           </div>
+          <div className="flex items-center gap-3">
+          <ThemeToggle />
           {!participant && (
             <Link to="/research" className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
               Researcher console
             </Link>
           )}
+          </div>
         </div>
       </header>
       <div role="note" className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-sm">
