@@ -337,3 +337,10 @@ html, body, #root { background-color: var(--l1-canvas); }
 :root.dark .prism-signal { background:var(--l1-one-accent); }
 :root.dark .prism-tabs button[aria-pressed=true] { background:color-mix(in srgb,var(--tab-color) 20%,#000); border-color:var(--tab-color); }
 :root.dark .lumina-shell .lo-engine-switcher [aria-pressed=true] { background:#5c14cb!important; color:#fff!important; border-color:var(--l1-one-accent)!important; }
+
+/* The ONE label sits over a deep-violet visual in both appearances. */
+:root:not(.dark) .prism-core-label,
+:root:not(.dark) .prism-core-label span {
+  color:#fff; text-shadow:0 1px 4px #230351,0 0 9px #230351;
+}
+.lumina-prism .prism-diamond-wrap { filter:drop-shadow(0 0 11px color-mix(in srgb,var(--focus-color) 35%,transparent)); }
