@@ -109,7 +109,7 @@ Lighthouse 12 on the production build served locally, 2 January 2027:
 
 The demonstration computes its story in a Web Worker, which cut mobile blocking time from 540 ms to 30 ms. The remaining limit is the 515 KB main bundle every page loads; splitting public pages from the app is the next improvement. These are local results and must be repeated on the Vercel preview. Accessibility at 100 is an automated check, not a WCAG 2.2 AA audit; keyboard and screen reader testing is still to do.
 
-Not changed: `public/images` still holds photographs named after customers (for example `customer-techcorp-dashboard.jpg`). Only the unused `src/landing/LandingPage.tsx` refers to them, so the live site does not show them, but they are publicly served. Whether to keep them depends on the open decision about customer stories. Legal pages (privacy, terms) are not published; drafts need owner review first.
+The three images named after customers (`customer-financefirst-risk.jpg`, `customer-retailmax-forecast.jpg`, `customer-techcorp-dashboard.jpg`) were removed from `public/images` at the owner's request on 2 January 2027. They remain in git history. The unused `src/landing/LandingPage.tsx` now points at the neutral dashboard previews instead. Legal pages (privacy, terms) are not published; drafts need owner review first.
 
 ## Needs the owner
 

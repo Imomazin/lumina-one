@@ -321,9 +321,9 @@ export function LandingPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               { icon: Target, title: 'Scenario Planning', description: 'Model multiple futures', image: '/images/data-analysis.jpg' },
-              { icon: BarChart3, title: 'Live Dashboards', description: 'Real-time insights', image: '/images/customer-retailmax-forecast.jpg' },
-              { icon: Lock, title: 'Access Control', description: 'Role-based security', image: '/images/customer-techcorp-dashboard.jpg' },
-              { icon: FileText, title: 'Audit Trails', description: 'Full traceability', image: '/images/customer-financefirst-risk.jpg' },
+              { icon: BarChart3, title: 'Live Dashboards', description: 'Real-time insights', image: '/images/dashboard-strategy-preview.jpg' },
+              { icon: Lock, title: 'Access Control', description: 'Role-based security', image: '/images/dashboard-risk-preview.jpg' },
+              { icon: FileText, title: 'Audit Trails', description: 'Full traceability', image: '/images/dashboard-finance-preview.jpg' },
             ].map((feature, idx) => {
               const Icon = feature.icon
               return (
