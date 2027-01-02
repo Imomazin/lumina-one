@@ -184,16 +184,16 @@
 
 /* Pillar identity. Text accent and visual pigment are distinct for contrast. */
 :root {
-  --l1-one-accent:#593ba5;
-  --l1-strategy-accent:#103b8d; --l1-strategy-visual:#0a318e; --l1-strategy-wash:#e2ebfa;
-  --l1-risk-accent:#931029; --l1-risk-visual:#9f1028; --l1-risk-wash:#fbe2e7;
-  --l1-finance-accent:#7c5000; --l1-finance-visual:#b67b00; --l1-finance-wash:#fcebc1;
+  --l1-one-accent:#5821ad; --l1-one-visual:#6213c4;
+  --l1-strategy-accent:#0b3397; --l1-strategy-visual:#092ca7; --l1-strategy-wash:#e2ebfa;
+  --l1-risk-accent:#a0001b; --l1-risk-visual:#aa001b; --l1-risk-wash:#fbe2e7;
+  --l1-finance-accent:#795400; --l1-finance-visual:#ca9600; --l1-finance-wash:#fcebc1;
 }
 :root.dark {
-  --l1-one-accent:#b6a3fb;
-  --l1-strategy-accent:#478cf6; --l1-strategy-visual:#1745ac; --l1-strategy-wash:#102448;
-  --l1-risk-accent:#f8445c; --l1-risk-visual:#b80d2a; --l1-risk-wash:#3b121d;
-  --l1-finance-accent:#edb918; --l1-finance-visual:#c58b00; --l1-finance-wash:#3e2b08;
+  --l1-one-accent:#a76bff; --l1-one-visual:#6414d6;
+  --l1-strategy-accent:#438aff; --l1-strategy-visual:#0c36b7; --l1-strategy-wash:#102448;
+  --l1-risk-accent:#ff4055; --l1-risk-visual:#b40720; --l1-risk-wash:#3b121d;
+  --l1-finance-accent:#f1c400; --l1-finance-visual:#d49d00; --l1-finance-wash:#3e2b08;
 }
 .lp-strategy {--tone:var(--l1-strategy-accent);--wash:var(--l1-strategy-wash);}
 .lp-risk:is(.lp) {--tone:var(--l1-risk-accent);--wash:var(--l1-risk-wash);}
@@ -238,3 +238,109 @@
 :root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#2b3a40"]{fill:#dde5eb;}
 :root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#10171b"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#0b1215"]{fill:#f4f6f9;}
 :root:not(.dark) .lp-strategy svg :is(rect,circle,path,polygon)[fill="#10171b"],:root:not(.dark) .lp-strategy svg :is(rect,circle,path,polygon)[fill="#19272b"],:root:not(.dark) .lp-strategy svg :is(rect,circle,path,polygon)[fill="#1b262b"]{fill:#edf3fa;}
+
+
+/* Full-width, consistent page rails. Constrain prose, never the workbench. */
+:root {
+  --l1-page-gutter: clamp(16px, 2.7vw, 56px);
+  --l1-workspace-gutter: clamp(16px, 2vw, 40px);
+  --l1-canvas: #faf9fc;
+  --l1-panel: #fff;
+  --l1-elevated: #f5f4f8;
+}
+:root.dark {
+  --l1-canvas: #000000;
+  --l1-panel: #0c0c0c;
+  --l1-elevated: #171717;
+  --obs-bg: #000000;
+  --obs-panel: #0c0c0c;
+}
+html, body, #root { background-color: var(--l1-canvas); }
+.l1-page-gutter { padding-inline: var(--l1-page-gutter); }
+.l1-workspace-page {
+  width: 100%; max-width: none; min-width: 0;
+  padding-inline: var(--l1-workspace-gutter);
+}
+.l1-workspace-main { width:100%; min-width:0; }
+.l1-workspace-main > :is(section,div,article,main) { width:100%; min-width:0; max-width:none; }
+:is(.prism-header,.prism-hero,.prism-engines,.prism-decision,.prism-footer,
+    .lo-nav,.lo-hero-inner,.lo-engine-section,.lo-decision) {
+  width:100%; max-width:none; padding-inline: var(--l1-page-gutter);
+}
+:is(.prism-atlas,.lo-atlas) {
+  width:calc(100% - var(--l1-page-gutter) - var(--l1-page-gutter));
+  max-width:none; margin-inline:auto;
+}
+.prism-hero-content > p { max-width: 62ch; }
+.prism-engine-grid { gap:clamp(12px,1.5vw,28px); }
+.prism-engine { min-width:0; }
+.prism-stage { width:100%; max-width:none; min-width:0; }
+.prism-hero-content { min-width:0; }
+@media (min-width: 1400px) {
+  .prism-hero { grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); }
+  .prism-stage { min-height:clamp(550px,33vw,675px); }
+  .prism-perspective { height:clamp(375px,26vw,490px); }
+  .prism-diamond-wrap { top:50%; transform:translate(-50%,-50%) scale(1.17); }
+  .prism-cube-field { height:clamp(205px,14vw,280px); }
+  .prism-cube { transform:scale(1.15); }
+}
+@media (max-width:790px) {
+  .prism-engine { max-width:none; }
+  .prism-header { gap:9px; }
+}
+/* Pure-black dark canvas, with modest elevation and selective engine colour. */
+:root.dark :is(.lumina-prism,.lumina-observatory,.lumina-shell,.obs-page,
+    .lp,.lp-risk.lp,.lp-finance,.op-root,.fw-library,.lo-sidebar,.l-dock,
+    .lo-engine-switcher,.prism-header,.prism-hero,.prism-engines,.prism-decision,
+    .prism-footer,.prism-atlas,.lo-atlas,.lo-atlas-copy,.l1-workspace-main) {
+  background-color: #000000;
+}
+:root.dark .lumina-prism { --prism-bg:#000000; --prism-white:#f7f5fc; --prism-violet:var(--l1-one-accent); }
+:root.dark .lumina-shell { --l1-ink:#000000; }
+:root.dark .lumina-shell .lo-sidebar { background:#000000; }
+:root.dark .lp { --surface:#0c0c0c; }
+:root.dark .fw-library { --fw-bg:#000000; --fw-surface:#0c0c0c; }
+:root.dark .prism-hero::before { background:none; }
+:root.dark .prism-stage { background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--l1-one-visual) 14%,#000) 0%,#000 73%); box-shadow:none; }
+:root.dark .prism-stage-detail { background:#080808; }
+:root.dark .prism-stage-floor { opacity:.55; }
+:root.dark .prism-engine[data-pillar] {
+  background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--pillar-visual) 13%,#000),#050505 72%);
+  border-color:color-mix(in srgb,var(--pillar-visual) 72%,#000);
+}
+:root.dark .lo-overview-engine[data-pillar] {
+  background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--pillar-visual) 16%,#000),#080808 65%)!important;
+}
+:root.dark .prism-hero h1 span { color:var(--l1-one-accent);background:none;-webkit-text-fill-color:currentColor; }
+:root.dark .lumina-shell > div > header { background:#000000; }
+:root.dark .lumina-login { background:#000000; }
+:root.dark .lumina-login > header { background:#000000; }
+:root.dark .lumina-login .login-card { background:#0c0c0c; }
+:root.dark .lumina-shell :is([class~="bg-[#0b0912]"],[class~="bg-[#08111e]"],[class~="bg-[#10171b]"],[class~="bg-[#09070e]"],[class~="bg-[#0b1215]"],[class~="bg-[#110e19]"]) { background-color:#000000; }
+:root.dark .lumina-shell :is([class~="bg-[#19272b]"],[class~="bg-[#101c2c]"],[class~="bg-[#101923]"],[class~="bg-[#1a2634]"],[class~="bg-[#1b262b]"]) { background-color:#0c0c0c; }
+:root.dark .lumina-shell :is([class~="bg-[#26343a]"],[class~="bg-[#25354a]"]) { background-color:#171717; }
+:root.dark {
+  --color-slate-950: #000000; --color-slate-900: #080808; --color-slate-800: #121212; --color-slate-700: #282828;
+  --color-gray-950: #000000; --color-gray-900: #080808; --color-gray-800: #121212; --color-gray-700: #282828;
+  --color-zinc-950: #000000; --color-zinc-900: #080808; --color-zinc-800: #121212; --color-zinc-700: #282828;
+  --color-lumina-ink: #000000; --color-lumina-panel: #0c0c0c;
+}
+
+/* ONE is a saturated violet, not a pale lavender. Accent colours keep contrast. */
+:root.dark { --obs-accent:var(--l1-one-accent); --obs-blue:var(--l1-one-accent); }
+:root.dark .lumina-shell { --l1-sage:var(--l1-one-accent); }
+:root.dark :is(.prism-button,.lo-button,.lumina-shell .obs-primary) {
+  background:#5c14cb; color:#fff!important; border-color:var(--l1-one-accent);
+}
+:root.dark :is(.prism-button,.lo-button,.lumina-shell .obs-primary):hover { background:#7028e2; }
+:root.dark :is(.prism-overline,.lumina-shell .obs-eyebrow,.lo-kicker) { color:var(--l1-one-accent); }
+:root.dark .prism-signal { background:var(--l1-one-accent); }
+:root.dark .prism-tabs button[aria-pressed=true] { background:color-mix(in srgb,var(--tab-color) 20%,#000); border-color:var(--tab-color); }
+:root.dark .lumina-shell .lo-engine-switcher [aria-pressed=true] { background:#5c14cb!important; color:#fff!important; border-color:var(--l1-one-accent)!important; }
+
+/* The ONE label sits over a deep-violet visual in both appearances. */
+:root:not(.dark) .prism-core-label,
+:root:not(.dark) .prism-core-label span {
+  color:#fff; text-shadow:0 1px 4px #230351,0 0 9px #230351;
+}
+.lumina-prism .prism-diamond-wrap { filter:drop-shadow(0 0 11px color-mix(in srgb,var(--focus-color) 35%,transparent)); }

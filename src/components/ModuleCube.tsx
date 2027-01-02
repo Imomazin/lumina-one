@@ -11,9 +11,9 @@ export function ModuleCube({ color, size = 200, className = '', href }: ModuleCu
   const pigment = `var(--l1-${color}-visual)`
   const outline = `var(--l1-${color}-accent)`
   const colors = {
-    main: `color-mix(in srgb, ${pigment} 52%, transparent)`,
-    light: `color-mix(in srgb, color-mix(in srgb, ${pigment} 94%, #ffffff) 68%, transparent)`,
-    dark: `color-mix(in srgb, color-mix(in srgb, ${pigment} 76%, #050b18) 68%, transparent)`,
+    main: `color-mix(in srgb, ${pigment} 70%, transparent)`,
+    light: `color-mix(in srgb, color-mix(in srgb, ${pigment} 97%, #ffffff) 84%, transparent)`,
+    dark: `color-mix(in srgb, color-mix(in srgb, ${pigment} 78%, #000000) 85%, transparent)`,
     border: outline
   }
   const cubeSize = size
@@ -38,7 +38,7 @@ export function ModuleCube({ color, size = 200, className = '', href }: ModuleCu
             background: `linear-gradient(135deg, ${colors.light} 0%, ${colors.main} 100%)`,
             transform: `translateZ(${cubeSize / 2}px)`,
             border: `1.5px solid ${colors.border}`,
-            boxShadow: `inset 0 0 80px rgba(255, 255, 255, 0.08)`,
+            boxShadow: `inset 0 0 80px rgba(255, 255, 255, 0.035)`,
           }}
         />
 
@@ -90,7 +90,7 @@ export function ModuleCube({ color, size = 200, className = '', href }: ModuleCu
             background: `linear-gradient(to right, ${colors.light} 0%, ${colors.main} 100%)`,
             transform: `rotateX(90deg) translateZ(${cubeSize / 2}px)`,
             border: `1.5px solid ${colors.border}`,
-            boxShadow: `inset 0 0 80px rgba(255, 255, 255, 0.10)`,
+            boxShadow: `inset 0 0 80px rgba(255, 255, 255, 0.04)`,
           }}
         />
 
