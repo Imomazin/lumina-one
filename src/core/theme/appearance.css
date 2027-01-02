@@ -185,15 +185,15 @@
 /* Pillar identity. Text accent and visual pigment are distinct for contrast. */
 :root {
   --l1-one-accent:#593ba5;
-  --l1-strategy-accent:#0755bd; --l1-strategy-visual:#1262df; --l1-strategy-wash:#e7f1ff;
-  --l1-risk-accent:#b51d35; --l1-risk-visual:#dc1737; --l1-risk-wash:#ffe9ee;
-  --l1-finance-accent:#956000; --l1-finance-visual:#dc9e00; --l1-finance-wash:#fff2cc;
+  --l1-strategy-accent:#103b8d; --l1-strategy-visual:#0a318e; --l1-strategy-wash:#e2ebfa;
+  --l1-risk-accent:#931029; --l1-risk-visual:#9f1028; --l1-risk-wash:#fbe2e7;
+  --l1-finance-accent:#7c5000; --l1-finance-visual:#b67b00; --l1-finance-wash:#fcebc1;
 }
 :root.dark {
   --l1-one-accent:#b6a3fb;
-  --l1-strategy-accent:#539bff; --l1-strategy-visual:#287bff; --l1-strategy-wash:#102b55;
-  --l1-risk-accent:#ff5269; --l1-risk-visual:#f32646; --l1-risk-wash:#451420;
-  --l1-finance-accent:#ffc61a; --l1-finance-visual:#ffb800; --l1-finance-wash:#47320c;
+  --l1-strategy-accent:#478cf6; --l1-strategy-visual:#1745ac; --l1-strategy-wash:#102448;
+  --l1-risk-accent:#f8445c; --l1-risk-visual:#b80d2a; --l1-risk-wash:#3b121d;
+  --l1-finance-accent:#edb918; --l1-finance-visual:#c58b00; --l1-finance-wash:#3e2b08;
 }
 .lp-strategy {--tone:var(--l1-strategy-accent);--wash:var(--l1-strategy-wash);}
 .lp-risk:is(.lp) {--tone:var(--l1-risk-accent);--wash:var(--l1-risk-wash);}
@@ -206,7 +206,14 @@
 .fw-pillar-nav a[data-pillar] {--pillar-color:var(--pillar-accent)!important;}
 .op-root[data-pillar] {--op-accent:var(--pillar-accent);}
 :root:not(.dark) .op-root[data-pillar] {--op-accent:var(--pillar-accent);}
-.lp .prism-art > svg, .fw-hero .prism-art > svg {color:var(--tone,var(--pillar-visual));filter:drop-shadow(0 0 6px color-mix(in srgb,currentColor 40%,transparent));}
+.lp-strategy {--pillar-visual:var(--l1-strategy-visual);}
+.lp-risk {--pillar-visual:var(--l1-risk-visual);}
+.lp-finance {--pillar-visual:var(--l1-finance-visual);}
+.lp .prism-art > svg, .fw-hero .prism-art > svg {
+  color:var(--pillar-visual,var(--tone));
+  stroke:var(--tone,var(--pillar-accent));
+  filter:drop-shadow(0 0 5px color-mix(in srgb,currentColor 38%,transparent));
+}
 :root:not(.dark) .lp-head>div:first-child {text-shadow:none;}
 :root:not(.dark) .lp .fix-board {background:#fff;color:#222431;}
 .lp .fix-board h2 {color:var(--tone);}
