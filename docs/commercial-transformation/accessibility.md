@@ -4,7 +4,7 @@ Audit of 2 January 2027 against WCAG 2.2 level AA, on the production build serve
 
 ## Method
 
-`npm run audit:a11y -- <baseUrl> <outFile>` (`scripts/audit/a11y.cjs`) runs on 24 routes covering the public site, the demonstration, sign-in, the research edition and the main app pages. For each route it:
+`npm run audit:a11y -- <baseUrl> <outFile>` (`scripts/audit/a11y.cjs`) runs on 24 routes. Because `/app` requires sign-in, audit a build made with `VITE_LUMINA_ALLOW_GUESTS=true`; the audit covering the public site, the demonstration, sign-in, the research edition and the main app pages. For each route it:
 
 - runs axe-core 4.14.1 with the WCAG 2.0, 2.1 and 2.2 A and AA rules at 1440 pixels in light and dark appearance and at 390 pixels on a touch profile, after entrance animations settle;
 - tabs through the first 40 stops and checks that each focused element changes appearance and is not covered by other content;

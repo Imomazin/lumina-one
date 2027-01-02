@@ -18,7 +18,8 @@ Completion of the welcome flow is stored in the account's Supabase user metadata
 
 - A sign-in link always returns to `/app/enterprise-workspace`, the redirect already in use, so no Supabase allowlist change is needed. If Supabase falls back to the site URL, the home page passes the tokens to the app instead of dropping them.
 - Without Supabase configuration the client points at a reserved `.invalid` host and reads no session from the URL or storage. Before this change it pointed at `placeholder.supabase.co`, and a crafted link made the browser call that host.
-- `VITE_LUMINA_REQUIRE_SIGN_IN=true` makes `/app` require an account. If that is set and Supabase is not configured, the app refuses entry with an explanation. It never falls back to guest access.
+- `/app` requires an account. The owner chose this on 2 January 2027. A deployment can opt out with `VITE_LUMINA_ALLOW_GUESTS=true`, meant for local development and audits only. If sign-in is required and Supabase is not configured, the app refuses entry with an explanation; it never falls back to guest access. `VITE_LUMINA_REQUIRE_SIGN_IN=true` forces the requirement even where guests are allowed.
+- Guest records already saved in a browser stay in that browser's storage and are not deleted, but they are no longer reachable through `/app`. They are not moved into any account.
 - Joining checks the code, expiry, single use and that the invitation email matches the confirmed account email in the database; the page only explains refusals.
 
 ## Verified
@@ -30,7 +31,6 @@ Not verified: a real email link round trip, organisation creation and invitation
 
 ## Owner decisions
 
-- Whether guests may keep using `/app` with browser-only records, or `VITE_LUMINA_REQUIRE_SIGN_IN=true` should be set on production.
 - Whether anyone may create an account, or sign-up should be limited to invited addresses (a Supabase project setting).
 - Single sign-on (SAML or OIDC) for enterprise customers. Not built; it depends on the Supabase plan and the SSO policy already listed as an open question.
 - Invitation email delivery. Codes and links are shown to the inviter to send; Lumina does not email them, because that needs an email provider and sender domain.

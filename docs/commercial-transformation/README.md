@@ -23,7 +23,7 @@ Run in this session before any change: `npm ci`, type-check, lint (0 errors, 0 w
 
 ## Surface inventory
 
-`scripts/audit/crawl.cjs` starts from the declared routes, follows every same-origin link, and records controls, charts, tables, images, console errors, missing labels and overflow at 1440, 834 and 390 pixels wide. The result for the current branch is in `surface-inventory.csv`.
+`scripts/audit/crawl.cjs` (run it against a build made with `VITE_LUMINA_ALLOW_GUESTS=true`, since `/app` requires sign-in) starts from the declared routes, follows every same-origin link, and records controls, charts, tables, images, console errors, missing labels and overflow at 1440, 834 and 390 pixels wide. The result for the current branch is in `surface-inventory.csv`.
 
 Current totals across 50 routes: 870 buttons, 486 inputs, 34 charts and 12 tables. About half the routes were found only by following links, mainly the subpages of the three studios and the framework libraries.
 
