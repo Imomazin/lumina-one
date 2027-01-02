@@ -46,17 +46,38 @@ describe('command centre', () => {
     const items = attention({ strategy: null, risk, finance: null }, [], 'sc', '2027-01-02')
     expect(summary(items, [], { strategy: null, risk, finance: null })).toBe('1 matter exceeds a recorded limit, deadline or budget; 1 further item to watch. Lumina S and Lumina F have no saved version, so their findings are not included.')
   })
-  it('links an option to an investment only by matching name and states every missing link', () => {
+  it('without recorded links, matches investments by name only and says risks are unlinked', () => {
     const m = dependencyMap(all)
     expect(m.options.map(o => o.name)).toEqual(['Expand north', 'Digital channel'])
-    expect(m.options[0].project).toEqual({ name: 'expand north ', npv: 1.2, outlay: 4, chosen: true })
+    expect(m.options[0]).toMatchObject({ project: { name: 'expand north', npv: 1.2, outlay: 4, chosen: true }, projectBasis: 'name', risks: [] })
     expect(m.options[1].project).toBeNull()
     expect(m.value).toEqual({ label: 'Enterprise value', amount: 42 })
-    expect(m.gaps).toContain('Risks are not linked to individual options in the data model. They are shown against the scenario as a whole.')
+    expect(m.unlinkedRisks.map(r => r.ref)).toEqual(['R1'])
+    expect(m.gaps).toContain('No risks are linked to the chosen options. Record links to show which exposures each option carries.')
     const empty = dependencyMap({ strategy: null, risk: null, finance: null })
     expect(empty.options).toEqual([])
     expect(empty.cash).toBeNull()
     expect(empty.gaps).toEqual(expect.arrayContaining(['No strategic option portfolio saved in Lumina S.', 'No risk version saved in Lumina R.', 'No financial version saved in Lumina F.']))
+  })
+  it('uses recorded links over name matches and reports links that no longer match the saved versions', () => {
+    const at = '2027-01-02T10:00:00.000Z'
+    const links = [
+      { option: 'Digital channel', risks: ['R1', 'R9'], project: 'expand north ', note: 'Shares the northern depot', by: 'cfo@example.test', at },
+      { option: 'Expand north', risks: [], project: 'Old project', note: '', by: 'cfo@example.test', at },
+      { option: 'Dropped option', risks: ['R1'], project: null, note: '', by: 'cfo@example.test', at },
+    ]
+    const m = dependencyMap(all, links)
+    const digital = m.options.find(o => o.name === 'Digital channel')!
+    expect(digital.risks.map(r => r.ref)).toEqual(['R1'])
+    expect(digital).toMatchObject({ projectBasis: 'recorded', project: { name: 'expand north' } })
+    expect(m.options[0]).toMatchObject({ project: null, projectBasis: null })
+    expect(m.unlinkedRisks).toEqual([])
+    expect(m.gaps).toEqual(expect.arrayContaining([
+      'The link for Digital channel names risk R9, which is not open in the saved Lumina R register.',
+      'The link for Expand north names investment “Old project”, which is not in the saved Lumina F appraisal.',
+      'A link was recorded for Dropped option, which is not a chosen option in the saved Lumina S version.',
+      '1 chosen option has no linked risks.',
+    ]))
   })
   it('gives the age, state and evidence checks of each version', () => {
     const f = freshness({ strategy, risk, finance: null }, '2027-01-11T00:00:00Z')

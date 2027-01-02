@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest'
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, within, waitFor } from '@testing-library/react'
+import type { DecisionLink } from '../core/decisionLinks'
+import type { DependencyMap } from '../core/commandCentre'
 import { MemoryRouter } from 'react-router-dom'
 import { Brief, Dependencies, Evidence, Outcomes } from './CommandCentre'
 import { useAssistant } from '../assistant/store'
@@ -34,5 +36,29 @@ describe('command centre sections', () => {
     expect(screen.getAllByRole('link', { name: 'Save a version' })).toHaveLength(3)
     expect(screen.getByText('No corrective actions recorded for this scenario.')).toBeTruthy()
     expect(document.body.textContent).not.toMatch(/NaN|undefined/)
+  })
+  const map: DependencyMap = {
+    options: [{ name: 'Expand north', resources: 5, horizon: 'Core', project: null, projectBasis: null, risks: [], link: null }],
+    resourceUnit: 'FTE', resourceLimit: 10, unlinkedRisks: [{ ref: 'R1', title: 'Supplier failure', residual: 16, limit: 9, aboveAppetite: true }], linksRecorded: false,
+    choices: { risks: [{ ref: 'R1', title: 'Supplier failure', residual: 16, limit: 9, aboveAppetite: true }, { ref: 'R2', title: 'Skills shortage', residual: 6, limit: 9, aboveAppetite: false }], projects: ['Northern depot'] },
+    cash: null, currency: '', value: null, gaps: [],
+  }
+  it('records links for an option through the editor', async () => {
+    const saved: DecisionLink[] = []
+    wrap(<Dependencies map={map} edit={{ canEdit: true, actor: 'analyst@example.test', busy: false, onSave: l => { saved.push(l); return Promise.resolve(true) }, onRemove: () => Promise.resolve(true) }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Record links for Expand north' }))
+    const form = screen.getByRole('form', { name: 'Links for Expand north' })
+    fireEvent.click(within(form).getByRole('button', { name: 'Save links' }))
+    expect(within(form).getByRole('alert').textContent).toMatch(/at least one risk or an investment/)
+    fireEvent.click(within(form).getByRole('checkbox', { name: /R2 · Skills shortage/ }))
+    fireEvent.change(within(form).getByRole('combobox', { name: 'Investment that funds it' }), { target: { value: 'Northern depot' } })
+    fireEvent.change(within(form).getByRole('textbox', { name: /Basis for the link/ }), { target: { value: 'Depot staffing' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Save links' }))
+    await waitFor(() => expect(screen.queryByRole('form')).toBeNull())
+    expect(saved).toEqual([expect.objectContaining({ option: 'Expand north', risks: ['R2'], project: 'Northern depot', note: 'Depot staffing', by: 'analyst@example.test' })])
+  })
+  it('offers no editing to a viewer', () => {
+    wrap(<Dependencies map={map} edit={{ canEdit: false, actor: 'viewer@example.test', busy: false, onSave: () => Promise.resolve(true), onRemove: () => Promise.resolve(true) }} />)
+    expect(screen.queryByRole('button', { name: /Record links/ })).toBeNull()
   })
 })

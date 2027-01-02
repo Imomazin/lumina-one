@@ -67,7 +67,9 @@ export interface RiskOutput {
   withinAppetite: boolean
   controls: { total: number; verified: number; failed: number; unowned: number }
   /** Enterprise register held in the same version. Review dates are judged against `asOf`. */
-  register: RegisterSummary & { asOf: string; aboveAppetiteRisks: { ref: string; title: string; residual: number; limit: number; owner: string }[] }
+  register: RegisterSummary & { asOf: string; aboveAppetiteRisks: { ref: string; title: string; residual: number; limit: number; owner: string }[]
+    /** Every risk not closed, highest residual first. Derived when the version is read, so older versions have it too. */
+    liveRisks?: { ref: string; title: string; residual: number; limit: number; aboveAppetite: boolean }[] }
   /** Bowtie analyses in the same version, judged against `register.asOf`. Absent in versions saved before bowties existed. */
   bowties?: (BowtieSummary & { windowMonths: number })[]
   /** Loss simulation re-run from the saved settings and seed; null when no scenarios. Absent in older versions. */
@@ -142,6 +144,9 @@ export function deriveOutput(pillar: Pillar, values: Record<string, unknown>, as
         aboveAppetiteRisks: register.risks.filter(r => aboveAppetite(register, r))
           .sort((a, b) => score(b.residual) - score(a.residual) || a.ref.localeCompare(b.ref))
           .map(r => ({ ref: r.ref, title: r.title, residual: score(r.residual), limit: limitFor(register, r.category), owner: r.owner })),
+        liveRisks: register.risks.filter(r => r.status !== 'Closed')
+          .sort((a, b) => score(b.residual) - score(a.residual) || a.ref.localeCompare(b.ref))
+          .map(r => ({ ref: r.ref, title: r.title, residual: score(r.residual), limit: limitFor(register, r.category), aboveAppetite: aboveAppetite(register, r) })),
       },
     }
   }

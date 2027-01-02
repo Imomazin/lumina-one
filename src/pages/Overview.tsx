@@ -2,6 +2,8 @@ import {releaseReview} from '../core/releaseReview'
 import { attention, approvals, outcomes, freshness, dependencyMap, summary } from '../core/commandCentre'
 import { Brief, Approvals, Outcomes, Dependencies, Priorities, Evidence } from './CommandCentre'
 import { useOrganisation } from '../auth/OrganisationContextData'
+import { useAuth } from '../auth/AuthContextData'
+import { readLinks, saveLink, removeLink } from '../core/decisionLinks'
 import { scaleLabel } from '../core/calc/ledger'
 import Portfolio from './Portfolio'
 import { useState } from 'react'
@@ -37,7 +39,8 @@ export default function Overview() {
   const scenarios = useStrategyStore(s => s.scenarios)
   const select = useStrategyStore(s => s.setActiveScenario)
   const activity = useStrategyStore(s => s.activityLog)
-  const { records, ready, error, refresh } = useWorkspaceRecords(dossierAdapter)
+  const { records, ready, error, refresh, save, busy, canWrite } = useWorkspaceRecords(dossierAdapter)
+  const { user } = useAuth()
   const [query, setQuery] = useState('')
   const { organisation } = useOrganisation()
   const [today] = useState(() => new Date().toISOString())
@@ -53,6 +56,13 @@ export default function Overview() {
   const versions = { strategy: sv, risk: rv, finance: fv }
   const items = ready ? attention(versions, records, scenarioId, today.slice(0, 10)) : []
   const pending = ready ? approvals(records, scenarioId) : []
+  const linked = readLinks(records, scenarioId)
+  const actor = user?.email || 'Guest on this device'
+  const linkEditing = {
+    canEdit: canWrite && !linked.invalid && !!scenarioId, actor, busy,
+    onSave: (l: Parameters<typeof saveLink>[2]) => save(saveLink(linked.record, linked.links, l, scenarioId, organisation?.name ?? 'Private workspace')),
+    onRemove: (option: string) => linked.record ? save(removeLink(linked.record, linked.links, option, actor, new Date().toISOString())) : Promise.resolve(false),
+  }
 
   const engines = [
     { name: 'Lumina S', label: 'Strategy intelligence', icon: TrendingUp, color: '#a78bfa', route: '/app/strategic-studio', cube: 'strategy' as const, version: sv,
@@ -100,7 +110,8 @@ export default function Overview() {
 
     {ready && !error && <>
       <div className="grid xl:grid-cols-2 gap-5"><Approvals items={pending} /><Outcomes items={outcomes(records, scenarioId)} /></div>
-      <Dependencies map={dependencyMap(versions)} />
+      {linked.invalid && <p role="alert" className="text-sm text-rose-300">The decision links for this scenario could not be read, so they are not shown and cannot be edited here.</p>}
+      <Dependencies map={dependencyMap(versions, linked.links)} edit={linkEditing} />
       <Priorities scenario={scenario} strategy={s ?? null} />
       <Evidence rows={freshness(versions, today)} />
     </>}

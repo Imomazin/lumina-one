@@ -6,6 +6,7 @@
 import type { Project } from '../pages/EnterpriseWorkspaceData'
 import { pillarVersions, type Pillar, type PillarVersion } from './pillarOutputs'
 import { queue, suggestions } from './corrections'
+import type { DecisionLink } from './decisionLinks'
 
 export type Versions = Record<Pillar, PillarVersion | null>
 export const ROUTES: Record<Pillar, string> = { strategy: '/app/strategic-studio', risk: '/app/risk-studio', finance: '/app/financial-studio' }
@@ -125,41 +126,70 @@ export function freshness(v: Versions, today: string): Freshness[] {
   })
 }
 
+type Investment = { name: string; npv: number; outlay: number; chosen: boolean }
+type LinkedRisk = { ref: string; title: string; residual: number; limit: number; aboveAppetite: boolean }
+
 export interface DependencyMap {
   /** Chosen portfolio options, or the leading scored opportunity when no portfolio was saved (resources then unknown). */
-  options: { name: string; resources: number | null; horizon: string; project: { name: string; npv: number; outlay: number; chosen: boolean } | null }[]
+  options: {
+    name: string; resources: number | null; horizon: string
+    project: Investment | null
+    /** recorded: a person linked it. name: the appraisal holds a project of the same name and no link was recorded. */
+    projectBasis: 'recorded' | 'name' | null
+    risks: LinkedRisk[]
+    link: DecisionLink | null
+  }[]
   resourceUnit: string
   resourceLimit: number
-  risks: { ref: string; title: string; residual: number; limit: number }[]
+  /** Risks above appetite that no option is linked to. When no links are recorded this is every risk above appetite. */
+  unlinkedRisks: LinkedRisk[]
+  linksRecorded: boolean
+  /** What a link can point to in the current versions. */
+  choices: { risks: LinkedRisk[]; projects: string[] }
   cash: { year: number; value: number }[] | null
   /** Reporting currency where the model records one; empty when it does not (the investment appraisal has no currency). */
   currency: string
   value: { label: string; amount: number | null } | null
-  /** Plain statements of what is not recorded, so the map never implies links it does not hold. */
+  /** Plain statements of what is not recorded or no longer matches, so the map never implies links it does not hold. */
   gaps: string[]
 }
 
 /**
- * Decision dependency map for one scenario. The scenario is the shared basis: the chosen options, the risks
- * above appetite, the cash forecast and the value all come from versions saved for it. An option is linked to
- * an investment only when the appraisal holds a project with the same name.
+ * Decision dependency map for one scenario. The scenario is the shared basis: the chosen options, the risks, the
+ * cash forecast and the value all come from versions saved for it. Links between an option and its risks or its
+ * investment come from links a person recorded; without one, an investment with the same name as the option is
+ * shown and marked as matched by name.
  */
-export function dependencyMap(v: Versions): DependencyMap {
+export function dependencyMap(v: Versions, links: DecisionLink[] = []): DependencyMap {
   const s = v.strategy?.output.pillar === 'strategy' ? v.strategy.output : null
   const r = v.risk?.output.pillar === 'risk' ? v.risk.output : null
   const f = v.finance?.output.pillar === 'finance' ? v.finance.output : null
   const gaps: string[] = []
-  const projects = new Map((f?.appraisal?.projects ?? []).map(p => [p.name.trim().toLowerCase(), p]))
+  const key = (x: string) => x.trim().toLowerCase()
+  const projects = new Map((f?.appraisal?.projects ?? []).map(p => [key(p.name), p]))
   const chosen = new Set(f?.appraisal?.chosen ?? [])
-  const link = (name: string) => { const p = projects.get(name.trim().toLowerCase()); return p ? { name: p.name, npv: p.npv, outlay: p.outlay, chosen: chosen.has(p.name) } : null }
-  const options = s?.portfolio
-    ? s.portfolio.ranked.filter(o => s.portfolio!.chosen.includes(o.name)).map(o => ({ name: o.name, resources: o.resources, horizon: o.horizon, project: link(o.name) }))
-    : s?.leader ? [{ name: s.leader, resources: null, horizon: 'Leading opportunity', project: link(s.leader) }] : []
+  const investment = (name: string): Investment | null => { const p = projects.get(key(name)); return p ? { name: p.name.trim(), npv: p.npv, outlay: p.outlay, chosen: chosen.has(p.name) } : null }
+  const live: LinkedRisk[] = r ? r.register.liveRisks ?? r.register.aboveAppetiteRisks.map(x => ({ ref: x.ref, title: x.title, residual: x.residual, limit: x.limit, aboveAppetite: true })) : []
+  const byRef = new Map(live.map(x => [x.ref, x]))
+  const recorded = new Map(links.map(l => [l.option, l]))
+  const base = s?.portfolio
+    ? s.portfolio.ranked.filter(o => s.portfolio!.chosen.includes(o.name)).map(o => ({ name: o.name, resources: o.resources, horizon: o.horizon }))
+    : s?.leader ? [{ name: s.leader, resources: null, horizon: 'Leading opportunity' }] : []
+  const options = base.map(o => {
+    const link = recorded.get(o.name) ?? null
+    const fromLink = link?.project ? investment(link.project) : null
+    if (link?.project && !fromLink) gaps.push('The link for ' + o.name + ' names investment “' + link.project + '”, which is not in the saved Lumina F appraisal.')
+    for (const ref of link?.risks ?? []) if (!byRef.has(ref)) gaps.push('The link for ' + o.name + ' names risk ' + ref + ', which is not open in the saved Lumina R register.')
+    const byName = link ? null : investment(o.name)
+    return { ...o, project: fromLink ?? byName, projectBasis: fromLink ? 'recorded' as const : byName ? 'name' as const : null, risks: (link?.risks ?? []).flatMap(ref => byRef.get(ref) ?? []), link }
+  })
+  for (const l of links) if (!base.some(o => o.name === l.option)) gaps.push('A link was recorded for ' + l.option + ', which is not a chosen option in the saved Lumina S version.')
+  const linked = new Set(options.flatMap(o => o.risks.map(x => x.ref)))
   if (!s?.portfolio) gaps.push(s?.leader ? 'No option portfolio saved in Lumina S, so the leading scored opportunity is shown and resource use is not known.' : 'No strategic option portfolio saved in Lumina S.')
   else if (!options.length) gaps.push('No option in the portfolio fits the current constraints.')
-  if (options.length && !options.some(o => o.project)) gaps.push('No chosen option has an investment of the same name in the Lumina F appraisal, so option values are not linked.')
   if (!r) gaps.push('No risk version saved in Lumina R.')
-  gaps.push('Risks are not linked to individual options in the data model. They are shown against the scenario as a whole.')
+  const noRisk = options.filter(o => !o.risks.length).length
+  if (options.length && noRisk) gaps.push(noRisk === options.length ? 'No risks are linked to the chosen options. Record links to show which exposures each option carries.' : plural(noRisk, 'chosen option') + ' ' + (noRisk === 1 ? 'has' : 'have') + ' no linked risks.')
   const st = f?.statements
   const cash = st ? st.freeCashFlow : f?.dcfUsed ? f.result.rows.map(x => ({ year: x.year, value: x.fcf })) : null
   if (!f) gaps.push('No financial version saved in Lumina F.')
@@ -167,7 +197,9 @@ export function dependencyMap(v: Versions): DependencyMap {
   const value = st && !f?.dcfUsed ? { label: 'Enterprise value', amount: st.enterpriseValue } : f?.dcfUsed ? { label: 'Net present value', amount: f.result.npv } : f?.appraisal ? { label: 'NPV of investments within budget', amount: f.appraisal.totalNpv } : null
   return {
     options, resourceUnit: s?.portfolio?.resourceUnit ?? '', resourceLimit: s?.portfolio?.resourceLimit ?? 0,
-    risks: (r?.register.aboveAppetiteRisks ?? []).slice(0, 6).map(x => ({ ref: x.ref, title: x.title, residual: x.residual, limit: x.limit })),
+    unlinkedRisks: live.filter(x => x.aboveAppetite && !linked.has(x.ref)).slice(0, 8),
+    linksRecorded: links.length > 0,
+    choices: { risks: live, projects: (f?.appraisal?.projects ?? []).map(p => p.name.trim()) },
     cash, currency: st?.currency ?? (f?.dcfUsed ? 'GBP' : ''), value, gaps,
   }
 }

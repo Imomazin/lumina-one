@@ -2975,7 +2975,8 @@ function deriveOutput(pillar, values, asOf = /* @__PURE__ */ new Date()) {
       register: {
         ...summarise(register, asOf),
         asOf: asOf.toISOString(),
-        aboveAppetiteRisks: register.risks.filter((r2) => aboveAppetite(register, r2)).sort((a, b) => score(b.residual) - score(a.residual) || a.ref.localeCompare(b.ref)).map((r2) => ({ ref: r2.ref, title: r2.title, residual: score(r2.residual), limit: limitFor(register, r2.category), owner: r2.owner }))
+        aboveAppetiteRisks: register.risks.filter((r2) => aboveAppetite(register, r2)).sort((a, b) => score(b.residual) - score(a.residual) || a.ref.localeCompare(b.ref)).map((r2) => ({ ref: r2.ref, title: r2.title, residual: score(r2.residual), limit: limitFor(register, r2.category), owner: r2.owner })),
+        liveRisks: register.risks.filter((r2) => r2.status !== "Closed").sort((a, b) => score(b.residual) - score(a.residual) || a.ref.localeCompare(b.ref)).map((r2) => ({ ref: r2.ref, title: r2.title, residual: score(r2.residual), limit: limitFor(register, r2.category), aboveAppetite: aboveAppetite(register, r2) }))
       }
     };
   }
