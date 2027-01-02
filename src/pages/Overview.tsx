@@ -1,5 +1,7 @@
 import {releaseReview} from '../core/releaseReview'
-import {FollowUp} from './Corrections'
+import { attention, approvals, outcomes, freshness, dependencyMap, summary } from '../core/commandCentre'
+import { Brief, Approvals, Outcomes, Dependencies, Priorities, Evidence } from './CommandCentre'
+import { useOrganisation } from '../auth/OrganisationContextData'
 import { scaleLabel } from '../core/calc/ledger'
 import Portfolio from './Portfolio'
 import { useState } from 'react'
@@ -37,6 +39,8 @@ export default function Overview() {
   const activity = useStrategyStore(s => s.activityLog)
   const { records, ready, error, refresh } = useWorkspaceRecords(dossierAdapter)
   const [query, setQuery] = useState('')
+  const { organisation } = useOrganisation()
+  const [today] = useState(() => new Date().toISOString())
   const scenarioId = scenario?.id ?? null
   const sv = ready ? currentVersion(records, 'strategy', scenarioId) : null
   const rv = ready ? currentVersion(records, 'risk', scenarioId) : null
@@ -46,6 +50,9 @@ export default function Overview() {
   const r = rv?.output as RiskOutput | undefined
   const f = fv?.output as FinanceOutput | undefined
   const fs = f?.statements ?? null
+  const versions = { strategy: sv, risk: rv, finance: fv }
+  const items = ready ? attention(versions, records, scenarioId, today.slice(0, 10)) : []
+  const pending = ready ? approvals(records, scenarioId) : []
 
   const engines = [
     { name: 'Lumina S', label: 'Strategy intelligence', icon: TrendingUp, color: '#a78bfa', route: '/app/strategic-studio', cube: 'strategy' as const, version: sv,
@@ -70,13 +77,15 @@ export default function Overview() {
 
   return <div className="min-h-full bg-[#09070e] text-slate-100 p-4 md:p-8 space-y-6">
     <section className="lo-overview-hero"><div><div className="obs-eyebrow">Decision intelligence / ONE</div><h1>Command centre</h1><p>{scenario?.objective || 'Connect strategy, exposure and capital to a decision that matters.'}</p><div className="flex gap-3 flex-wrap"><Link className="obs-primary" to="/app/decision-execution">Evaluate and execute a decision <ArrowUpRight size={16} /></Link><Link className="obs-secondary" to="/app/business">Business register</Link></div></div><div className="lo-overview-diamond" aria-hidden="true"><RevolvingDiamond size={120} /><span className="overview-diamond-label">ONE</span></div></section>
-    <Portfolio />
     <div className="flex flex-wrap gap-3 items-center">
-      <label className="text-sm text-slate-300">Active scenario <select value={scenarioId ?? ''} onChange={e => select(e.target.value)} className="ml-2 bg-slate-900 border border-slate-600 rounded-lg p-2"><option value="" disabled>Select scenario</option>{scenarios.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+      <p className="text-sm text-slate-300">{organisation ? 'Organisation: ' + organisation.name : 'Private workspace'}</p>
+      <label className="text-sm text-slate-300">Scenario <select value={scenarioId ?? ''} onChange={e => select(e.target.value)} className="ml-2 bg-slate-900 border border-slate-600 rounded-lg p-2"><option value="" disabled>Select scenario</option>{scenarios.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <Link to="/app/strategy" className="rounded-lg bg-cyan-700 px-4 py-2">Manage scenarios</Link>
       <button disabled={!sv && !rv && !fv} onClick={exportSnapshot} className="flex gap-2 items-center rounded-lg border border-slate-600 px-4 py-2 disabled:opacity-40"><Download size={16} /> Export snapshot</button>
     </div>
     {error && <p role="alert" className="text-sm text-rose-300">{error} <button className="underline" onClick={() => void refresh()}>Retry</button></p>}
+    {!ready && !error && <p className="text-sm text-slate-400" role="status">Loading saved versions…</p>}
+    {ready && !error && <Brief status={review.status} text={summary(items, pending, versions)} items={items} readiness={review.issues} />}
     <div className="grid md:grid-cols-3 gap-4">{engines.map(e => <article key={e.name} className="lo-overview-engine rounded-2xl border border-slate-700 bg-slate-900 p-5" style={{ '--engine-color': e.color } as CSSProperties}>
       <div className="lo-overview-engine-cube" aria-hidden="true"><ModuleCube color={e.cube} size={32} /></div>
       <e.icon size={28} style={{ color: e.color }} />
@@ -89,13 +98,14 @@ export default function Overview() {
     </article>)}</div>
     <p className="text-xs text-slate-400">Figures come only from versions saved in each pillar for the active scenario. An approved version is used when one exists; otherwise the newest saved version is shown and marked as awaiting approval. Approve versions from the version panel inside each pillar.</p>
 
-    {ready && <FollowUp records={records} scenario={scenarioId}/>}
-    <Panel title="Board decision brief">
-      {ready&&!error&&<div className="mb-5"><h3 className="text-lg text-white">{review.status}</h3>
-        <ul>{review.issues.map(({pillar,reason})=><li key={reason} className="my-2"><Link className="text-amber-200 underline" to={'/app/'+({strategy:'strategic-studio',finance:'financial-studio',risk:'risk-studio'})[pillar]}>{reason}</Link></li>)}</ul>
-        <p className="text-xs text-slate-400">Readiness checks support a board decision. They do not authorise expenditure or risk acceptance.</p></div>}
-      <p className="text-slate-300">{scenario?.objective || 'Select a scenario to establish the decision objective.'}</p>
-      <div className="grid md:grid-cols-3 gap-4 mt-5">
+    {ready && !error && <>
+      <div className="grid xl:grid-cols-2 gap-5"><Approvals items={pending} /><Outcomes items={outcomes(records, scenarioId)} /></div>
+      <Dependencies map={dependencyMap(versions)} />
+      <Priorities scenario={scenario} strategy={s ?? null} />
+      <Evidence rows={freshness(versions, today)} />
+    </>}
+    <Panel title="Model detail">
+      <div className="grid md:grid-cols-3 gap-4">
         <Link to="/app/strategic-studio" className="rounded-xl border border-slate-600 p-4"><p className="text-xs uppercase tracking-widest">Strategy</p>
           {s ? (s.portfolio ? <><p className="text-lg mt-2">{s.portfolio.ranked[0]?.name} leads</p><p className="text-sm mt-2 text-slate-400">{s.portfolio.ranked.length} options under “{s.portfolio.policy}” · recommended: {s.portfolio.chosen.join(', ') || 'none'}{s.portfolio.dominated.length ? ' · ' + s.portfolio.dominated.length + ' dominated' : ''}{s.portfolio.reversals.length ? ' · leader sensitive to ' + s.portfolio.reversals.map(r => r.criterion).join(', ') : ''}</p></> : <><p className="text-lg mt-2">{s.leader ?? 'No opportunities recorded'}</p><p className="text-sm mt-2 text-slate-400">{s.ranked.length} options scored · {s.reversals.length ? 'leader changes at ' + s.reversals.map(w => w + '%').join(', ') + ' market weight' : 'leader stable across all weights'}</p></>) : <p className="text-sm mt-2 text-slate-400">Not assessed</p>}
           {s?.diagnosis && (dg => <p className="text-sm mt-2 text-slate-400">Diagnosis{dg.organisation ? ' of ' + dg.organisation : ''}: {dg.counts.Strength} S · {dg.counts.Weakness} W · {dg.counts.Opportunity} O · {dg.counts.Threat} T · {dg.tows.length} TOWS strateg{dg.tows.length === 1 ? 'y' : 'ies'}, {dg.tows.filter(t => t.option).length} in the portfolio · {dg.coherenceIssues ? dg.coherenceIssues + ' coherence issue' + (dg.coherenceIssues === 1 ? '' : 's') : 'coherent'}</p>)(s.diagnosis)}
@@ -110,8 +120,6 @@ export default function Overview() {
             {f.variance && (v => { const am = (x: number) => (x < 0 ? '−' : '') + v.currency + ' ' + Math.abs(x).toFixed(Math.abs(x) < 10 ? 2 : 1) + 'm'; return <p className="text-sm mt-2 text-slate-400">Budget “{v.budget}”{v.latest ? ` · ${v.latest.label} to date, through ${v.latest.through}: EBITDA ${am(v.latest.ebitda[1])} against ${am(v.latest.ebitda[0])} budget (${v.latest.ebitda[1] >= v.latest.ebitda[0] ? 'favourable' : 'adverse'} ${am(Math.abs(v.latest.ebitda[1] - v.latest.ebitda[0]))})` : ' · ' + (v.reason ?? 'no period compared yet')}</p> })(f.variance)}
             {f.appraisal && <p className="text-sm mt-2 text-slate-400">{f.appraisal.projects.length} investment{f.appraisal.projects.length > 1 ? 's' : ''} appraised · within budget: {f.appraisal.chosen.length ? f.appraisal.chosen.join(', ') : 'none'}{f.appraisal.options?.filter(o => o.expandedNpv !== null).map(o => ` · ${o.project} with the option to ${o.kind.toLowerCase()}: expanded NPV ${(o.expandedNpv as number).toFixed(1)}m against ${o.staticNpv.toFixed(1)}m static`).join('')}</p>}</> : <p className="text-sm mt-2 text-slate-400">Not modelled</p>}</Link>
       </div>
-      <h3 className="mt-5">Decision assumptions</h3>{scenario?.assumptions.length ? scenario.assumptions.map((a, j) => <p key={j} className="text-sm border-b border-slate-800 py-2">{a}</p>) : <p className="text-sm text-slate-400">No assumptions recorded.</p>}
-      <h3 className="mt-5">Strategic KPIs</h3>{scenario?.kpis?.length ? scenario.kpis.map(k => <div key={k.id} className="flex flex-wrap justify-between gap-2 border-b border-slate-800 py-2 text-sm"><span>{k.name}</span><span>Current: {k.current || 'Not recorded'} · Target: {k.target} {k.unit || ''}</span></div>) : <p className="text-sm text-slate-400">No KPIs recorded.</p>}
       <h3 className="mt-5">Decision workspaces</h3><div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">{[['Strategic portfolio', '/app/strategic-studio'], ['Bowtie risk analysis', '/app/risk-studio'], ['DCF valuation', '/app/financial-studio'], ['Monte Carlo laboratory', '/app/simulation-lab'], ['Recommendation engine', '/app/recommendations'], ['Board report', '/app/reporting-studio']].map(([n, p]) => <Link key={p} to={p} className="rounded border border-slate-600 p-3">{n} ↗</Link>)}</div>
     </Panel>
 
@@ -139,6 +147,7 @@ export default function Overview() {
       </Panel>
     </div>
 
+    <Portfolio />
     <div className="grid lg:grid-cols-2 gap-5">
       <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6"><h2 className="text-xl mb-4 flex items-center gap-2"><Search size={20} /> Workspace search</h2><input aria-label="Find an intelligence tool" value={query} onChange={e => setQuery(e.target.value)} placeholder="Find an intelligence tool" className="w-full rounded-lg bg-slate-800 border border-slate-600 p-3" />{[...getAllModules().map(m => ({ label: m.label, path: ({ strategy: '/app/strategic-studio', risk: '/app/risk-studio', finance: '/app/financial-studio' } as Record<string, string>)[m.id] || '/app' + m.baseRoute })), { label: 'Decision Workbench', path: '/research/workbench' }, { label: 'Control Plane', path: '/app/control-plane' }, { label: 'Research Workspace', path: '/research' }].filter(m => m.label.toLowerCase().includes(query.toLowerCase())).map(m => <Link key={m.path} to={m.path} className="flex justify-between py-3 border-b border-slate-800">{m.label}<ArrowUpRight size={16} /></Link>)}</section>
       <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6"><h2 className="text-xl mb-4 flex items-center gap-2"><Activity size={20} /> Decision activity</h2>{activity.length ? activity.slice(0, 6).map(a => <div key={a.id} className="py-3 border-b border-slate-800"><p className="text-sm">{a.description}</p><p className="text-xs text-slate-400">{new Date(a.timestamp).toLocaleString()}</p></div>) : <p className="text-slate-400">No activity recorded.</p>}</section>

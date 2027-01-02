@@ -33,6 +33,9 @@ interface AssistantState {
   provider: 'hosted' | 'local'
   consent: boolean
   turns: Turn[]
+  /** A question placed in the input by another part of the product. It is never sent without the user pressing Ask. */
+  draft: string
+  setDraft: (q: string) => void
   setOpen: (open: boolean) => void
   setSource: (s: Source) => void
   setProvider: (p: 'hosted' | 'local') => void
@@ -52,6 +55,8 @@ export const useAssistant = create<AssistantState>((set) => ({
   provider: 'hosted',
   consent: false,
   turns: [],
+  draft: '',
+  setDraft: draft => set({ draft }),
   setOpen: open => set({ open }),
   setSource: source => set(s => sameSource(s.source, source) ? s : { source, turns: [], consent: source.kind === 'demo' ? s.consent : false }),
   setProvider: provider => set({ provider }),
@@ -73,4 +78,12 @@ export function reduce(t: Turn, e: ClientEvent): Turn {
     case 'done': return { ...t, answer: e.answer || t.answer, untraced: e.untraced, usage: e.usage, model: e.model, state: 'done' }
     case 'error': return { ...t, error: { code: e.code, message: e.message }, state: 'error' }
   }
+}
+
+/** Opens the assistant on the user's own workspace with a question ready to review and send. */
+export function askAboutWorkspace(question: string) {
+  const s = useAssistant.getState()
+  s.setSource({ kind: 'workspace' })
+  s.setDraft(question)
+  s.setOpen(true)
 }

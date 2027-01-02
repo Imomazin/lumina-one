@@ -86,6 +86,10 @@ export function AssistantPanel({ variant }: { variant: 'drawer' | 'page' }) {
   const [status, setStatus] = useState<Status | null | undefined>(undefined)
   const [local, setLocal] = useState<'available' | 'downloadable' | 'unavailable' | 'checking'>('checking')
   const [question, setQuestion] = useState('')
+  const draft = useAssistant(s => s.draft)
+  const input = useRef<HTMLTextAreaElement>(null)
+  // A question prepared elsewhere (for example from the command centre) is placed in the input for review, not sent.
+  useEffect(() => { if (!draft) return; setQuestion(draft); useAssistant.getState().setDraft(''); input.current?.focus() }, [draft])
   const running = useRef<AbortController | null>(null)
   const end = useRef<HTMLDivElement>(null)
   const busy = turns.some(t => t.state === 'streaming')
@@ -200,7 +204,7 @@ export function AssistantPanel({ variant }: { variant: 'drawer' | 'page' }) {
             : blocked === 'consent' ? 'Tick the box above to send your records to the hosted model, or switch to the on-device model.'
               : 'This browser has no built-in model.'}</p>}
       <form onSubmit={e => { e.preventDefault(); void ask(question) }} className="flex items-end gap-2">
-        <textarea aria-label="Question for the assistant" value={question} onChange={e => setQuestion(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void ask(question) } }} maxLength={4000} rows={variant === 'page' ? 3 : 2} placeholder="What would reverse the investment decision?" className="flex-1 resize-none rounded-xl border border-slate-600 bg-slate-950 p-2.5 text-sm" />
+        <textarea ref={input} aria-label="Question for the assistant" value={question} onChange={e => setQuestion(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void ask(question) } }} maxLength={4000} rows={variant === 'page' ? 3 : 2} placeholder="What would reverse the investment decision?" className="flex-1 resize-none rounded-xl border border-slate-600 bg-slate-950 p-2.5 text-sm" />
         {busy ? <button type="button" onClick={() => running.current?.abort()} className="rounded-xl border border-slate-500 p-2.5" aria-label="Stop generating"><Square size={18} /></button>
           : <button type="submit" disabled={!question.trim() || !!blocked} className="rounded-xl bg-slate-200 p-2.5 text-slate-950 disabled:opacity-40" aria-label="Send question"><Send size={18} /></button>}
         {!busy && lastDone && <button type="button" disabled={!!blocked} onClick={() => void ask(lastDone.question, lastDone.id)} className="rounded-xl border border-slate-600 p-2.5 disabled:opacity-40" aria-label="Regenerate the last answer"><RotateCcw size={18} /></button>}
