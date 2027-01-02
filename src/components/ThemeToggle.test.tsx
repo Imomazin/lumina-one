@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { ThemeToggle } from './ThemeToggle'
 import { getStoredTheme, initializeTheme, setAppearance } from '../core/theme'
 
@@ -21,7 +22,7 @@ describe('shared appearance', () => {
     expect(localStorage.getItem('lumina-appearance')).toBe('dark')
     expect(localStorage.getItem('theme')).toBe('dark')
     expect(screen.getAllByRole('button', { name: 'Switch to light appearance' })).toHaveLength(2)
-    initializeTheme()
+    act(() => initializeTheme())
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     fireEvent.click(screen.getAllByRole('button', { name: 'Switch to light appearance' })[1])
     expect(document.documentElement.classList.contains('dark')).toBe(false)

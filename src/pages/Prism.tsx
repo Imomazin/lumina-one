@@ -31,7 +31,7 @@ export function Prism({id}:{id:keyof typeof photos}){
  }
  mesh.sort((x,y)=>x.z-y.z).forEach(({pts,z},i)=>{
  faces[i].setAttribute('points',pts.map(p=>p.xy).join(' '))
- faces[i].setAttribute('fill-opacity',String(.1+.34*Math.pow(Math.cos(z/29+a),4)))
+ faces[i].setAttribute('fill-opacity',String(.22+.45*Math.pow(Math.cos(z/29+a),4)))
  })
  }
  draw(0)
@@ -41,7 +41,7 @@ export function Prism({id}:{id:keyof typeof photos}){
  },[motion])
  return <div className="prism-art" data-motion={motion}>
  <img alt="" src={'https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w=1600&q=85'} referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true}}/>
- <svg ref={svg} aria-hidden="true" viewBox="0 0 260 260" fill="currentColor" stroke="currentColor" strokeWidth=".9">
+ <svg ref={svg} aria-hidden="true" viewBox="0 0 260 260" fill="currentColor" stroke="currentColor" strokeWidth="1.35">
  <circle cx="130" cy="130" r="117" fill="none" strokeOpacity=".4" strokeDasharray="1 6"/><circle cx="130" cy="130" r="102" fill="none" strokeOpacity=".4"/>
  {Array.from({length:24},(_,i)=><polygon key={i}/>)}</svg>
  <a target="_blank" rel="noreferrer" aria-label={alt+' on Unsplash'} href={'https://unsplash.com/photos/'+credit}>Unsplash ↗</a>

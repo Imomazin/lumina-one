@@ -6,9 +6,9 @@
   --color-lumina-panel: #17121f;
   --color-lumina-sage: #c6b8f9;
   --color-lumina-paper: #eeeae2;
-  --color-lumina-strategy: #c4b5fd;
-  --color-lumina-risk: #fda4af;
-  --color-lumina-finance: #e4be62;
+  --color-lumina-strategy: var(--l1-strategy-accent);
+  --color-lumina-risk: var(--l1-risk-accent);
+  --color-lumina-finance: var(--l1-finance-accent);
   --font-sans: Inter, system-ui, sans-serif;
 }
 

@@ -160,14 +160,6 @@
 :root:not(.dark) .lp-body button.px-4, :root:not(.dark) .lp-body .lp-btn { color:white; }
 :root:not(.dark) .lp-body button.px-4:hover, :root:not(.dark) .lp-body .lp-btn:hover { color:var(--tone); }
 :root:not(.dark) .prism-hero h1 span { color:#593ba5; background:none; -webkit-text-fill-color:currentColor; }
-:root:not(.dark) .prism-stage { --focus-color:#593ba5!important; }
-:root:not(.dark) :is(.prism-engine,.lo-overview-engine):nth-child(1) { --engine-color:#593ba5!important; }
-:root:not(.dark) :is(.prism-engine,.lo-overview-engine):nth-child(2) { --engine-color:#a12643!important; }
-:root:not(.dark) :is(.prism-engine,.lo-overview-engine):nth-child(3) { --engine-color:#805509!important; }
-:root:not(.dark) .fw-library { --fw-accent:#593ba5!important; }
-:root:not(.dark) .fw-pillar-nav a:nth-child(1) { --pillar-color:#593ba5!important; }
-:root:not(.dark) .fw-pillar-nav a:nth-child(2) { --pillar-color:#a12643!important; }
-:root:not(.dark) .fw-pillar-nav a:nth-child(3) { --pillar-color:#805509!important; }
 /* Photographs and the diamond are intentionally not flattened into light colours. */
 :root:not(.dark) .prism-atlas-photo:after {background:linear-gradient(0deg,#08060ddd,transparent 33%);}
 :root:not(.dark) .prism-atlas-photo-caption, :root:not(.dark) .prism-atlas-photo-caption a, :root:not(.dark) .lo-overview-diamond .overview-diamond-label {color:#fff;}
@@ -175,9 +167,9 @@
 /* Design-system tokens intentionally shared by shell, editorial and pillar workspaces. */
 :root:not(.dark) { --obs-bg:#f7f7fa; --obs-panel:#fff; --obs-border:#dce0e9; --obs-text:#222431; --obs-muted:#526071; --obs-accent:#593ba5; --obs-blue:#53429b; }
 :root:not(.dark) .lumina-prism { --prism-bg:#faf9fc; --prism-white:#222431; --prism-muted:#526071; --prism-border:#dce0e9; --prism-violet:#593ba5; }
-:root:not(.dark) .lp { --tone:#593ba5; --wash:#f1ecfa; --surface:#fff; --line:#dce0e9; --muted:#526071; color:#222431; background:#f7f7fa; }
-:root:not(.dark) .lp-risk:is(.lp) { --tone:#a12643; --wash:#fff0f2; --surface:#fff; --muted:#59616e; background:#fbf7f8; }
-:root:not(.dark) .lp-finance { --tone:#805509; --wash:#fff4dd; --surface:#fff; --muted:#526071; background:#faf9f5; }
+:root:not(.dark) .lp { --tone:var(--l1-strategy-accent); --wash:var(--l1-strategy-wash); --surface:#fff; --line:#dce0e9; --muted:#526071; color:#222431; background:#f7f7fa; }
+:root:not(.dark) .lp-risk:is(.lp) { --tone:var(--l1-risk-accent); --wash:var(--l1-risk-wash); --surface:#fff; --muted:#59616e; background:#fbf7f8; }
+:root:not(.dark) .lp-finance { --tone:var(--l1-finance-accent); --wash:var(--l1-finance-wash); --surface:#fff; --muted:#526071; background:#faf9f5; }
 :root:not(.dark) .op-root { --op-accent:#593ba5; --op-line:#dce0e9; --op-secondary:#526071; color:#222431; background:#f7f7fa; }
 :root:not(.dark) .fw-library { --fw-bg:#f7f7fa; --fw-surface:#fff; --fw-line:#dce0e9; --fw-text:#222431; --fw-muted:#526071; }
 :root:not(.dark) .lo-sidebar {background:#fff;}
@@ -189,3 +181,53 @@
 :root:not(.dark) .prism-stage-detail {background:#fff;}
 :root:not(.dark) .fw-library input, :root:not(.dark) .fw-library select, :root:not(.dark) .fw-library textarea {color-scheme:light;}
 @media(max-width:550px){.prism-header-actions{gap:6px}.prism-header-actions .prism-button{padding:9px;}.prism-header .prism-logo{transform:scale(.78);transform-origin:left center;}}
+
+/* Pillar identity. Text accent and visual pigment are distinct for contrast. */
+:root {
+  --l1-one-accent:#593ba5;
+  --l1-strategy-accent:#0755bd; --l1-strategy-visual:#1262df; --l1-strategy-wash:#e7f1ff;
+  --l1-risk-accent:#b51d35; --l1-risk-visual:#dc1737; --l1-risk-wash:#ffe9ee;
+  --l1-finance-accent:#956000; --l1-finance-visual:#dc9e00; --l1-finance-wash:#fff2cc;
+}
+:root.dark {
+  --l1-one-accent:#b6a3fb;
+  --l1-strategy-accent:#539bff; --l1-strategy-visual:#287bff; --l1-strategy-wash:#102b55;
+  --l1-risk-accent:#ff5269; --l1-risk-visual:#f32646; --l1-risk-wash:#451420;
+  --l1-finance-accent:#ffc61a; --l1-finance-visual:#ffb800; --l1-finance-wash:#47320c;
+}
+.lp-strategy {--tone:var(--l1-strategy-accent);--wash:var(--l1-strategy-wash);}
+.lp-risk:is(.lp) {--tone:var(--l1-risk-accent);--wash:var(--l1-risk-wash);}
+.lp-finance {--tone:var(--l1-finance-accent);--wash:var(--l1-finance-wash);}
+[data-pillar="strategy"] {--pillar-accent:var(--l1-strategy-accent);--pillar-visual:var(--l1-strategy-visual);--pillar-wash:var(--l1-strategy-wash);}
+[data-pillar="risk"] {--pillar-accent:var(--l1-risk-accent);--pillar-visual:var(--l1-risk-visual);--pillar-wash:var(--l1-risk-wash);}
+[data-pillar="finance"] {--pillar-accent:var(--l1-finance-accent);--pillar-visual:var(--l1-finance-visual);--pillar-wash:var(--l1-finance-wash);}
+.prism-engine[data-pillar], .lo-overview-engine[data-pillar] {--engine-color:var(--pillar-accent)!important;border-top:3px solid var(--pillar-visual)!important;}
+.fw-library[data-pillar] {--fw-accent:var(--pillar-accent)!important;}
+.fw-pillar-nav a[data-pillar] {--pillar-color:var(--pillar-accent)!important;}
+.op-root[data-pillar] {--op-accent:var(--pillar-accent);}
+:root:not(.dark) .op-root[data-pillar] {--op-accent:var(--pillar-accent);}
+.lp .prism-art > svg, .fw-hero .prism-art > svg {color:var(--tone,var(--pillar-visual));filter:drop-shadow(0 0 6px color-mix(in srgb,currentColor 40%,transparent));}
+:root:not(.dark) .lp-head>div:first-child {text-shadow:none;}
+:root:not(.dark) .lp .fix-board {background:#fff;color:#222431;}
+.lp .fix-board h2 {color:var(--tone);}
+:root:not(.dark) .lp .fix-board button, :root:not(.dark) .lp-versions button, :root:not(.dark) .op-root[data-pillar] .op-primary {color:#fff;}
+:root:not(.dark) .lp-versions input, :root:not(.dark) .lp-versions select {color:#222431;}
+.prism-engine-top, .prism-engine-question, .prism-library-link {font-weight:650;}
+.prism-tabs button>span {width:8px;height:8px;box-shadow:0 0 0 2px color-mix(in srgb,var(--tab-color) 20%,transparent);}
+.lumina-shell :is(.lo-sidebar,.l-dock) a:is([href="/app/strategic-studio"],[href="/app/frameworks/strategy"]) {--nav-accent:var(--l1-strategy-accent);--nav-wash:var(--l1-strategy-wash);}
+.lumina-shell :is(.lo-sidebar,.l-dock) a:is([href="/app/risk-studio"],[href="/app/frameworks/risk"]) {--nav-accent:var(--l1-risk-accent);--nav-wash:var(--l1-risk-wash);}
+.lumina-shell :is(.lo-sidebar,.l-dock) a:is([href="/app/financial-studio"],[href="/app/frameworks/finance"]) {--nav-accent:var(--l1-finance-accent);--nav-wash:var(--l1-finance-wash);}
+.lumina-shell :is(.lo-sidebar,.l-dock) a:is([href="/app/strategic-studio"],[href="/app/frameworks/strategy"],[href="/app/risk-studio"],[href="/app/frameworks/risk"],[href="/app/financial-studio"],[href="/app/frameworks/finance"])>svg {color:var(--nav-accent);}
+.lumina-shell :is(.lo-sidebar,.l-dock) a:is([href="/app/strategic-studio"],[href="/app/frameworks/strategy"],[href="/app/risk-studio"],[href="/app/frameworks/risk"],[href="/app/financial-studio"],[href="/app/frameworks/finance"]).active {color:var(--nav-accent)!important;border-color:var(--nav-accent)!important;background:var(--nav-wash);}
+:root:not(.dark) .prism-core-label {text-shadow:0 0 8px #fff;color:#392679;}
+
+/* Strategy's positioning map is blue rather than violet. Risk severity semantics remain independent of the brand. */
+:root{--strategy-quadrant-a:#dceafe;--strategy-quadrant-b:#bad7ff;--strategy-quadrant-c:#eff5ff;--strategy-quadrant-d:#d2e3ff;}
+:root.dark{--strategy-quadrant-a:#1a3558;--strategy-quadrant-b:#17477e;--strategy-quadrant-c:#152944;--strategy-quadrant-d:#1a3d68;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#1f5f4a"]{fill:#c7efdc;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#6b5d12"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#7a6a1f"]{fill:#ffe8a6;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#8a4a1f"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#5b4a2a"]{fill:#ffce9f;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#7f1d1d"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#793b45"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#4c1d24"]{fill:#ffb9c4;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#2b3a40"]{fill:#dde5eb;}
+:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#10171b"],:root:not(.dark) .lp-risk svg :is(rect,circle,path,polygon)[fill="#0b1215"]{fill:#f4f6f9;}
+:root:not(.dark) .lp-strategy svg :is(rect,circle,path,polygon)[fill="#10171b"],:root:not(.dark) .lp-strategy svg :is(rect,circle,path,polygon)[fill="#19272b"],:root:not(.dark) .lp-strategy svg :is(rect,circle,path,polygon)[fill="#1b262b"]{fill:#edf3fa;}

@@ -7,7 +7,7 @@
 .fix-board form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;align-items:end;margin-top:10px}
 .fix-board label{display:block;min-width:0}
 .fix-board label:has(textarea),.fix-board form p{grid-column:1/-1}
-.fix-board :is(input,textarea,select){display:block;border-radius:7px;border:1px solid light-dark(hsl(0 12% 25% / 0.251),#ffffff40);background:light-dark(hsl(247 10% 97%),#0e0d16);color:light-dark(#20212c,white);width:100%;padding:9px;color-scheme:light dark}
+.fix-board :is(input,textarea,select){display:block;border-radius:7px;border:1px solid light-dark(hsl(0 12% 25% / 0.251),#ffffff40);background:light-dark(hsl(247 10% 97%),#0e0d16);color:light-dark(#20212c,white);width:100%;padding:9px;color-scheme:inherit}
 .fix-board textarea{min-height:80px;resize:vertical}
 .fix-board button{color:#11101a;background:var(--accent);padding:10px;border-radius:8px;font-weight:600}
 .fix-board button:disabled{opacity:.5}

@@ -47,13 +47,13 @@ export default function RiskMatrix() {
       <div className="overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-2xl" role="group" aria-label={`${scale} by ${scale} risk matrix, ${view} view, ${risks.length} risks`} fontFamily="system-ui, sans-serif">
           <defs><marker id="mx-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e2e8f0" /></marker>
-            <pattern id="mx-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#fda4af" strokeWidth="2" /></pattern></defs>
+            <pattern id="mx-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--l1-risk-accent)" strokeWidth="2" /></pattern></defs>
           {Array.from({ length: n }, (_, a) => n - a).flatMap(l => Array.from({ length: n }, (_, b) => b + 1).map(i => {
             const k = l + '-' + i, band = cellBand(l, i, scale), members = grid.get(k) ?? [], ov = appetiteOverlay(l, i, scale, limit), x = L + (i - 1) * C, y = T + (n - l) * C
             return <g key={k} role="button" tabIndex={0} aria-pressed={cell === k} aria-label={`Likelihood ${l}, impact ${i}, ${band}${overlay && ov !== 'Within' ? ', ' + ov.toLowerCase() + ' appetite' : ''}, ${members.length} risks`}
               onClick={() => setCell(cell === k ? '' : k)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setCell(cell === k ? '' : k) }} style={{ cursor: 'pointer' }}>
               <rect x={x + 1} y={y + 1} width={C - 2} height={C - 2} fill={fill[band]} stroke={cell === k ? '#f8fafc' : '#0b1215'} strokeWidth={cell === k ? 3 : 1} />
-              {overlay && ov !== 'Within' && <rect x={x + 1} y={y + 1} width={C - 2} height={C - 2} fill={ov === 'Above' ? 'url(#mx-hatch)' : 'none'} opacity={0.35} stroke="#fda4af" strokeWidth={2} strokeDasharray={ov === 'Partly above' ? '6 4' : undefined} />}
+              {overlay && ov !== 'Within' && <rect x={x + 1} y={y + 1} width={C - 2} height={C - 2} fill={ov === 'Above' ? 'url(#mx-hatch)' : 'none'} opacity={0.35} stroke="var(--l1-risk-accent)" strokeWidth={2} strokeDasharray={ov === 'Partly above' ? '6 4' : undefined} />}
               <text x={x + 6} y={y + 14} fill="#f1f5f9" fontSize={10}>{band}</text>
               {view !== 'transitions' && view !== 'compare' && <>
                 {members.slice(0, scale === 5 ? 4 : 8).map((r, j) => <text key={r.id} x={x + 6 + (j % 2) * (C / 2 - 4)} y={y + 32 + Math.floor(j / 2) * 15} fill="#fff" fontSize={11} fontWeight={600}><title>{`${r.ref} ${r.title}: ${layer} ${score(r[layer])}`}</title>{r.ref}</text>)}

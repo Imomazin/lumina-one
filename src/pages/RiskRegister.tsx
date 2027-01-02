@@ -212,7 +212,7 @@ export default function RiskRegister() {
       <svg viewBox="0 0 520 90" className="w-full max-w-xl mt-4" role="img" aria-label={`Exposure moves from inherent ${score(selected.inherent)} to residual ${score(selected.residual)} to target ${score(selected.target)}; appetite limit ${limitFor(register, selected.category)}`}>
         <line x1="20" x2="500" y1="50" y2="50" stroke="#3b4c52" strokeWidth="6" strokeLinecap="round" />
         {(() => { const x = (s: number) => 20 + (s - 1) / 24 * 480, lim = x(limitFor(register, selected.category)); return <>
-          <line x1={lim} x2={lim} y1="28" y2="72" stroke="#fda4af" strokeDasharray="3 3" /><text x={lim} y="86" textAnchor="middle" fill="#fda4af" fontSize="11">appetite {limitFor(register, selected.category)}</text>
+          <line x1={lim} x2={lim} y1="28" y2="72" stroke="var(--l1-risk-accent)" strokeDasharray="3 3" /><text x={lim} y="86" textAnchor="middle" fill="var(--l1-risk-accent)" fontSize="11">appetite {limitFor(register, selected.category)}</text>
           {(['inherent', 'residual', 'target'] as const).map((k, j) => <g key={k}><circle cx={x(score(selected[k]))} cy="50" r="9" fill={['#94a3b8', '#f59e0b', '#6ee7b7'][j]} /><text x={x(score(selected[k]))} y={j === 1 ? 24 : 18 - j * 0} dy={j === 2 ? -0 : 0} textAnchor="middle" fill="#e2e8f0" fontSize="11">{k} {score(selected[k])}</text></g>)}
         </> })()}
       </svg>

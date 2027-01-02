@@ -66,9 +66,9 @@ function Diagram({ b, today, windowMonths, selected, onSelect, svgRef }: { b: Bo
         <rect width={width} height={height} fill="#0b1215" />
         <text x={20} y={22} fill="#fde68a" fontSize={12}>Threats → preventive controls</text>
         <text x={width - 20} y={22} fill="#fecdd3" fontSize={12} textAnchor="end">mitigating controls → consequences</text>
-        {deps.map(([a, z, k]) => <path key={k} d={`M${a!.x} ${a!.y + 30} Q ${(a!.x + z!.x) / 2} ${Math.max(a!.y, z!.y) + 60} ${z!.x} ${z!.y + 30}`} fill="none" stroke="#a78bfa" strokeDasharray="3 3"><title>depends on</title></path>)}
+        {deps.map(([a, z, k]) => <path key={k} d={`M${a!.x} ${a!.y + 30} Q ${(a!.x + z!.x) / 2} ${Math.max(a!.y, z!.y) + 60} ${z!.x} ${z!.y + 30}`} fill="none" stroke="var(--l1-risk-accent)" strokeDasharray="3 3"><title>depends on</title></path>)}
         {boxes}
-        <circle cx={cx} cy={cy} r={70} fill="#4c1d24" stroke="#fda4af" strokeWidth={2} />
+        <circle cx={cx} cy={cy} r={70} fill="#4c1d24" stroke="var(--l1-risk-accent)" strokeWidth={2} />
         {b.hazard && <text x={cx} y={cy - 22} fill="#fecdd3" fontSize={10} textAnchor="middle">{clip(b.hazard, 22)}</text>}
         <text x={cx} y={cy + 4} fill="#fff" fontSize={12} textAnchor="middle">{clip(b.event, 20)}</text>
         <text x={cx} y={cy + 22} fill="#fecdd3" fontSize={10} textAnchor="middle">central event</text>
