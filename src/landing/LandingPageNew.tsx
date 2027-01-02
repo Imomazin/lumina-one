@@ -9,16 +9,16 @@ import {frameworkCounts} from '../frameworks/summary'
 import {SignalArt,LifecycleLoop} from './LandingArt'
 
 const engines=[
- {letter:'S',name:'Strategy',line:'Where to compete. How to win.',detail:'Assess opportunities, business capabilities, scenario trade-offs and execution priorities.',icon:Compass,route:'/app/strategic-studio',url:'https://ambi-sight-reloaded.vercel.app/',color:'#4385ff',cube:'strategy' as const},
- {letter:'R',name:'Risk',line:'Understand what can change.',detail:'Evaluate exposures, controls, emerging threats, stress conditions and resilience.',icon:Shield,route:'/app/risk-studio',url:'https://lumina-r.vercel.app/',color:'#ff4d4d',cube:'risk' as const},
- {letter:'F',name:'Finance',line:'Allocate capital with discipline.',detail:'Examine investment value, cash flow, financial sensitivities and capital requirements.',icon:ChartNoAxesCombined,route:'/app/financial-studio',url:'https://lumina-f-ivory.vercel.app/',color:'#e9b900',cube:'finance' as const}]
+ {letter:'S',name:'Strategy',line:'Where to compete. How to win.',detail:'Assess opportunities, business capabilities, scenario trade-offs and execution priorities.',icon:Compass,route:'/app/strategic-studio',url:'https://ambi-sight-reloaded.vercel.app/',color:'#438aff',cube:'strategy' as const},
+ {letter:'R',name:'Risk',line:'Understand what can change.',detail:'Evaluate exposures, controls, emerging threats, stress conditions and resilience.',icon:Shield,route:'/app/risk-studio',url:'https://lumina-r.vercel.app/',color:'#ff4055',cube:'risk' as const},
+ {letter:'F',name:'Finance',line:'Allocate capital with discipline.',detail:'Examine investment value, cash flow, financial sensitivities and capital requirements.',icon:ChartNoAxesCombined,route:'/app/financial-studio',url:'https://lumina-f-ivory.vercel.app/',color:'#f1c400',cube:'finance' as const}]
 const sources=[{name:'World Bank & IMF',detail:'Economic and governance series across 20 markets',route:'/app/strategic-studio/integrations',icon:Globe},{name:'Frankfurter',detail:'Official-source FX reference rates',route:'/app/financial-studio/integrations',icon:ChartNoAxesCombined},{name:'GLEIF',detail:'Global legal entity discovery',route:'/app/risk-studio/integrations',icon:Database},{name:'USGS',detail:'Recorded seismic events and geographic exposure context',route:'/app/risk-studio/integrations',icon:Shield}]
 export function LandingPageNew(){
  const [focus,setFocus]=useState('ONE')
  const [motion,setMotion]=useState(()=>typeof window==='undefined'||!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
  const stage=useRef<HTMLDivElement>(null)
  const engine=engines.find(e=>e.letter===focus)
- const color=engine?.color||'#b8a8ff'
+ const color=engine?.color||'var(--l1-one-accent)'
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const change=()=>setMotion(!media.matches);media.addEventListener('change',change);return()=>media.removeEventListener('change',change)},[])
  function move(e:PointerEvent<HTMLDivElement>){if(!motion||e.pointerType==='touch')return;const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;stage.current?.style.setProperty('--tilt-x',(-y*10)+'deg');stage.current?.style.setProperty('--tilt-y',(x*10)+'deg')}
  function reset(){stage.current?.style.setProperty('--tilt-x','0deg');stage.current?.style.setProperty('--tilt-y','0deg')}
@@ -33,7 +33,7 @@ export function LandingPageNew(){
        <div className="prism-diamond-wrap" aria-hidden="true"><RevolvingDiamond size={305}/></div>
        <div className="prism-core-label">LUMINA <span>ONE</span></div>
       </div>
-      <div className="prism-stage-controls"><div className="prism-tabs" role="group" aria-label="Choose an intelligence engine">{[{letter:'ONE',name:'ONE',color:'#d8cdff'},...engines].map(e=><button key={e.letter} type="button" onClick={()=>setFocus(e.letter)} aria-pressed={focus===e.letter} style={{'--tab-color':e.color} as CSSProperties}><span/>{e.name}</button>)}</div><button className="prism-motion" type="button" aria-label={motion?'Pause visual motion':'Resume visual motion'} title={motion?'Pause motion':'Resume motion'} onClick={()=>{setMotion(x=>!x);reset()}}>{motion?<Pause size={17}/>:<Play size={17}/>}</button></div>
+      <div className="prism-stage-controls"><div className="prism-tabs" role="group" aria-label="Choose an intelligence engine">{[{letter:'ONE',name:'ONE',color:'var(--l1-one-accent)'},...engines].map(e=><button key={e.letter} type="button" onClick={()=>setFocus(e.letter)} aria-pressed={focus===e.letter} style={{'--tab-color':e.color} as CSSProperties}><span/>{e.name}</button>)}</div><button className="prism-motion" type="button" aria-label={motion?'Pause visual motion':'Resume visual motion'} title={motion?'Pause motion':'Resume motion'} onClick={()=>{setMotion(x=>!x);reset()}}>{motion?<Pause size={17}/>:<Play size={17}/>}</button></div>
       <section className="prism-stage-detail" aria-live="polite"><div><div className="prism-stage-label">{engine?'LUMINA '+engine.letter:'LUMINA ONE'}</div><h2>{engine?.name||'Connected decision intelligence'}</h2><p>{engine?.detail||'Connect strategic scenarios, risk assessments and financial models to the evidence supporting your decision.'}</p></div><Link to={engine?.route||'/app/overview'} aria-label={engine?'Open '+engine.name+' workspace':'Open ONE command centre'} className="prism-stage-link"><ArrowUpRight size={21}/></Link></section>
     </div>
    </section>

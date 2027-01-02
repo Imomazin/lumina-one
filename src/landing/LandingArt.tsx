@@ -2,9 +2,9 @@
 import { STAGES } from '../core/stages'
 
 const sources = [
-  { x: 70, y: 70, c: '#4385ff' },
-  { x: 60, y: 300, c: '#e9b900' },
-  { x: 530, y: 80, c: '#ff4d4d' },
+  { x: 70, y: 70, c: '#438aff' },
+  { x: 60, y: 300, c: '#f1c400' },
+  { x: 530, y: 80, c: '#ff4055' },
   { x: 540, y: 310, c: '#6ee7b7' },
 ]
 
@@ -38,7 +38,7 @@ export function SignalArt() {
 
 export function LifecycleLoop() {
   const cx = 210, cy = 210, r = 150
-  const tone = (i: number) => i < 4 ? '#4385ff' : i === 4 ? '#e9b900' : i < 8 ? '#6ee7b7' : '#ff4d4d'
+  const tone = (i: number) => i < 4 ? '#438aff' : i === 4 ? '#f1c400' : i < 8 ? '#6ee7b7' : '#ff4055'
   const at = (i: number, rad = r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / STAGES.length; return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)] as const }
   return <svg className="prism-loop-art" viewBox="-100 -10 620 440" role="img" aria-label={'Intervention lifecycle: ' + STAGES.join(', ') + ', then back to Identify'}>
     <circle cx={cx} cy={cy} r={r} fill="none" stroke="#3a3148" strokeWidth="2" strokeDasharray="2 7" />

@@ -9,17 +9,11 @@ interface PageContainerProps {
  * PageContainer
  *
  * Standard page container for all module pages.
- * Provides consistent max-width and padding.
+ * Provides a fluid width and consistent gutters.
  */
-export default function PageContainer({ children, maxWidth = 'default' }: PageContainerProps) {
-  const widthClass = {
-    default: 'max-w-7xl',  // 1280px - most pages
-    wide: 'max-w-[1440px]', // 1440px - dashboards
-    full: 'max-w-full',     // Full width - special cases
-  }[maxWidth]
-
+export default function PageContainer({ children }: PageContainerProps) {
   return (
-    <div className={`${widthClass} mx-auto px-6 py-8`}>
+    <div className="l1-workspace-page py-8">
       {children}
     </div>
   )

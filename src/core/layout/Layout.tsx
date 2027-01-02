@@ -15,5 +15,5 @@ export default function Layout({children}:{children:ReactNode}){
  <nav aria-label="Pillars" className="l-dock">
  {[['overview','ONE'],['strategic-studio','S · Strategy'],['risk-studio','R · Risk'],['financial-studio','F · Finance']].map(([path,label])=><NavLink key={path} to={'/app/'+path}>{label}</NavLink>)}
  {accountId&&<label className="flex items-center gap-2 text-xs">Workspace <select aria-label="Workspace scope" className="bg-[#000000] border border-slate-500 rounded-full px-3 py-2 text-sm" value={organisation?.id||''} disabled={!ready} onChange={e=>{selectOrganisation(e.target.value||null)}}><option value="">Private account</option>{organisations.map(o=><option key={o.id} value={o.id}>{o.name} · {o.role}</option>)}</select></label>}
- </nav><main ref={main} id="main" tabIndex={-1} className="flex-1 min-w-0 overflow-y-auto">{children}</main><Footer/></div><AssistantLauncher/></div>
+ </nav><main ref={main} id="main" tabIndex={-1} className="l1-workspace-main flex-1 min-w-0 overflow-y-auto">{children}</main><Footer/></div><AssistantLauncher/></div>
 }

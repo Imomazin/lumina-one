@@ -7,7 +7,7 @@ export default function AssistantWorkspace() {
   useEffect(() => { setOpen(false) }, [setOpen])
   return <div className="h-full p-4 lg:p-6">
     <h1 className="sr-only">Lumina Assistant</h1>
-    <div className="mx-auto h-[calc(100dvh-12rem)] min-h-[520px] max-w-5xl rounded-2xl border border-slate-800 bg-[#000000] text-slate-100">
+    <div className="mx-auto h-[calc(100dvh-12rem)] min-h-[520px] w-full max-w-none rounded-2xl border border-slate-800 bg-[#000000] text-slate-100">
       <AssistantPanel variant="page" />
     </div>
   </div>
