@@ -115,6 +115,10 @@ A crawl of all 51 routes after the split matched the crawl before it in destinat
 
 The three images named after customers (`customer-financefirst-risk.jpg`, `customer-retailmax-forecast.jpg`, `customer-techcorp-dashboard.jpg`) were removed from `public/images` at the owner's request on 2 January 2027. They remain in git history. The unused `src/landing/LandingPage.tsx` now points at the neutral dashboard previews instead. Legal pages (privacy, terms) are not published; drafts need owner review first.
 
+## Cross-tenant security tests
+
+`npm run test:db` applies every migration to a disposable Postgres and runs the database tests, including a two-organisation test that checks every read, write, move, invitation, approval and file path across the boundary is refused. CI runs it on each push. See [security-tests.md](security-tests.md).
+
 ## Command centre
 
 The ONE overview now opens with an executive brief of exceeded limits and items to watch, each with routes to investigate, start a corrective action or ask the assistant, followed by approvals, interventions against targets, a decision dependency map and evidence freshness. See [command-centre.md](command-centre.md).

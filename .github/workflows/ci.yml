@@ -43,3 +43,12 @@ jobs:
         run: |
           npm run rehearsal -- rehearsal-output 12 20270122
           npm run replay -- rehearsal-output/bundle.json
+
+  database-policies:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Migrations and row level security tests on a disposable Postgres 16
+        run: PG_BIN=/usr/lib/postgresql/16/bin supabase/tests/local/run.sh
