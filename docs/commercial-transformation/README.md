@@ -33,7 +33,7 @@ Current totals across 50 routes: 870 buttons, 486 inputs, 34 charts and 12 table
 | Four scenario form fields on `/app/strategy` had labels not tied to the field | Fixed |
 | No horizontal overflow on any route at tablet or phone width | Confirmed |
 | Five images on three routes were hotlinked from images.unsplash.com and failed when that host was unreachable; they accounted for every console error found | Fixed. The Unsplash backdrops behind the engine prisms and the scenario banner are removed, leaving the original SVG prism and a gradient. A crawl of 50 routes on 1 January 2027 found no console errors |
-| Four images on the public landing and corporate intelligence pages still load from assets.science.nasa.gov and upload.wikimedia.org | Open, for the public site rebuild. The NASA images are public domain and can be self-hosted with a credit line; the Wikimedia bridge photo needs its licence checked first. Either needs those hosts allowed for one download, or original replacements |
+| Four images on the public landing and corporate intelligence pages loaded from assets.science.nasa.gov and upload.wikimedia.org | Landing page fixed: replaced with original SVG artwork. The NASA banner on `/app/corporate-intelligence` remains; it is public domain and can be self-hosted or replaced |
 | `/app/integrations` redirects to the command centre | Open. Integrations live inside each studio; a register page is planned |
 | The crawler's button check flagged collapsed panels as unnamed buttons | Crawler false positive, not a defect |
 
@@ -84,6 +84,32 @@ Public route `/demo`, outside sign-in. It tells one story on Fenmoor Foods (synt
 - Isolation: the page holds everything in memory and imports no authentication, Supabase or workspace storage. A test fails if it loads any of them, calls the network or touches browser storage. Every section is labelled synthetic.
 
 Checked in Chromium at 1366 and 390 pixels wide on 2 January 2027: no horizontal overflow, no console errors, nothing written to browser storage. The only outside requests are Google Fonts, which `index.html` loads for the whole site; self-hosting the font belongs to the public site rebuild. The landing page does not link to `/demo` yet.
+
+## Public site
+
+Changes to `/` on 2 January 2027 (`src/landing/LandingPageNew.tsx`, `src/landing/LandingArt.tsx`):
+
+- The three hotlinked NASA and Wikimedia photographs are replaced by original SVG artwork: a source-signal diagram for the data section and the nine-stage lifecycle loop. Both stop under reduced motion and with the page's pause control.
+- Inter is self-hosted from `@fontsource-variable/inter` (SIL Open Font Licence), so the site makes no request to Google Fonts.
+- The demonstration is linked from the navigation, the hero, each engine card, the lifecycle section and the footer. The engine card arrow used to open the app in a new tab.
+- The data section said the four sources were connected intelligence. It now says connectors are built into the studios and run when asked, because no successful live connection has been shown from this session. The 20 markets figure matches `src/intelligence/data.ts`.
+- New sections for the intervention lifecycle and the assistant, describing only what is built and tested.
+- Added a meta description, an SVG favicon and `robots.txt`, which keeps `/app/` and research task pages out of search indexes.
+
+No endorsements, customer names, statistics or prices appear on the page.
+
+Lighthouse 12 on the production build served locally, 2 January 2027:
+
+| Page | Profile | Performance | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- | --- |
+| `/` | Mobile | 96 | 100 | 100 | 100 |
+| `/` | Desktop | 100 | 100 | 100 | 100 |
+| `/demo` | Mobile | 90 | 100 | 100 | 100 |
+| `/demo` | Desktop | 99 | 100 | 100 | 100 |
+
+The demonstration computes its story in a Web Worker, which cut mobile blocking time from 540 ms to 30 ms. The remaining limit is the 515 KB main bundle every page loads; splitting public pages from the app is the next improvement. These are local results and must be repeated on the Vercel preview. Accessibility at 100 is an automated check, not a WCAG 2.2 AA audit; keyboard and screen reader testing is still to do.
+
+Not changed: `public/images` still holds photographs named after customers (for example `customer-techcorp-dashboard.jpg`). Only the unused `src/landing/LandingPage.tsx` refers to them, so the live site does not show them, but they are publicly served. Whether to keep them depends on the open decision about customer stories. Legal pages (privacy, terms) are not published; drafts need owner review first.
 
 ## Needs the owner
 

@@ -14,7 +14,7 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'cv11', 'ss01';
@@ -35,7 +35,7 @@ body {
 
 /* Lumina ONE: observatory design system */
 :root{--obs-bg:#09080e;--obs-panel:#12101b;--obs-border:#302b40;--obs-text:#f1edf8;--obs-muted:#ada6ba;--obs-accent:#b6a3fb;--obs-blue:#b9abff}
-.lumina-observatory{background:var(--obs-bg);color:var(--obs-text);min-height:100vh;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+.lumina-observatory{background:var(--obs-bg);color:var(--obs-text);min-height:100vh;overflow:hidden;font-family:'Inter Variable',Inter,system-ui,sans-serif}
 .lo-nav{max-width:1700px;margin:auto;height:82px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,85px);gap:24px;border-bottom:1px solid var(--obs-border)}
 .lo-wordmark,.lo-sidebar-brand{display:flex;align-items:center;gap:13px;font-size:19px;letter-spacing:.12em;font-weight:650;text-decoration:none;color:#f6f1e9;white-space:nowrap}
 .lo-mark{font-size:37px;color:var(--obs-accent);line-height:1;display:inline-block}.lo-one{color:var(--obs-accent);font-weight:400}.lo-wordmark small,.lo-sidebar-brand small{display:block;font-size:8px;letter-spacing:.23em;color:var(--obs-muted);margin-top:4px}
@@ -53,7 +53,7 @@ body {
 .obs-attach{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.obs-attach .obs-link{border:1px solid var(--obs-border);padding:7px 10px;border-radius:3px}.obs-attach .obs-note{max-width:280px}
 
 /* Lumina ONE — restored diamond and translucent engine cubes */
-.lumina-prism{--prism-bg:#08070d;--prism-white:#f7f3ff;--prism-muted:#b0a7be;--prism-border:#30283d;--prism-violet:#b6a3fb;background:var(--prism-bg);color:var(--prism-white);min-height:100vh;overflow:hidden;font-family:Inter,system-ui,sans-serif;position:relative}
+.lumina-prism{--prism-bg:#08070d;--prism-white:#f7f3ff;--prism-muted:#b0a7be;--prism-border:#30283d;--prism-violet:#b6a3fb;background:var(--prism-bg);color:var(--prism-white);min-height:100vh;overflow:hidden;font-family:'Inter Variable',Inter,system-ui,sans-serif;position:relative}
 .prism-header{max-width:1620px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:24px;height:84px;padding:0 clamp(20px,5vw,82px);border-bottom:1px solid #211b2a;position:relative;z-index:5}
 .prism-logo{display:block;text-decoration:none;flex-shrink:0}.prism-header nav,.prism-header-actions{display:flex;align-items:center;gap:26px;font-size:13px;white-space:nowrap}.prism-header nav a,.prism-header-actions>a:first-child{color:#c0b6cd;text-decoration:none}.prism-header nav a:hover,.prism-header-actions>a:first-child:hover{color:#fff}
 .prism-button,.prism-secondary{display:inline-flex;justify-content:center;align-items:center;gap:12px;text-decoration:none;font-size:13px;font-weight:600;padding:14px 20px;border-radius:7px;line-height:1.2;transition:background .2s,transform .2s,border-color .2s;white-space:nowrap}
@@ -80,3 +80,17 @@ body {
 .lo-basis-draft{border-color:#a16207;background:rgba(161,98,7,.16)}
 .lo-basis-missing{color:#94a3b8}
 .lo-basis a{color:#67e8f9;text-decoration:underline}
+.prism-art-panel{background:radial-gradient(ellipse at 50% 45%,#1c1629,#07060c 70%)}
+.prism-signal-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.prism-signal-pulse{stroke-dasharray:14 400;stroke-dashoffset:414;animation:prism-pulse 4.2s linear infinite}
+@keyframes prism-pulse{to{stroke-dashoffset:0}}
+.prism-loop{border:1px solid #2f273b;border-radius:14px;padding:clamp(8px,2vw,24px);display:flex;justify-content:center}
+.prism-loop-art{width:100%;max-width:560px;height:auto}
+.prism-loop-run{stroke-dasharray:8 92;animation:prism-run 9s linear infinite;transform-origin:210px 210px}
+@keyframes prism-run{to{stroke-dashoffset:-100}}
+.prism-assist{max-width:1620px;margin:0 auto;padding:40px clamp(20px,5vw,82px) 80px;border-top:1px solid #2f273b}
+.prism-assist h2{font-size:clamp(28px,3.4vw,44px);font-weight:500;letter-spacing:-.04em;margin:10px 0}
+.prism-assist p{color:var(--prism-muted);max-width:640px;line-height:1.6;margin-bottom:18px}
+.prism-footer nav{display:flex;gap:18px;flex-wrap:wrap}
+.motion-paused .prism-signal-pulse,.motion-paused .prism-loop-run{animation:none}
+@media (prefers-reduced-motion:reduce){.prism-signal-pulse,.prism-loop-run{animation:none}}

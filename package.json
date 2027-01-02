@@ -21,6 +21,7 @@
   "dependencies": {
     "@ai-sdk/gateway": "4.0.183",
     "@anthropic-ai/sdk": "1.25.0",
+    "@fontsource-variable/inter": "6.0.3",
     "@supabase/supabase-js": "^2.90.1",
     "ai": "7.1.23",
     "framer-motion": "^12.27.0",

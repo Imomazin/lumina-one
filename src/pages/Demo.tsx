@@ -3,9 +3,10 @@
  * This page must not import workspace storage, authentication or Supabase;
  * a test enforces that it makes no network or storage calls.
  */
-import { useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { demoStory } from '../demo/story'
+import { demoStory, DEMO_LABEL, type DemoStory } from '../demo/story'
+import { demoWorkspace } from '../assistant/fixtures'
 import { recordStage } from '../core/lifecycle'
 import { met } from '../core/corrections'
 import { LifecycleStrip } from './LifecycleStrip'
@@ -19,8 +20,46 @@ function Source({ p }: { p: { source: string | null; engine: string; versionStat
   return <p className="demo-source">Source: {p.source ?? 'not recorded'} · {p.versionState ?? 'Unknown'} version · engine {p.engine}</p>
 }
 
+/** Runs the engines off the main thread where the browser allows it, so the page paints first. */
+function useStory() {
+  const [story, setStory] = useState<DemoStory | null>(null)
+  useEffect(() => {
+    if (typeof Worker === 'undefined') { setStory(demoStory()); return }
+    const worker = new Worker(new URL('../demo/story.worker.ts', import.meta.url), { type: 'module' })
+    worker.onmessage = (e: MessageEvent<DemoStory>) => { setStory(e.data); worker.terminate() }
+    worker.onerror = () => { setStory(demoStory()); worker.terminate() }
+    return () => worker.terminate()
+  }, [])
+  return story
+}
+
+function Shell({ children, busy }: { children: React.ReactNode; busy?: boolean }) {
+  return <div className="demo">
+    <header className="demo-top">
+      <Link to="/" className="demo-brand">Lumina ONE</Link>
+      <nav aria-label="Demonstration steps">{steps.map(([id, label], i) => <a key={id} href={'#' + id}>{i + 1}. {label}</a>)}</nav>
+      <Link to="/login" className="demo-cta">Sign in</Link>
+    </header>
+    <p className="demo-banner" role="note"><strong>Synthetic demonstration.</strong> {DEMO_LABEL} Nothing you do here is saved, and this page cannot see any other workspace.</p>
+    <main aria-busy={busy || undefined}>{children}</main>
+  </div>
+}
+
+const fenmoor = demoWorkspace('fenmoor')
+
+/** Needs only the fixture, so it paints before the engines finish. */
+function Organisation() {
+  return <section id="organisation" className="demo-card">
+    <p className="demo-eyebrow">1. Organisation</p>
+    <h1>{fenmoor?.organisation}</h1>
+    <p>{fenmoor?.summary} The board must decide where to put its capital budget and what to do about the risks above appetite.</p>
+    <p>Each pillar below shows the approved model version and the engine that produced every figure. The interventions then follow the Lumina lifecycle, and the last section is the board report that results.</p>
+  </section>
+}
+
 export default function Demo() {
-  const story = useMemo(() => demoStory(), [])
+  const story = useStory()
+  if (!story) return <Shell busy><Organisation /><section className="demo-card"><p>Running the engines on the synthetic workspace.</p></section></Shell>
   const { workspace: w, strategy, risk, loss, finance, actions, review, findings } = story
   const s = strategy.data, r = risk.data, l = loss.data, f = finance.data
   const outcomes = actions.map(a => {
@@ -30,21 +69,8 @@ export default function Demo() {
     return { ...a, life, path, last, success: life.done }
   })
 
-  return <div className="demo">
-    <header className="demo-top">
-      <Link to="/" className="demo-brand">Lumina ONE</Link>
-      <nav aria-label="Demonstration steps">{steps.map(([id, label], i) => <a key={id} href={'#' + id}>{i + 1}. {label}</a>)}</nav>
-      <Link to="/login" className="demo-cta">Sign in</Link>
-    </header>
-    <p className="demo-banner" role="note"><strong>Synthetic demonstration.</strong> {story.ctx.label} Nothing you do here is saved, and this page cannot see any other workspace. Told as of {date(story.asOf)}.</p>
-
-    <main>
-      <section id="organisation" className="demo-card">
-        <p className="demo-eyebrow">1. Organisation</p>
-        <h1>{w.organisation}</h1>
-        <p>{w.summary} The board must decide where to put a capital budget of {f.capitalBudget} million while two risks sit above appetite.</p>
-        <p>Each pillar below shows the approved model version and the engine that produced every figure. The interventions then follow the Lumina lifecycle, and the last section is the board report that results.</p>
-      </section>
+  return <Shell>
+      <Organisation />
 
       <section id="strategy" className="demo-card" style={{ '--tone': '#a78bfa' } as React.CSSProperties}>
         <p className="demo-eyebrow">2. Lumina S · Strategy</p>
@@ -124,6 +150,6 @@ export default function Demo() {
         <p>{story.ctx.label} Strategic scores are ordinal and risk scores are likelihood times impact on a 1 to 25 scale; neither is a probability or an amount of money.</p>
         <button type="button" className="demo-print" onClick={() => window.print()}>Print the board report</button>
       </section>
-    </main>
-  </div>
+    <p className="demo-source">Told as of {date(story.asOf)}.</p>
+  </Shell>
 }
