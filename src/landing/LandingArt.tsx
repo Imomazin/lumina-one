@@ -1,5 +1,5 @@
 /** Original artwork for the public site. No photographs or third-party assets. */
-import { STAGES } from '../core/lifecycle'
+import { STAGES } from '../core/stages'
 
 const sources = [
   { x: 70, y: 70, c: '#a78bfa' },

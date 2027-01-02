@@ -33,7 +33,7 @@ Current totals across 50 routes: 870 buttons, 486 inputs, 34 charts and 12 table
 | Four scenario form fields on `/app/strategy` had labels not tied to the field | Fixed |
 | No horizontal overflow on any route at tablet or phone width | Confirmed |
 | Five images on three routes were hotlinked from images.unsplash.com and failed when that host was unreachable; they accounted for every console error found | Fixed. The Unsplash backdrops behind the engine prisms and the scenario banner are removed, leaving the original SVG prism and a gradient. A crawl of 50 routes on 1 January 2027 found no console errors |
-| Four images on the public landing and corporate intelligence pages loaded from assets.science.nasa.gov and upload.wikimedia.org | Landing page fixed: replaced with original SVG artwork. The NASA banner on `/app/corporate-intelligence` remains; it is public domain and can be self-hosted or replaced |
+| Images on the public landing, overview, corporate intelligence and global risk pages loaded from assets.science.nasa.gov and upload.wikimedia.org | Fixed on 2 January 2027. The landing page uses original SVG artwork, the overview hero and corporate intelligence banner use gradients, and the seismic map uses a CSS latitude and longitude grid (30 degree lines) in place of the Black Marble photograph. No page loads an outside image. `src/landing/editorialPhotos.ts` still builds Unsplash URLs but nothing imports it |
 | `/app/integrations` redirects to the command centre | Open. Integrations live inside each studio; a register page is planned |
 | The crawler's button check flagged collapsed panels as unnamed buttons | Crawler false positive, not a defect |
 
@@ -98,16 +98,20 @@ Changes to `/` on 2 January 2027 (`src/landing/LandingPageNew.tsx`, `src/landing
 
 No endorsements, customer names, statistics or prices appear on the page.
 
-Lighthouse 12 on the production build served locally, 2 January 2027:
+Public pages no longer load the app. `src/App.tsx` is now a small router for `/`, `/demo` and `/research`; everything that needs sign-in, organisations or workspace state moved to `src/AppShell.tsx`, which loads only for `/login` and `/app`. The first bundle fell from 516 KB to 214 KB (69 KB compressed): React, the router and the landing page. Supabase, zod and the workspace stores now arrive with the app shell. The lifecycle stage names moved to `src/core/stages.ts` so the landing page can draw the loop without loading the lifecycle schemas.
 
-| Page | Profile | Performance | Accessibility | Best practices | SEO |
+Lighthouse 12, mobile profile, production build served locally, 2 January 2027:
+
+| Page | Performance | Accessibility | Best practices | SEO | Scripts transferred |
 | --- | --- | --- | --- | --- | --- |
-| `/` | Mobile | 96 | 100 | 100 | 100 |
-| `/` | Desktop | 100 | 100 | 100 | 100 |
-| `/demo` | Mobile | 90 | 100 | 100 | 100 |
-| `/demo` | Desktop | 99 | 100 | 100 | 100 |
+| `/` | 99 | 100 | 100 | 100 | 68 KB |
+| `/demo` | 95 | 100 | 100 | 100 | 160 KB |
+| `/login` | 95 | 100 | 100 | 100 | 162 KB |
+| `/research` | 94 | 95 | 100 | 100 | 128 KB |
 
-The demonstration computes its story in a Web Worker, which cut mobile blocking time from 540 ms to 30 ms. The remaining limit is the 515 KB main bundle every page loads; splitting public pages from the app is the next improvement. These are local results and must be repeated on the Vercel preview. Accessibility at 100 is an automated check, not a WCAG 2.2 AA audit; keyboard and screen reader testing is still to do.
+Desktop scores before the split were 100 for `/` and 99 for `/demo`. The demonstration computes its story in a Web Worker and paints the organisation card first. These are local results and must be repeated on the Vercel preview. Accessibility at 100 is an automated check, not a WCAG 2.2 AA audit; keyboard and screen reader testing is still to do. The research page scores 95 because grey text in the workbench has a contrast ratio of 3.66 against the 4.5 needed; the research edition is protected, so the fix waits for the accessibility audit.
+
+A crawl of all 51 routes after the split matched the crawl before it in destination, heading and content, apart from the intended changes to `/` and the new `/demo`.
 
 The three images named after customers (`customer-financefirst-risk.jpg`, `customer-retailmax-forecast.jpg`, `customer-techcorp-dashboard.jpg`) were removed from `public/images` at the owner's request on 2 January 2027. They remain in git history. The unused `src/landing/LandingPage.tsx` now points at the neutral dashboard previews instead. Legal pages (privacy, terms) are not published; drafts need owner review first.
 

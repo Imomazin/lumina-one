@@ -10,8 +10,8 @@
  */
 import { z } from 'zod'
 
-export const STAGES = ['Identify', 'Diagnose', 'Evaluate', 'Recommend', 'Approve', 'Execute', 'Monitor', 'Verify', 'Reassess'] as const
-export type Stage = typeof STAGES[number]
+import type { Stage } from './stages'
+export { STAGES, type Stage } from './stages'
 
 const text = (max: number) => z.string().trim().min(1).max(max)
 export const NO_ACTION = 'Take no action and keep monitoring the measure.'
