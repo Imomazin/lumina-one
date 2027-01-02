@@ -32,7 +32,7 @@ export function LandingPage() {
     <div className="min-h-screen bg-slate-900">
       {/* Header */}
       <header className="border-b border-slate-800 bg-slate-900/95 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="w-full l1-page-gutter py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-600 to-purple-600 shadow-lg" />
             <div>
@@ -64,7 +64,7 @@ export function LandingPage() {
         </div>
 
         {/* Content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-32 md:py-40">
+        <div className="relative z-10 w-full l1-page-gutter py-32 md:py-40">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -111,7 +111,7 @@ export function LandingPage() {
 
       {/* Enterprise Value Pillars */}
       <section className="bg-slate-950 py-24">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="w-full l1-page-gutter">
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -171,7 +171,7 @@ export function LandingPage() {
 
       {/* How Lumina One Works */}
       <section className="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 py-24">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="w-full l1-page-gutter">
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -303,7 +303,7 @@ export function LandingPage() {
 
       {/* Feature Highlights */}
       <section className="bg-slate-950 py-24">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="w-full l1-page-gutter">
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -396,7 +396,7 @@ export function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-slate-800 bg-slate-950 py-12">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="w-full l1-page-gutter">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-600 to-purple-600" />

@@ -169,7 +169,7 @@ export default function FinanceData() {
     {message && <p role="status" className="text-emerald-300 mt-3">{message}</p>}
   </div>
 
-  if (!l) return <section className="lr-register px-4 py-6 md:px-8 text-[#eeeae2] text-sm max-w-4xl">
+  if (!l) return <section className="lr-register px-4 py-6 md:px-8 text-[#eeeae2] text-sm w-full">
     <h2 className="text-2xl">Financial data</h2>
     <p className="mt-2 text-slate-300">Import period-end trial balances, map your chart of accounts to standard lines and check the data before using it. Historical statements are built from the imported balances and the latest complete year can set the forecast's opening balance sheet and drivers.</p>
     <div className={card + ' mt-4'}>{settings}<button className="bg-[#c9ded7] text-[#10171b] rounded px-4 py-2 mt-4" onClick={() => setL({ ...ledger, audit: log([], now(), 'Created', 'Dataset in ' + scaleLabel(ledger)) })}>Start the dataset</button></div>

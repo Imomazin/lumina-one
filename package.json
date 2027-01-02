@@ -14,7 +14,8 @@
     "replay": "node scripts/run-ts.mjs scripts/replay.ts",
     "rehearsal": "node scripts/run-ts.mjs scripts/rehearsal.ts",
     "visual:check": "node scripts/visual-check.mjs",
-    "validate": "npm run type-check && npm run lint && npm run test"
+    "validate": "npm run type-check && npm run lint && npm run test",
+    "appearance:check": "node scripts/appearance-check.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.90.1",
