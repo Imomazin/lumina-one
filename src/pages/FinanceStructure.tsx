@@ -6,7 +6,7 @@ import {
   type StatementsModel, type StatementsResult, type BusinessUnit, type Tranche, type Revolver, type FxRate,
 } from '../core/calc/statements'
 
-const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const input = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const palette = ['#65cdbe', '#f1c57b', '#ff978c', '#9db7ff', '#c9ded7', '#d6a2e8', '#eeeae2', '#7fb3a6']
 const fmt = (v: number | null, dp = 1) => v === null ? 'n/a' : Math.abs(v) < 0.05 && dp === 1 ? '0.0' : v < 0 ? '(' + Math.abs(v).toFixed(dp) + ')' : v.toFixed(dp)
@@ -185,7 +185,7 @@ function CurrencyExposure({ model, r, unit }: { model: StatementsModel; r: State
         <figcaption className="font-semibold">Revenue by currency, share of each year</figcaption>
         <svg viewBox={`0 0 400 ${mixes.length * 26 + 6}`} className="w-full mt-2" role="img" aria-label={'Revenue share by currency: ' + mixes.map(m => m.year + ' ' + m.mix.map(c => c.currency + ' ' + (m.total > 0 ? (c.revenue / m.total * 100).toFixed(0) : '0') + '%').join(', ')).join('; ')}>
           {mixes.map((m, j) => { let x = 50; return <g key={m.year}>
-            <text x="0" y={j * 26 + 19} fill="#cbd5e1" fontSize="12">{m.year}</text>
+            <text x="0" y={j * 26 + 19} fill="#cbd5e1" fontSize="10">{m.year}</text>
             {m.mix.map(c => { const w = m.total > 0 ? c.revenue / m.total * 345 : 0; const el = <rect key={c.currency} x={x} y={j * 26 + 5} width={Math.max(0, w)} height="18" fill={colour(c.currency)}><title>{c.currency} {(c.revenue / m.total * 100).toFixed(1)}%</title></rect>; x += w; return el })}
           </g> })}
         </svg>
@@ -241,8 +241,8 @@ function DebtProfile({ r, unit }: { r: StatementsResult; unit: string }) {
           <line x1="30" x2="595" y1="170" y2="170" stroke="#ffffff55" />
           {cols.map((c, j) => { let y = 170; const total = c.parts.reduce((a, v) => a + v, 0); return <g key={c.label}>
             {c.parts.map((v, k) => { const h = v / hi * 140; y -= h; return v > 0 ? <rect key={k} x={35 + j * w + w * 0.15} width={w * 0.7} y={y} height={h} fill={palette[k % palette.length]} opacity={j === cols.length - 1 ? 0.55 : 1}><title>{term[k].name} {v.toFixed(2)}</title></rect> : null })}
-            {total > 0 && <text x={35 + j * w + w / 2} y={y - 5} textAnchor="middle" fill="#eeeae2" fontSize="11">{fmt(total)}</text>}
-            <text x={35 + j * w + w / 2} y="188" textAnchor="middle" fill="#cbd5e1" fontSize="11">{c.label}</text></g> })}
+            {total > 0 && <text x={35 + j * w + w / 2} y={y - 5} textAnchor="middle" fill="#eeeae2" fontSize="10">{fmt(total)}</text>}
+            <text x={35 + j * w + w / 2} y="188" textAnchor="middle" fill="#cbd5e1" fontSize="10">{c.label}</text></g> })}
         </svg>
         <div className="flex flex-wrap gap-3 text-xs mt-1">{term.map((l, k) => <span key={l.name + k}><span className="inline-block w-3 h-3 mr-1 align-middle" style={{ background: palette[k % palette.length] }} />{l.name}</span>)}</div>
       </figure>

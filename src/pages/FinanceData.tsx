@@ -11,7 +11,7 @@ import {
 } from '../core/calc/ledger'
 import { currencies, sampleStatements, type StatementsModel, type Opening, type Drivers } from '../core/calc/statements'
 
-const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const input = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const button = 'border rounded px-3 py-2'
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -169,7 +169,7 @@ export default function FinanceData() {
     {message && <p role="status" className="text-emerald-300 mt-3">{message}</p>}
   </div>
 
-  if (!l) return <section className="lr-register px-4 py-6 md:px-8 text-[#eeeae2] text-sm max-w-4xl">
+  if (!l) return <section className="lr-register px-4 py-6 md:px-8 text-[#eeeae2] text-sm w-full">
     <h2 className="text-2xl">Financial data</h2>
     <p className="mt-2 text-slate-300">Import period-end trial balances, map your chart of accounts to standard lines and check the data before using it. Historical statements are built from the imported balances and the latest complete year can set the forecast's opening balance sheet and drivers.</p>
     <div className={card + ' mt-4'}>{settings}<button className="bg-[#c9ded7] text-[#10171b] rounded px-4 py-2 mt-4" onClick={() => setL({ ...ledger, audit: log([], now(), 'Created', 'Dataset in ' + scaleLabel(ledger)) })}>Start the dataset</button></div>
@@ -242,10 +242,10 @@ export default function FinanceData() {
               <label className={button + ' text-xs cursor-pointer'}>Import mapping<input type="file" className="sr-only" accept=".csv,.xlsx" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void readMappingFile(f) }} /></label>
             </div></div>
           <div className="overflow-auto max-h-96 mt-2"><table className="w-full">
-            <thead className="sticky top-0 bg-[#10171b]"><tr className="text-slate-300 text-left"><th className="p-1">Code</th><th className="p-1">Name</th><th className="p-1">Standard line</th><th className="p-1 text-right">Balances</th></tr></thead>
+            <thead className="sticky top-0 bg-[#000000]"><tr className="text-slate-300 text-left"><th className="p-1">Code</th><th className="p-1">Name</th><th className="p-1">Standard line</th><th className="p-1 text-right">Balances</th></tr></thead>
             <tbody>{accounts.map(a => <tr key={a.code} className="border-t border-[#3b4c52]">
               <td className="p-1 tabular-nums">{a.code}</td><td className="p-1">{a.name}</td>
-              <td className="p-1"><select aria-label={'Line for ' + a.code} className={'bg-[#10171b] border rounded p-1 w-full ' + (a.line ? 'border-[#3b4c52]' : 'border-amber-500')} value={a.line ?? ''} onChange={e => setL(mapAccount(ledger, a.code, (e.target.value || null) as LineName | null, now()))}>
+              <td className="p-1"><select aria-label={'Line for ' + a.code} className={'bg-[#000000] border rounded p-1 w-full ' + (a.line ? 'border-[#3b4c52]' : 'border-amber-500')} value={a.line ?? ''} onChange={e => setL(mapAccount(ledger, a.code, (e.target.value || null) as LineName | null, now()))}>
                 <option value="">Not mapped</option>
                 {(['pl', 'asset', 'liability', 'equity'] as const).map(kind => <optgroup key={kind} label={{ pl: 'Profit and loss', asset: 'Assets', liability: 'Liabilities', equity: 'Equity' }[kind]}>{lineNames.filter(n => lineDefs[n] === kind).map(n => <option key={n}>{n}</option>)}</optgroup>)}
               </select></td>

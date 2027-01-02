@@ -5,7 +5,7 @@ import { dossierAdapter, type Project } from './EnterpriseWorkspace'
 import { proprietarySchema, emptyProprietary, readRegistry, frameworkText, registryPrefix, packetTitle, type Proprietary } from '../frameworks/proprietary'
 import { pillars } from '../frameworks/catalogue'
 
-const field = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const field = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const lines = (s: string) => s.split('\n').map(x => x.trim()).filter(Boolean)
 
 export default function FrameworkRegistry() {
@@ -33,7 +33,7 @@ export default function FrameworkRegistry() {
   }
   const e = editing
 
-  return <section className="min-h-full bg-[#10171b] text-[#eeeae2] p-6 md:p-10 text-sm">
+  return <section className="min-h-full bg-[#000000] text-[#eeeae2] p-6 md:p-10 text-sm">
     <header className="max-w-4xl"><p className="text-xs tracking-widest uppercase text-slate-400">Framework library</p><h1 className="text-3xl mt-1">Authorised proprietary frameworks</h1>
       <p className="text-slate-300 mt-3">Register frameworks that belong to your organisation or its founders so they can be used beside the published catalogue. Lumina provides the structure only: every description, construct, definition, prompt and citation is entered by the rights holder and shown as theirs. Nothing here is generated or pre-filled.</p>
       <p className="text-slate-400 mt-2">A framework appears in the library only once it records who authorised it, when and on what terms. Established concepts from published research, such as organisational ambidexterity, stay in the main catalogue under their original sources and should not be entered here as proprietary.</p>
@@ -44,7 +44,7 @@ export default function FrameworkRegistry() {
     {invalid > 0 && <p className="text-amber-300 mt-4">{invalid} registry record{invalid > 1 ? 's' : ''} could not be read and {invalid > 1 ? 'are' : 'is'} not shown.</p>}
     {message && <p role="status" className="mt-4">{message}</p>}
 
-    <div className="overflow-x-auto mt-6 max-w-5xl" tabIndex={0} role="region" aria-label="Framework registry table"><table className="w-full">
+    <div className="overflow-x-auto mt-6 w-full" tabIndex={0} role="region" aria-label="Framework registry table"><table className="w-full">
       <thead><tr className="text-left border-b border-[#3b4c52]"><th className="p-2">Framework</th><th>Library</th><th>Rights holder</th><th>Status</th><th>Authorised</th><th>Versions</th><th></th></tr></thead>
       <tbody>{entries.map(x => <tr key={x.dossierId} className="border-b border-[#24343a]"><td className="p-2">{x.framework.name}</td><td>{pillars.find(p => p.id === x.framework.pillar)?.name}</td><td>{x.framework.rightsHolder}</td><td>{x.framework.status}</td>
         <td>{x.framework.status === 'Authorised' ? `${x.framework.authorisation.by}, ${x.framework.authorisation.date}` : '—'}</td><td>{x.versions}</td>
@@ -53,7 +53,7 @@ export default function FrameworkRegistry() {
     </div>
     <button className="bg-[#c9ded7] text-[#10171b] rounded px-4 py-2 mt-4 disabled:opacity-40" disabled={!canWrite || !ready} onClick={() => open(null, emptyProprietary())}>Register a framework</button>
 
-    {e && <div className="mt-6 border border-[#c9ded7] rounded-xl p-5 max-w-5xl" role="dialog" aria-label="Framework">
+    {e && <div className="mt-6 border border-[#c9ded7] rounded-xl p-5 w-full" role="dialog" aria-label="Framework">
       <div className="grid md:grid-cols-3 gap-3">
         <label className="md:col-span-2">Framework name<input className={field} value={e.f.name} onChange={v => setEditing({ ...e, f: { ...e.f, name: v.target.value } })} /></label>
         <label>Library<select className={field} value={e.f.pillar} onChange={v => setEditing({ ...e, f: { ...e.f, pillar: v.target.value as Proprietary['pillar'] } })}>{pillars.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>

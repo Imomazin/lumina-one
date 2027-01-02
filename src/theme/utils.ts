@@ -39,13 +39,13 @@ export const gradients = {
   neutral: 'bg-gradient-to-br from-gray-500 via-slate-600 to-zinc-700',
 
   // Module-specific gradients
-  strategy: 'bg-gradient-to-br from-blue-500 via-cyan-600 to-teal-700',
-  risk: 'bg-gradient-to-br from-purple-500 via-indigo-600 to-blue-700',
-  finance: 'bg-gradient-to-br from-emerald-500 via-green-600 to-lime-700',
+  strategy: 'bg-gradient-to-br from-blue-500 via-blue-700 to-blue-900',
+  risk: 'bg-gradient-to-br from-red-500 via-red-700 to-red-900',
+  finance: 'bg-gradient-to-br from-yellow-400 via-yellow-600 to-yellow-800',
 
   // Dark variants
-  darkHero: 'bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900',
-  darkCard: 'bg-gradient-to-br from-gray-800 to-slate-900',
+  darkHero: 'bg-black',
+  darkCard: 'bg-gray-900',
 } as const
 
 /**

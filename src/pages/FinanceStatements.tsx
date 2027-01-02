@@ -9,7 +9,7 @@ import {
 } from '../core/calc/statements'
 import { z } from 'zod'
 
-const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1 tabular-nums'
+const input = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1 tabular-nums'
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const fmt = (v: number | null, dp = 1) => v === null ? 'n/a' : Math.abs(v) < 0.05 && dp === 1 ? '0.0' : v < 0 ? '(' + Math.abs(v).toFixed(dp) + ')' : v.toFixed(dp)
 
@@ -73,8 +73,8 @@ function Bridge({ items, unit }: { items: { name: string; value: number; total?:
     <line x1="0" x2="600" y1={y(0)} y2={y(0)} stroke="#ffffff55" />
     {bars.map((b, j) => { const top = Math.min(y(b.start), y(b.end)), h = Math.max(1, Math.abs(y(b.start) - y(b.end))); return <g key={b.name}>
       <rect x={j * w + w * 0.2} width={w * 0.6} y={top} height={h} rx="3" fill={b.total ? '#ffe4ad' : b.value < 0 ? '#ff978c' : '#65cdbe'} />
-      <text x={j * w + w / 2} y={top - 6} textAnchor="middle" fill="#eeeae2" fontSize="12">{fmt(b.value)}</text>
-      <text x={j * w + w / 2} y="200" textAnchor="middle" fill="#cbd5e1" fontSize="11">{b.name}</text></g> })}
+      <text x={j * w + w / 2} y={top - 6} textAnchor="middle" fill="#eeeae2" fontSize="10">{fmt(b.value)}</text>
+      <text x={j * w + w / 2} y="200" textAnchor="middle" fill="#cbd5e1" fontSize="10">{b.name}</text></g> })}
   </svg>
 }
 
@@ -89,7 +89,7 @@ function Trajectories({ model }: { model: StatementsModel }) {
     <svg viewBox="0 0 600 190" className="w-full" role="img" aria-label={'Closing cash by scenario: ' + runs.map(r => r.s + ' ' + r.years.map(v => v.closingCash.toFixed(1)).join(', ')).join('; ')}>
       <line x1="30" x2="590" y1={y(0)} y2={y(0)} stroke="#ffffff55" />
       {runs.map(r => <polyline key={r.s} fill="none" stroke={colour[r.s]} strokeWidth={r.s === model.scenario ? 3 : 1.5} strokeDasharray={r.s === 'Custom' ? '4 3' : undefined} points={r.years.map((v, j) => x(j) + ',' + y(v.closingCash)).join(' ')} />)}
-      {runs[0].years.map((v, j) => <text key={j} x={x(j)} y="182" textAnchor="middle" fill="#cbd5e1" fontSize="11">{v.year}</text>)}
+      {runs[0].years.map((v, j) => <text key={j} x={x(j)} y="182" textAnchor="middle" fill="#cbd5e1" fontSize="10">{v.year}</text>)}
     </svg>
     <figcaption className="flex flex-wrap gap-4 text-xs">{runs.map(r => <span key={r.s} style={{ color: colour[r.s] }}>{r.s}{r.s === model.scenario ? ' (selected)' : ''}</span>)}</figcaption>
   </figure>
@@ -163,7 +163,7 @@ export default function FinanceStatements() {
     <PeriodsPanel model={model} r={r} update={update} unit={unit} />
 
     <div className={card + ' mt-4'}>
-      <div role="tablist" aria-label="Statements" className="flex flex-wrap gap-1">{Object.keys(views).map(k => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={'rounded px-3 py-2 ' + (view === k ? 'bg-[#26343a]' : '')}>{k}</button>)}</div>
+      <div role="tablist" aria-label="Statements" className="flex flex-wrap gap-1">{Object.keys(views).map(k => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={'rounded px-3 py-2 ' + (view === k ? 'bg-[#1c1c1c]' : '')}>{k}</button>)}</div>
       <div className="relative overflow-x-auto mt-2"><table className="w-full min-w-[40rem] tabular-nums">
         <thead><tr className="text-slate-300"><th className="text-left p-1">{unit} · {r.scenario}</th>{r.years.map(y => <th key={y.year} className="text-right p-1">{y.year}</th>)}</tr></thead>
         <tbody>{views[view].filter(([, get, kind]) => kind !== 'fx' || r.years.some(y => Math.abs(get(y) ?? 0) > 1e-9)).map(([name, get, kind]) => <tr key={name} className={'border-t border-[#3b4c52] ' + (kind === 'bold' ? 'font-semibold' : kind === 'sub' ? 'text-slate-400' : '')}>

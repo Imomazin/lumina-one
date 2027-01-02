@@ -19,7 +19,7 @@ function inline(text: string, key: string): ReactNode[] {
   for (const m of text.matchAll(re)) {
     if (m.index > last) out.push(text.slice(last, m.index))
     const k = key + '-' + i++
-    if (m[1]) out.push(<span key={k} className={'inline-block text-[11px] leading-4 px-1.5 rounded border mr-1 align-middle ' + LABELS[m[1]]} title={m[1] === 'Calculation' ? 'Produced by a Lumina engine' : m[1] === 'Record' ? 'Read from a saved record' : m[1] === 'Assumption' ? 'Input given in the conversation' : 'Interpretation by the assistant'}>{m[1]}</span>)
+    if (m[1]) out.push(<span key={k} className={'inline-block text-[10px] leading-4 px-1.5 rounded border mr-1 align-middle ' + LABELS[m[1]]} title={m[1] === 'Calculation' ? 'Produced by a Lumina engine' : m[1] === 'Record' ? 'Read from a saved record' : m[1] === 'Assumption' ? 'Input given in the conversation' : 'Interpretation by the assistant'}>{m[1]}</span>)
     else if (m[2]) out.push(<strong key={k}>{m[2]}</strong>)
     else out.push(<code key={k} className="px-1 rounded bg-slate-800 text-[0.9em]">{m[3]}</code>)
     last = m.index + m[0].length

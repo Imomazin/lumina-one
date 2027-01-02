@@ -3,7 +3,7 @@ import { useDraft } from './useDraft'
 import { emptyRegister, categories, score, type Register, type Risk } from '../core/calc/risk'
 import { cells, cellOf, cellBand, appetiteOverlay, filterRisks, overlayLimit, movements, positionsAt, type Scale, type Layer, type Band } from '../core/calc/matrix'
 
-const field = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const field = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 /** Band fills chosen to keep white text above 4.5:1 contrast; each cell also names its band. */
 const fill: Record<Band, string> = { Low: '#1f5f4a', Moderate: '#6b5d12', High: '#8a4a1f', Severe: '#7f1d1d' }
 const layerColour: Record<Layer, string> = { inherent: '#cbd5e1', residual: '#fbbf24', target: '#6ee7b7' }
@@ -56,14 +56,14 @@ export default function RiskMatrix() {
               {overlay && ov !== 'Within' && <rect x={x + 1} y={y + 1} width={C - 2} height={C - 2} fill={ov === 'Above' ? 'url(#mx-hatch)' : 'none'} opacity={0.35} stroke="#fda4af" strokeWidth={2} strokeDasharray={ov === 'Partly above' ? '6 4' : undefined} />}
               <text x={x + 6} y={y + 14} fill="#f1f5f9" fontSize={10}>{band}</text>
               {view !== 'transitions' && view !== 'compare' && <>
-                {members.slice(0, scale === 5 ? 4 : 8).map((r, j) => <text key={r.id} x={x + 6 + (j % 2) * (C / 2 - 4)} y={y + 32 + Math.floor(j / 2) * 15} fill="#fff" fontSize={11} fontWeight={600}><title>{`${r.ref} ${r.title}: ${layer} ${score(r[layer])}`}</title>{r.ref}</text>)}
-                {members.length > (scale === 5 ? 4 : 8) && <text x={x + C - 6} y={y + C - 8} fill="#fff" fontSize={11} textAnchor="end">+{members.length - (scale === 5 ? 4 : 8)} more</text>}
+                {members.slice(0, scale === 5 ? 4 : 8).map((r, j) => <text key={r.id} x={x + 6 + (j % 2) * (C / 2 - 4)} y={y + 32 + Math.floor(j / 2) * 15} fill="#fff" fontSize={10} fontWeight={600}><title>{`${r.ref} ${r.title}: ${layer} ${score(r[layer])}`}</title>{r.ref}</text>)}
+                {members.length > (scale === 5 ? 4 : 8) && <text x={x + C - 6} y={y + C - 8} fill="#fff" fontSize={10} textAnchor="end">+{members.length - (scale === 5 ? 4 : 8)} more</text>}
               </>}
             </g>
           }))}
-          {Array.from({ length: n }, (_, a) => a + 1).map(v => <g key={v}><text x={cx(v)} y={T + n * C + 16} fill="#94a3b8" fontSize={11} textAnchor="middle">{v}</text><text x={L - 10} y={cy(v) + 4} fill="#94a3b8" fontSize={11} textAnchor="end">{v}</text></g>)}
-          <text x={L + n * C / 2} y={H - 4} fill="#cbd5e1" fontSize={12} textAnchor="middle">Impact →</text>
-          <text x={12} y={T + n * C / 2} fill="#cbd5e1" fontSize={12} textAnchor="middle" transform={`rotate(-90 12 ${T + n * C / 2})`}>Likelihood →</text>
+          {Array.from({ length: n }, (_, a) => a + 1).map(v => <g key={v}><text x={cx(v)} y={T + n * C + 16} fill="#94a3b8" fontSize={10} textAnchor="middle">{v}</text><text x={L - 10} y={cy(v) + 4} fill="#94a3b8" fontSize={10} textAnchor="end">{v}</text></g>)}
+          <text x={L + n * C / 2} y={H - 4} fill="#cbd5e1" fontSize={10} textAnchor="middle">Impact →</text>
+          <text x={12} y={T + n * C / 2} fill="#cbd5e1" fontSize={10} textAnchor="middle" transform={`rotate(-90 12 ${T + n * C / 2})`}>Likelihood →</text>
           {view === 'transitions' && risks.map(r => { const a = at(r, 'inherent'), b = at(r, 'residual'), c = at(r, 'target'); return <g key={r.id}><title>{`${r.ref}: inherent ${score(r.inherent)}, residual ${score(r.residual)}, target ${score(r.target)}`}</title>
             {(a.x !== b.x || a.y !== b.y) && <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#e2e8f0" strokeWidth={1.5} markerEnd="url(#mx-arrow)" />}
             {(b.x !== c.x || b.y !== c.y) && <line x1={b.x} y1={b.y} x2={c.x} y2={c.y} stroke="#e2e8f0" strokeWidth={1.5} strokeDasharray="4 3" markerEnd="url(#mx-arrow)" />}

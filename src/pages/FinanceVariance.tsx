@@ -7,7 +7,7 @@ import { toCsvText, frequencyOf, scales, type Ledger, type Scale } from '../core
 import { currencies, type StatementsModel } from '../core/calc/statements'
 import { budgetFromForecast, budgetSchema, readBudget, compare, bridge, favourable, budgetTemplate, templateHeader, lineKeys, fileColumns, bridgeTargets, type Budget, type BudgetImport, type Derived, type BridgeStep, type BridgeTarget, type Comparison } from '../core/calc/budget'
 
-const input = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const input = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const card = 'border border-[#3b4c52] rounded-xl p-4'
 const button = 'border rounded px-3 py-2'
 const primary = 'bg-[#c9ded7] text-[#10171b] rounded px-4 py-2'

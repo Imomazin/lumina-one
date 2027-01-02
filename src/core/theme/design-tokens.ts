@@ -18,19 +18,19 @@ export const DESIGN_TOKENS = {
   typography: {
     // Hero text (page titles, major headings)
     hero: {
-      size: '2rem',              // 32px
+      size: '1.875rem',          // 30px
       weight: '700',
       lineHeight: '1.2',
     },
     // Body text (section titles, important text)
     body: {
-      size: '1rem',              // 16px
+      size: '0.875rem',          // 14px
       weight: '500',
       lineHeight: '1.5',
     },
     // Detail text (metadata, labels, captions)
     detail: {
-      size: '0.875rem',          // 14px
+      size: '0.75rem',           // 12px
       weight: '400',
       lineHeight: '1.4',
     },

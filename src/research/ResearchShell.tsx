@@ -6,7 +6,7 @@ export function ResearchShell({ children, participant = false }: { children: Rea
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       <header className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div className="w-full l1-page-gutter h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <LuminaOneLogo size={28} />
             <span className="font-semibold text-gray-900 dark:text-white">Lumina One</span>
@@ -20,11 +20,11 @@ export function ResearchShell({ children, participant = false }: { children: Rea
         </div>
       </header>
       <div role="note" className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 text-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
+        <div className="w-full l1-page-gutter py-2">
           Rehearsal mode. Synthetic cases only, no participant data, stored in this browser only. Not approved for use with participants.
         </div>
       </div>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">{children}</main>
+      <main className="w-full l1-page-gutter py-8 space-y-8">{children}</main>
     </div>
   )
 }

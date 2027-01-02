@@ -24,7 +24,7 @@ export default function Topbar() {
   const current=entries.filter(e=>location.pathname===e.path||location.pathname.startsWith(e.path+'/')).sort((a,b)=>b.path.length-a.path.length)[0]
 
   return (
-    <header className="h-16 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+    <header className="h-16 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-black">
       <div className="flex items-center justify-between h-full px-3 md:px-6 gap-2">
         <div className="min-w-0 flex flex-col gap-1">
           <nav aria-label="Breadcrumb" className="text-xs text-slate-600 dark:text-slate-400 truncate"><Link to={ROUTES.app.overview}>Workspace</Link> / {current?.label||"Overview"}</nav>
@@ -41,7 +41,7 @@ export default function Topbar() {
         <div className="flex items-center gap-4">
           <button onClick={openSearch} className="flex items-center gap-2 rounded-full border border-slate-400 px-3 py-2 text-slate-700 dark:text-slate-100"><Search size={17} aria-hidden="true"/><span className="sr-only lg:not-sr-only">Search</span><kbd className="hidden lg:inline text-xs">Ctrl K</kbd></button>
           <button aria-label={dark?'Switch to light appearance':'Switch to dark appearance'} onClick={()=>setDark(v=>!v)} className="p-2 text-slate-700 dark:text-slate-100">{dark?<Sun size={20}/>:<Moon size={20}/>}</button>
-          <dialog ref={dialog} className="m-auto w-[min(92vw,560px)] rounded-xl border border-slate-400 bg-white text-slate-900 dark:bg-[#19272b] dark:text-white p-5 backdrop:bg-black/60"><div className="flex justify-between items-center mb-4"><h2 className="text-lg">Navigate Lumina ONE</h2><button onClick={()=>dialog.current?.close()}>Close</button></div><input autoFocus aria-label="Search destinations" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a workspace or engine" className="w-full border rounded-lg p-3"/><div className="mt-3 max-h-[50vh] overflow-auto">{results.map(e=><button key={e.path} className="block w-full text-left p-3 rounded hover:bg-slate-100 dark:hover:bg-slate-700" onClick={()=>{dialog.current?.close();void navigate(e.path)}}>{e.label}</button>)}{!results.length&&<p className="p-3">No matching destinations.</p>}</div></dialog>
+          <dialog ref={dialog} className="m-auto w-[min(92vw,560px)] rounded-xl border border-slate-400 bg-white text-slate-900 dark:bg-[#111111] dark:text-white p-5 backdrop:bg-black/60"><div className="flex justify-between items-center mb-4"><h2 className="text-lg">Navigate Lumina ONE</h2><button onClick={()=>dialog.current?.close()}>Close</button></div><input autoFocus aria-label="Search destinations" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a workspace or engine" className="w-full border rounded-lg p-3"/><div className="mt-3 max-h-[50vh] overflow-auto">{results.map(e=><button key={e.path} className="block w-full text-left p-3 rounded hover:bg-slate-100 dark:hover:bg-slate-700" onClick={()=>{dialog.current?.close();void navigate(e.path)}}>{e.label}</button>)}{!results.length&&<p className="p-3">No matching destinations.</p>}</div></dialog>
           {/* User Menu */}
           <div className="relative">
             <button

@@ -73,12 +73,12 @@ export default function ReportingStudio() {
     download('lumina-executive-report.csv', '\uFEFF' + rows.map(row => row.map(cell).join(',')).join('\r\n'), 'text/csv;charset=utf-8')
   }
 
-  return <section className="min-h-full bg-[#10171b] text-[#eeeae2] p-6 md:p-10">
+  return <section className="min-h-full bg-[#000000] text-[#eeeae2] p-6 md:p-10">
     <style>{'@media print {body * {visibility:hidden!important} #lumina-print,#lumina-print * {visibility:visible!important} #lumina-print {position:absolute;left:0;top:0;width:100%;background:white!important;color:black!important;padding:20px!important} #lumina-print article {break-inside:avoid} .lumina-shell, .lumina-shell main {height:auto!important;overflow:visible!important;display:block!important}}'}</style>
-    <header className="rounded-2xl border bg-[#19272b] p-8"><p className="text-xs tracking-widest">LUMINA ONE / EXECUTIVE REPORTING</p><h1 className="text-4xl mt-3">Reporting studio</h1></header>
+    <header className="rounded-2xl border bg-[#111111] p-8"><p className="text-xs tracking-widest">LUMINA ONE / EXECUTIVE REPORTING</p><h1 className="text-4xl mt-3">Reporting studio</h1></header>
     <div className="border rounded-xl p-5 mt-6">
-      <label>Report title<input value={title} onChange={e => setTitle(e.target.value)} className="block w-full bg-[#19272b] border rounded p-2" /></label>
-      <label className="block mt-3">Executive commentary<textarea value={notes} onChange={e => setNotes(e.target.value)} className="block w-full bg-[#19272b] border rounded p-2" /></label>
+      <label>Report title<input value={title} onChange={e => setTitle(e.target.value)} className="block w-full bg-[#111111] border rounded p-2" /></label>
+      <label className="block mt-3">Executive commentary<textarea value={notes} onChange={e => setNotes(e.target.value)} className="block w-full bg-[#111111] border rounded p-2" /></label>
       <div className="flex flex-wrap gap-4 mt-4">{(['strategy', 'risk', 'finance'] as const).map(k => <label key={k}><input type="checkbox" checked={include[k]} onChange={e => setInclude(v => ({ ...v, [k]: e.target.checked }))} /> {k === 'strategy' ? 'Strategy' : k === 'risk' ? 'Risk' : 'Finance'}</label>)}</div>
       {(unapproved > 0 || missing > 0) && <p role="status" className="mt-4 text-sm text-amber-300">{missing > 0 && `${missing} selected section${missing > 1 ? 's have' : ' has'} no saved version. `}{unapproved > 0 && `${unapproved} section${unapproved > 1 ? 's use versions' : ' uses a version'} awaiting approval.`}</p>}
       <div className="flex flex-wrap gap-3 mt-4"><button disabled={unavailable} onClick={() => window.print()} className="bg-[#c9ded7] text-[#10171b] rounded px-4 py-2">Print / save PDF</button><button disabled={unavailable} onClick={csv} className="border rounded px-4 py-2">Excel-compatible CSV</button><button disabled={unavailable} onClick={() => download('lumina-report.json', JSON.stringify({ ...report, actions:actions.map(({plan,due,label,record})=>({plan,due,label,reviewedAt:record.reviewedAt,verificationNote:record.verificationNote})), exportedAt: new Date().toISOString() }, null, 2), 'application/json')} className="border rounded px-4 py-2">Export evidence JSON</button></div>

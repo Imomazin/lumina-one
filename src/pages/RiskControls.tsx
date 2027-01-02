@@ -6,7 +6,7 @@ import {
   type ControlRegister, type LibraryControl, type ControlTest, type AssuranceStatus,
 } from '../core/calc/controls'
 
-const field = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const field = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const tone: Record<AssuranceStatus, string> = { Assured: 'text-emerald-300', 'Design gap': 'text-rose-300', 'Not tested': 'text-slate-300', 'Test overdue': 'text-amber-300', 'Operating gap': 'text-rose-300', 'Remediation overdue': 'text-rose-300', 'Review outstanding': 'text-amber-300' }
 const iso = () => new Date().toISOString().slice(0, 10)
 const int = (v: string) => Math.max(0, Math.round(Number(v) || 0))

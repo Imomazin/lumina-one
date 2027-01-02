@@ -3,7 +3,7 @@ import { useDraft } from './useDraft'
 import { emptyRegister, type Register } from '../core/calc/risk'
 import { indicatorSchema, emptyIndicators, classify, status, summariseIndicators, levels, type Indicator, type Indicators, type Level } from '../core/calc/indicators'
 
-const field = 'block w-full bg-[#10171b] border border-[#3b4c52] rounded p-2 mt-1'
+const field = 'block w-full bg-[#000000] border border-[#3b4c52] rounded p-2 mt-1'
 const colour: Record<Level, string> = { 'Within appetite': '#34d399', 'Early warning': '#fbbf24', 'Above appetite': '#fb923c', 'Above tolerance': '#f43f5e', 'Capacity breached': '#e879f9' }
 const shape: Record<Level, string> = { 'Within appetite': '●', 'Early warning': '▲', 'Above appetite': '■', 'Above tolerance': '◆', 'Capacity breached': '✖' }
 const opt = (v: string) => (v.trim() === '' ? null : Number(v))
@@ -21,7 +21,7 @@ function Series({ k }: { k: Indicator }) {
     <text x={L - 6} y={y(hi) + 4} fill="#94a3b8" fontSize={10} textAnchor="end">{+hi.toFixed(2)}</text><text x={L - 6} y={y(lo) + 4} fill="#94a3b8" fontSize={10} textAnchor="end">{+lo.toFixed(2)}</text>
     <text x={L} y={H - 8} fill="#94a3b8" fontSize={10}>{rs[0].date}</text><text x={W - 90} y={H - 8} fill="#94a3b8" fontSize={10} textAnchor="end">{rs[rs.length - 1].date}</text>
     <polyline fill="none" stroke="#7dd3fc" strokeWidth={2} points={rs.map((r, i) => x(ts[i]) + ',' + y(r.value)).join(' ')} />
-    {rs.map((r, i) => { const l = classify(k, r.value); return <text key={r.date} x={x(ts[i])} y={y(r.value) + 4} fill={colour[l]} fontSize={12} textAnchor="middle"><title>{`${r.date}: ${r.value}${k.unit}, ${l}${r.note ? '. ' + r.note : ''}`}</title>{shape[l]}</text> })}
+    {rs.map((r, i) => { const l = classify(k, r.value); return <text key={r.date} x={x(ts[i])} y={y(r.value) + 4} fill={colour[l]} fontSize={10} textAnchor="middle"><title>{`${r.date}: ${r.value}${k.unit}, ${l}${r.note ? '. ' + r.note : ''}`}</title>{shape[l]}</text> })}
   </svg>
 }
 
@@ -64,7 +64,7 @@ export default function RiskIndicators() {
 
     <div className="overflow-x-auto mt-4"><table className="w-full tabular-nums">
       <thead><tr className="text-left border-b border-[#3b4c52]"><th className="p-2">Indicator</th><th>Owner</th><th>Latest</th><th>Level</th><th>Trend</th><th>Breach</th><th>Escalation</th></tr></thead>
-      <tbody>{data.indicators.map(k => { const s = status(k, today); return <tr key={k.id} className={'border-b border-[#24343a] ' + (selected?.id === k.id ? 'bg-[#19272b]' : '')}>
+      <tbody>{data.indicators.map(k => { const s = status(k, today); return <tr key={k.id} className={'border-b border-[#24343a] ' + (selected?.id === k.id ? 'bg-[#111111]' : '')}>
         <td className="p-2"><button className="underline" onClick={() => setSelectedId(k.id)}>{k.name}</button></td><td>{k.owner || '—'}</td>
         <td>{s.latest ? `${s.latest.value}${k.unit} · ${s.latest.date}` : '—'}{s.stale && s.latest && <span className="text-xs text-amber-300"> stale</span>}</td>
         <td style={{ color: s.level ? colour[s.level] : undefined }}>{s.level ? shape[s.level] + ' ' + s.level : 'No readings'}</td><td>{s.trend ?? '—'}</td>

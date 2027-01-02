@@ -6,7 +6,7 @@ import {
 } from '../core/calc/workspaces'
 
 const newId = () => Math.random().toString(36).slice(2, 10)
-const field = 'block w-full bg-[#110e19] border border-[#30283e] rounded p-2 mt-1 text-sm'
+const field = 'block w-full bg-[#000000] border border-[#30283e] rounded p-2 mt-1 text-sm'
 const btn = 'border border-[#30283e] rounded px-3 py-1.5 text-sm disabled:opacity-40'
 const box = 'border border-[#30283e] rounded-xl p-3'
 
@@ -53,10 +53,10 @@ function BcgWorkspace({ w, set }: { w: Bcg; set: (w: Bcg) => void }) {
       <rect x="60" y="30" width="500" height="300" fill="none" stroke="#30283e" />
       <line x1={X(w.shareCut)} x2={X(w.shareCut)} y1="30" y2="330" stroke="#ffffff55" strokeDasharray="4 3" />
       <line x1="60" x2="560" y1={Y(w.growthCut)} y2={Y(w.growthCut)} stroke="#ffffff55" strokeDasharray="4 3" /><text x="56" y={Y(w.growthCut) + 4} textAnchor="end" fill="#bbb1ca" fontSize="10">{w.growthCut}%</text><text x={X(w.shareCut)} y="26" textAnchor="middle" fill="#bbb1ca" fontSize="10">{w.shareCut}×</text>
-      {([['Star', 70, 46], ['Question mark', 550, 46], ['Cash cow', 70, 322], ['Dog', 550, 322]] as const).map(([t, x, y]) => <text key={t} x={x} y={y} textAnchor={x > 300 ? 'end' : 'start'} fill={cellColour[t]} fontSize="12" opacity="0.8">{t}</text>)}
-      {s.rows.map(r => { const rad = 4 + Math.sqrt(r.revenue / maxRev) * 26; return <g key={r.id}><circle cx={X(r.share)} cy={Y(r.growth)} r={rad} fill={cellColour[r.cell]} fillOpacity="0.35" stroke={cellColour[r.cell]} /><text x={X(r.share)} y={Y(r.growth) + 4} textAnchor="middle" fill="#f4effb" fontSize="11">{r.name}</text></g> })}
-      <text x="310" y="362" textAnchor="middle" fill="#bbb1ca" fontSize="11">Relative market share (log scale, high on the left): 10× · 1× · 0.1×</text>
-      <text x="16" y="180" fill="#bbb1ca" fontSize="11" transform="rotate(-90 16 180)" textAnchor="middle">Market growth %</text>
+      {([['Star', 70, 46], ['Question mark', 550, 46], ['Cash cow', 70, 322], ['Dog', 550, 322]] as const).map(([t, x, y]) => <text key={t} x={x} y={y} textAnchor={x > 300 ? 'end' : 'start'} fill={cellColour[t]} fontSize="10" opacity="0.8">{t}</text>)}
+      {s.rows.map(r => { const rad = 4 + Math.sqrt(r.revenue / maxRev) * 26; return <g key={r.id}><circle cx={X(r.share)} cy={Y(r.growth)} r={rad} fill={cellColour[r.cell]} fillOpacity="0.35" stroke={cellColour[r.cell]} /><text x={X(r.share)} y={Y(r.growth) + 4} textAnchor="middle" fill="#f4effb" fontSize="10">{r.name}</text></g> })}
+      <text x="310" y="362" textAnchor="middle" fill="#bbb1ca" fontSize="10">Relative market share (log scale, high on the left): 10× · 1× · 0.1×</text>
+      <text x="16" y="180" fill="#bbb1ca" fontSize="10" transform="rotate(-90 16 180)" textAnchor="middle">Market growth %</text>
     </svg>
     {w.units.length > 0 && <p className="text-sm">{s.byCell.filter(c => c.count).map(c => `${c.cell}: ${c.count} (${(c.weight * 100).toFixed(0)}% of revenue)`).join(' · ')}</p>}
     {s.notes.map(n => <p key={n} className="text-amber-300 text-sm">{n}</p>)}
@@ -103,7 +103,7 @@ function ScorecardWorkspace({ w, set }: { w: Scorecard; set: (w: Scorecard) => v
     <div className="flex flex-wrap gap-2">{perspectives.map(p => <button key={p} className={btn} disabled={w.objectives.length >= 30} onClick={() => addObjective(p)}>Add {p.toLowerCase()} objective</button>)}</div>
     <svg viewBox="0 0 600 340" className="w-full max-w-3xl" role="img" aria-label={'Strategy map. ' + w.links.map(l => `${w.objectives.find(o => o.id === l.from)?.title} leads to ${w.objectives.find(o => o.id === l.to)?.title}`).join('; ')}>
       <defs><marker id="bsc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a78bfa" /></marker></defs>
-      {perspectives.map((p, row) => <g key={p}><rect x="0" y={10 + row * 80} width="600" height="70" fill={row % 2 ? '#ffffff05' : 'none'} /><text x="8" y={45 + row * 80} fill="#bbb1ca" fontSize="11">{p}</text></g>)}
+      {perspectives.map((p, row) => <g key={p}><rect x="0" y={10 + row * 80} width="600" height="70" fill={row % 2 ? '#ffffff05' : 'none'} /><text x="8" y={45 + row * 80} fill="#bbb1ca" fontSize="10">{p}</text></g>)}
       {w.links.map((l, k) => { const a = pos.get(l.from), b = pos.get(l.to); return a && b ? <line key={k} x1={a.x} y1={a.y - 14} x2={b.x} y2={b.y + 16} stroke="#a78bfa" markerEnd="url(#bsc-arrow)" /> : null })}
       {w.objectives.map(o => { const p = pos.get(o.id)!; const ms = w.measures.filter(m => m.objectiveId === o.id).map(progress).filter((x): x is number => x !== null); const avg = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null
         return <g key={o.id} onClick={() => setSel(o.id)} style={{ cursor: 'pointer' }}><rect x={p.x - 62} y={p.y - 14} width="124" height="30" rx="6" fill={o.id === sel ? '#2a2140' : '#1a1424'} stroke={avg === null ? '#30283e' : avg >= 1 ? '#65cdbe' : '#f1c57b'} /><text x={p.x} y={p.y + 5} textAnchor="middle" fill="#f4effb" fontSize="10">{o.title.length > 22 ? o.title.slice(0, 21) + '…' : o.title}</text></g> })}
@@ -141,7 +141,7 @@ function SevenSWorkspace({ w, set }: { w: SevenS; set: (w: SevenS) => void }) {
     <div className="grid md:grid-cols-2 gap-2">{sevenS.map(e => <label key={e} className="text-xs">{e}<textarea rows={2} className={field} maxLength={800} value={w.elements[e] ?? ''} onChange={ev => set({ ...w, elements: { ...w.elements, [e]: ev.target.value } })} placeholder="What it is today" /></label>)}</div>
     <svg viewBox="0 0 600 340" className="w-full max-w-2xl" role="img" aria-label={`McKinsey 7S. ${r.conflicts.length} conflicts and ${r.tensions.length} tensions recorded.`}>
       {pairs.filter(p => w.fit[p]).map(p => { const [a, b] = p.split('|').map(at); const l = w.fit[p].level; return <line key={p} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={fitColour[l]} strokeWidth={l === 'Conflict' ? 3 : 1.5} strokeDasharray={l === 'Consistent' ? '' : '6 4'} opacity="0.85" /> })}
-      {sevenS.map(e => { const p = at(e); const st = r.strain.find(s => s.element === e)!; return <g key={e}><circle cx={p.x} cy={p.y} r="40" fill="#1a1424" stroke={st.conflicts ? '#ff978c' : st.tensions ? '#f1c57b' : '#30283e'} strokeWidth="2" /><text x={p.x} y={p.y + 4} textAnchor="middle" fill="#f4effb" fontSize="11">{e}</text></g> })}
+      {sevenS.map(e => { const p = at(e); const st = r.strain.find(s => s.element === e)!; return <g key={e}><circle cx={p.x} cy={p.y} r="40" fill="#1a1424" stroke={st.conflicts ? '#ff978c' : st.tensions ? '#f1c57b' : '#30283e'} strokeWidth="2" /><text x={p.x} y={p.y + 4} textAnchor="middle" fill="#f4effb" fontSize="10">{e}</text></g> })}
     </svg>
     <div className="relative overflow-x-auto"><table className="w-full min-w-[36rem] text-sm"><thead><tr className="text-left text-slate-300"><th className="p-1">Pair</th><th>Fit</th><th>Evidence or note</th></tr></thead>
       <tbody>{pairs.map(p => { const f = w.fit[p]; return <tr key={p} className="border-t border-[#30283e]"><td className="p-1 whitespace-nowrap">{p.replace('|', ' and ')}</td>
